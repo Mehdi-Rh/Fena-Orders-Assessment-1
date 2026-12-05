@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
+import { LabelBadge } from "../components/LabelBadge.tsx";
 import { cancelOrder, fetchOrder } from "../api.ts";
 
 // Seconds left from the SERVER deadline. The offset (server time - browser time) is measured
@@ -27,6 +28,12 @@ function clockText(seconds: number) {
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
   const ss = String(seconds % 60).padStart(2, "0");
   return `${mm}:${ss}`;
+}
+
+// Plain words for the history list. Unknown types fall back to the raw name with spaces.
+function eventText(type: string): string {
+  const text = type.replace(/_/g, " ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function OrderPayPage() {
@@ -64,9 +71,7 @@ export function OrderPayPage() {
     <div className="flex w-full max-w-2xl flex-col gap-6">
       <div className="flex items-center gap-3">
         <h1 className="m-0 text-3xl font-bold">Order {order.reference}</h1>
-        <span className="rounded-full bg-white px-3 py-1 text-sm font-semibold">
-          {order.label.text}
-        </span>
+        <LabelBadge label={order.label} />
       </div>
 
       {changes.map((message) => (
@@ -103,11 +108,40 @@ export function OrderPayPage() {
             </span>
           </li>
         ))}
+        {order.discountMinor > 0 && (
+          <li className="flex justify-between text-slate">
+            <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
+            <span>−{formatMoney(order.discountMinor, order.currency)}</span>
+          </li>
+        )}
+        <li className="flex justify-between text-sm text-slate">
+          <span>
+            Includes VAT {order.vatRateBp / 100}% ({order.deliveryCountry})
+          </span>
+          <span>{formatMoney(order.vatMinor, order.currency)}</span>
+        </li>
         <li className="flex justify-between text-xl font-bold">
           <span>Total</span>
           <span>{formatMoney(order.totalMinor, order.currency)}</span>
         </li>
       </ul>
+
+      {order.emailNote && (
+        <p role="status" className="m-0 text-sm text-slate">
+          {order.emailNote}
+        </p>
+      )}
+
+      <section aria-label="Order history" className="flex flex-col gap-2">
+        <h2 className="m-0 text-xl font-bold">History</h2>
+        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-slate">
+          {order.events.map((event, index) => (
+            <li key={index} data-testid="order-event">
+              {eventText(event.type)} · {new Date(event.createdAt).toLocaleString("en-GB")}
+            </li>
+          ))}
+        </ul>
+      </section>
 
       {cancel.isError && (
         <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">

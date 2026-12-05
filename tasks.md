@@ -198,7 +198,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T25, T20
   - Done when: `npx playwright test e2e/bank.spec.ts` passes with E-10, E-11
 
-- [ ] T27: My orders and order detail
+- [x] T27: My orders and order detail
   - Priority: M
   - What: Screen 06 list (table desktop, cards mobile, empty state) and 07 detail (label, message, actions, lines, totals, event history, email note).
   - Files: apps/web/src/pages/{Orders,OrderDetail}*, e2e/orders.spec.ts

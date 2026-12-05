@@ -4,6 +4,7 @@ import { ChooseBankPage } from "./pages/ChooseBankPage.tsx";
 import { PaymentReturnPage } from "./pages/PaymentReturnPage.tsx";
 import { EmailPage } from "./pages/EmailPage.tsx";
 import { ReviewPage } from "./pages/ReviewPage.tsx";
+import { OrdersPage } from "./pages/OrdersPage.tsx";
 import { OrderPayPage } from "./pages/OrderPayPage.tsx";
 import { ProductsPage } from "./pages/ProductsPage.tsx";
 
@@ -14,6 +15,7 @@ export function App() {
         <Route path="/" element={<EmailPage />} />
         <Route path="/shop" element={<ProductsPage />} />
         <Route path="/review" element={<ReviewPage />} />
+        <Route path="/orders" element={<OrdersPage />} />
         <Route path="/orders/:id" element={<OrderPayPage />} />
         <Route path="/orders/:id/bank" element={<ChooseBankPage />} />
         <Route path="/orders/:id/return" element={<PaymentReturnPage />} />

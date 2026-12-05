@@ -116,3 +116,7 @@
 ## T26
 - Added ChooseBankPage (`/orders/:id/bank`: Demo Bank button calls Pay, then redirects to authoriseUrl; QR placeholder desktop only) and PaymentReturnPage (`/orders/:id/return`: polls order, shows label, "taking longer" text, Try again). api.ts got `payOrder`, `tryAgain`. Price-change messages from Try again show on the new order page. E-10, E-11 pass (e2e/bank.spec.ts). See A11.
 - Next run (T27): My orders list and full order detail; OrderPayPage can grow into the detail.
+
+## T27
+- Added OrdersPage (`/orders`: rows as cards on mobile, one grid row on desktop, empty state, polls every 2 s) and a shared `LabelBadge` component. OrderPayPage (`/orders/:id`) is now the full detail too: discount + VAT lines, email note, "History" list from events. E-18 passes (e2e/orders.spec.ts, uses ciara.ie-gbp@ for the empty state since other specs create orders for alice and brian).
+- Refund timeline/button are NOT built yet: T28 should add them in OrderPayPage (actions include `refund`; `refundStatus` is on the detail response but not yet in the web `OrderDetail` type).

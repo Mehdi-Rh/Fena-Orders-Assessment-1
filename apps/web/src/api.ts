@@ -118,7 +118,23 @@ export type OrderDetail = {
   lines: { productId: string; productName: string; quantity: number; lineTotalMinor: number }[];
   paymentDeadlineAt: string;
   serverNow: string;
+  subtotalMinor: number;
+  emailNote: string | null;
+  events: { type: string; createdAt: string }[];
 };
+
+export type OrderSummary = {
+  id: string;
+  reference: string;
+  currency: string;
+  totalMinor: number;
+  createdAt: string;
+  label: { text: string; colour: string; message: string };
+  actions: string[];
+};
+
+export const fetchOrders = (email: string) =>
+  api<{ orders: OrderSummary[] }>(`/api/orders?email=${encodeURIComponent(email)}`);
 
 export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
 
