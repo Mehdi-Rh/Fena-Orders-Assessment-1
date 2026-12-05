@@ -16,6 +16,15 @@ export interface BankClient {
   createPayment(input: CreatePaymentInput): Promise<{ bankPaymentId: string }>;
   // Timer 2 status check: the bank's own status, e.g. "completed".
   getPaymentStatus(bankPaymentId: string): Promise<string>;
+  // F18: asks the bank to send the money back. Throws when the bank does not answer ok.
+  refund(input: RefundInput): Promise<void>;
+}
+
+export interface RefundInput {
+  bankPaymentId: string;
+  amountMinor: number;
+  currency: string;
+  refundId: string;
 }
 
 const createPaymentResponse = z.object({ bankPaymentId: z.string().min(1) });
@@ -41,6 +50,15 @@ export function createHttpBankClient(config: Config): BankClient {
       });
       if (!res.ok) throw new Error(`bank answered ${res.status}`);
       return statusResponse.parse(await res.json()).status;
+    },
+    async refund(input) {
+      const res = await fetch(`${config.BANK_URL}/refunds`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(input),
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error(`bank answered ${res.status}`);
     },
   };
 }

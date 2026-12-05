@@ -24,6 +24,9 @@ const bank: BankClient = {
   async getPaymentStatus() {
     return bankStatus;
   },
+  async refund() {
+    return;
+  },
 };
 const app = createApp({ db, config, clock, bank });
 

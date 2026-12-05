@@ -26,6 +26,9 @@ const bank: BankClient = {
   async getPaymentStatus() {
     return "pending";
   },
+  async refund() {
+    return;
+  },
   async createPayment(input) {
     bankCalls += 1;
     if (bankDown) throw new Error("down");

@@ -17,6 +17,9 @@ const bank: BankClient = {
   async getPaymentStatus() {
     return "pending";
   },
+  async refund() {
+    return;
+  },
   async createPayment() {
     paymentCounter += 1;
     return { bankPaymentId: `t16-bank-${Date.now()}-${paymentCounter}` };

@@ -140,7 +140,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T16
   - Done when: `npm run test:int` passes with I-10 [F16, N5]
 
-- [ ] T19: Refunds
+- [x] T19: Refunds
   - Priority: M
   - What: POST /api/orders/:id/refund (paid only, unique per order, idempotent) + process_refund handler (requested -> processing -> refunded | failed, retries, bank POST /refunds). Stock and coupon unchanged.
   - Files: src/modules/refunds/*, test/refunds.test.ts

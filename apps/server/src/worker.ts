@@ -4,16 +4,17 @@ import { createPool } from "./db/pool.js";
 import { createHttpBankClient } from "./modules/payments/bank-client.js";
 import { checkSilentBankOrders, expireDueOrders } from "./modules/payments/sweep.js";
 import { createEmailHandler, createSmtpTransport } from "./modules/email/handler.js";
+import { createRefundHandler } from "./modules/refunds/handler.js";
 import { runNextJob, type JobHandlers } from "./modules/jobs/runner.js";
 
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 
-// Later tasks add more handlers (refunds) and sweeps here.
+const bank = createHttpBankClient(config);
 const handlers: JobHandlers = {
   send_confirmation_email: createEmailHandler(db, realClock, createSmtpTransport(config)),
+  process_refund: createRefundHandler(db, realClock, bank),
 };
-const bank = createHttpBankClient(config);
 const sweeps: Array<() => Promise<unknown>> = [
   () => expireDueOrders(db, realClock),
   () => checkSilentBankOrders(db, config, realClock, bank),

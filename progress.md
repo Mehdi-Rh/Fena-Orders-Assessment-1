@@ -81,3 +81,7 @@
 ## T18
 - Added modules/email/{render,handler}.ts: `renderConfirmationEmail` (pure, text + HTML) and `createEmailHandler(db, clock, transport)` (reads order, honours `email_fails`, sends via Nodemailer `MailTransport`; updates `emails` row each try; on the final failed try sets `emails.status=failed` + event `email_failed`, order stays paid; success adds event `email_sent`). Registered in worker.ts. Added `nodemailer` (+types) to apps/server: needed for SMTP (spec 2). I-10 passes.
 - Tests call the handler directly with a fake transport. Test data must have EUR prices, or the catalogue test's "no EUR price" count breaks. T21 can read `emails` rows for /api/dev/emails.
+
+## T19
+- Added modules/refunds/{repo,service,routes,handler}.ts: POST /api/orders/:id/refund (locks order, paid + completed attempt only, `ON CONFLICT (order_id) DO NOTHING`, repeat returns the same refund, enqueues `process_refund` + event `refund_requested`). Handler `createRefundHandler(db, clock, bank)` is registered in worker.ts: requested -> processing -> refunded, or failed after the last try (event `refund_failed`, console "ALERT support"). It also honours the `refunds_fail` simulator setting. I-03 tests pass.
+- `BankClient` got `refund(input)`; test mocks must implement it. A late-payment refund (T17) is processed by the same handler. Amount is the paid total (incl. VAT). T20 can reuse `findRefundByOrder` for the order detail refund block.
