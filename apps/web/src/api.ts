@@ -67,3 +67,37 @@ export const fetchProducts = (email: string) =>
   api<{ products: Product[] }>(`/api/products?email=${encodeURIComponent(email)}`).then(
     (r) => r.products,
   );
+
+export type QuoteLine = {
+  productId: string;
+  productName: string;
+  unitPriceMinor: number;
+  quantity: number;
+  lineTotalMinor: number;
+};
+
+export type Quote = {
+  currency: string;
+  deliveryCountry: string;
+  vatRateBp: number;
+  lines: QuoteLine[];
+  subtotalMinor: number;
+  discountMinor: number;
+  vatMinor: number;
+  totalMinor: number;
+  coupon: { code: string; applied: boolean; message: string } | null;
+};
+
+export type BasketItems = { productId: string; quantity: number }[];
+
+export const fetchQuote = (email: string, items: BasketItems, couponCode: string) =>
+  api<Quote>("/api/quote", {
+    method: "POST",
+    body: { email, items, ...(couponCode ? { couponCode } : {}) },
+  });
+
+export const createOrder = (email: string, items: BasketItems, couponCode: string) =>
+  api<{ id: string }>("/api/orders", {
+    method: "POST",
+    body: { email, items, ...(couponCode ? { couponCode } : {}) },
+  });

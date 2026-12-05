@@ -177,7 +177,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T22
   - Done when: `npx playwright test e2e/products.spec.ts` passes with E-03, E-04
 
-- [ ] T24: Review, coupon and create order
+- [x] T24: Review, coupon and create order
   - Priority: M
   - What: Screen 03: lines, coupon field with all messages (via /api/quote), discount, "Includes VAT", total, Create order (loading state, one click = one order), stock-changed error updates basket.
   - Files: apps/web/src/pages/Review*, e2e/review.spec.ts

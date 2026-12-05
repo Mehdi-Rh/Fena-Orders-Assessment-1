@@ -32,5 +32,7 @@ export function useBasket() {
     });
   }
 
-  return { basket, setQuantity };
+  const clearBasket = () => setBasket({});
+
+  return { basket, setQuantity, clearBasket };
 }

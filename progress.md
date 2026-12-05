@@ -103,3 +103,8 @@
 - Added Products page (apps/web/src/pages/ProductsPage.tsx), `useBasket` (basket.ts, `{productId: qty}` in state + localStorage), `fetchProducts` in api.ts. Cards show price incl. VAT, availability label from the API, Add / − / + with max quantity, and a basket bar (items, total, "Review order" link to `/review`, built in T24). E-03, E-04 pass (e2e/products.spec.ts).
 - Web must NOT import `@orders/shared` index (it pulls `node:crypto`, Vite fails): import single files, e.g. `@orders/shared/src/money.ts`. Web `.ts` files must not import with `.ts` extensions (root tsc checks them); put shared code in api.ts or use .tsx.
 - Basket lines are filtered against the product list at render (capped to maxQuantity, unbuyable dropped). Mug has no EUR price (EUR customers), so alice (GB) sees it as buyable. Do not run `pkill -f` in the loop shell; it kills the shell itself.
+
+## T24
+- Added ReviewPage (apps/web/src/pages/ReviewPage.tsx, route `/review`): lines, coupon field (Apply button, message from /api/quote), discount, "Includes VAT 20% (GB)", total, Create order (button shows "Creating order…", second click ignored). Success clears the basket and goes to `/orders/:id` (page built in T25). `not_enough_stock` shows the server message, refetches products and shrinks the basket. E-05, E-06, E-07 pass (e2e/review.spec.ts).
+- Basket `useBasket` got `clearBasket`. api.ts got `fetchQuote`, `createOrder`. Quote runs on page load and again when the applied coupon changes; the coupon is only sent to create if it applied.
+- E2E tests share one DB (workers=1): tests that hold a coupon or stock via the API cancel their order at the end. Next run (T25): `/orders/:id` route is missing, add it.
