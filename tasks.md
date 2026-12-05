@@ -68,7 +68,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T05, T07
   - Done when: `npm run test:int` passes (totals equal pricing.ts, client price ignored)
 
-- [ ] T09: Create order
+- [x] T09: Create order
   - Priority: M
   - What: POST /api/orders in one transaction: hold coupon atomically, decrease stock atomically (backorder rule), reference generator, order + lines snapshot, event `created`, payment_deadline_at = now + Timer 1.
   - Files: src/modules/orders/*, test/orders-create.test.ts

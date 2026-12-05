@@ -6,10 +6,22 @@ import {
   type PricedOrder,
 } from "@orders/shared";
 import type { Config } from "../../config.js";
-import type { Db } from "../../db/pool.js";
+import { randomInt } from "node:crypto";
+import type { Clock } from "../../clock.js";
+import { withTransaction, type Db } from "../../db/pool.js";
 import { HttpError } from "../../http/errors.js";
 import { getCustomerOrFail, vatRateFor } from "../catalogue/service.js";
-import { findCoupon, findProductsForCurrency, type CouponRow } from "./repo.js";
+import {
+  findCoupon,
+  findProductsForCurrency,
+  getStock,
+  holdCoupon,
+  insertOrder,
+  insertOrderEvent,
+  insertOrderLine,
+  takeStock,
+  type CouponRow,
+} from "./repo.js";
 
 export interface QuoteLine {
   productId: string;
@@ -111,4 +123,99 @@ export async function getQuote(
   input: { email: string; items: BasketItem[]; couponCode?: string | undefined },
 ): Promise<Quote> {
   return (await buildQuote(db, config, input)).quote;
+}
+
+// Reference like K7Q2-9XFD. No 0/O/1/I/L so it is easy to read out loud.
+const REFERENCE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+
+function randomReference(): string {
+  let text = "";
+  for (let i = 0; i < 8; i++) text += REFERENCE_CHARS[randomInt(REFERENCE_CHARS.length)];
+  return `${text.slice(0, 4)}-${text.slice(4)}`;
+}
+
+export interface CreatedOrder extends Quote {
+  id: string;
+  reference: string;
+  paymentStatus: "pending";
+  createdAt: string;
+  paymentDeadlineAt: string;
+  serverNow: string;
+}
+
+// F6, F8, N3, N10: everything is computed here from DB data; the client only sends what it wants.
+export async function createOrder(
+  db: Db,
+  config: Config,
+  clock: Clock,
+  input: { email: string; items: BasketItem[]; couponCode?: string | undefined },
+): Promise<CreatedOrder> {
+  const { quote, couponRow } = await buildQuote(db, config, input);
+  const customer = await getCustomerOrFail(db, input.email);
+  const couponCode = input.couponCode?.trim() ?? "";
+
+  // A coupon the customer typed but cannot use: refuse, so they never pay a price they did not see.
+  if (quote.coupon && !quote.coupon.applied) {
+    throw new HttpError(409, "coupon_not_usable", quote.coupon.message);
+  }
+
+  const now = clock.now();
+  const deadline = new Date(now.getTime() + config.PAYMENT_WINDOW_SECONDS * 1000);
+
+  return withTransaction(db, async (tx) => {
+    const newOrder = {
+      customerId: customer.id,
+      currency: quote.currency,
+      deliveryCountry: quote.deliveryCountry,
+      vatRateBp: quote.vatRateBp,
+      couponCode: couponRow ? couponCode : null,
+      couponId: couponRow?.id ?? null,
+      subtotalMinor: quote.subtotalMinor,
+      discountMinor: quote.discountMinor,
+      vatMinor: quote.vatMinor,
+      totalMinor: quote.totalMinor,
+      createdAt: now,
+      paymentDeadlineAt: deadline,
+    };
+    let orderId: string | null = null;
+    let reference = "";
+    while (orderId === null) {
+      reference = randomReference();
+      orderId = await insertOrder(tx, { ...newOrder, reference });
+    }
+
+    if (couponRow && !(await holdCoupon(tx, couponRow.id, orderId))) {
+      throw new HttpError(
+        409,
+        "coupon_not_usable",
+        "This coupon is already used in another open order. Cancel that order to use it here.",
+      );
+    }
+
+    // Sorted by product id so two orders never wait for each other's rows in a different order.
+    const sorted = [...quote.lines].sort((a, b) => a.productId.localeCompare(b.productId));
+    for (const line of sorted) {
+      if (!(await takeStock(tx, line.productId, line.quantity))) {
+        const left = Math.max(0, await getStock(tx, line.productId));
+        throw new HttpError(
+          409,
+          "not_enough_stock",
+          `Sorry, only ${left} ${line.productName} are left. We updated your basket. Please check the new total.`,
+        );
+      }
+      await insertOrderLine(tx, orderId, line);
+    }
+
+    await insertOrderEvent(tx, orderId, "created", { reference }, now);
+
+    return {
+      ...quote,
+      id: orderId,
+      reference,
+      paymentStatus: "pending" as const,
+      createdAt: now.toISOString(),
+      paymentDeadlineAt: deadline.toISOString(),
+      serverNow: now.toISOString(),
+    };
+  });
 }

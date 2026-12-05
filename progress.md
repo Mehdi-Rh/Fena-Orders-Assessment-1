@@ -36,3 +36,8 @@
 ## T08
 - Added modules/orders {repo,service,routes}.ts and POST /api/quote. `buildQuote()` returns `{quote, couponRow}`; T09 reuses it and holds couponRow inside its transaction (re-check the hold atomically there).
 - A rejected coupon is NOT an error: 200 with `coupon:{applied:false,message}` and full price. Unknown/no-price product -> 400 `product_not_available`. Coupon code matched case-insensitively (A04). Quote does not check stock; create order (T09) does.
+
+## T09
+- Added POST /api/orders: `createOrder()` in orders/service.ts (quote, then one transaction: insert order, hold coupon, take stock per line sorted by product id, lines, event `created`). Repo has atomic holdCoupon/takeStock. Errors: 409 `not_enough_stock` (exact spec text), 409 `coupon_not_usable` (A05). I-01, I-02, I-14 pass.
+- Int tests that change data must create their own customer/products/coupons (see orders-create.test.ts): test files share one DB and run in parallel, so never edit seed rows.
+- Next run (T10): `Idempotency-Key` is not handled yet (T35). Response of create has quote fields + id, reference, paymentStatus, deadlines, serverNow.

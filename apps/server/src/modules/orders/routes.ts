@@ -3,7 +3,7 @@ import { Router } from "express";
 import { z } from "zod";
 import type { AppDeps } from "../../app.js";
 import { parseInput } from "../../http/validate.js";
-import { getQuote } from "./service.js";
+import { createOrder, getQuote } from "./service.js";
 
 // F2, rule 5: only email, items and coupon are read. Any price/total/status sent is ignored.
 const quoteSchema = z.object({
@@ -12,12 +12,18 @@ const quoteSchema = z.object({
   couponCode: z.string().max(50).optional(),
 });
 
-export function orderRoutes({ db, config }: AppDeps): Router {
+export function orderRoutes({ db, config, clock }: AppDeps): Router {
   const router = Router();
 
   router.post("/quote", async (req, res) => {
     const input = parseInput(quoteSchema, req.body);
     res.json(await getQuote(db, config, input));
+  });
+
+  // Same input as the quote. The client never sends prices, totals or statuses (rule 5).
+  router.post("/orders", async (req, res) => {
+    const input = parseInput(quoteSchema, req.body);
+    res.status(201).json(await createOrder(db, config, clock, input));
   });
 
   return router;

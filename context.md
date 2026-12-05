@@ -14,4 +14,6 @@ A03 | made in T07 | spec gives maxQuantity only for low stock | usual practice: 
 
 A04 | made in T08 | spec does not say if coupon codes are case-sensitive | usual practice (Shopify, Stripe promo codes): case-insensitive | code is trimmed and matched with upper() on both sides | friendlier for typing | T09, T24 | REVIEW: Mehdi to approve or change
 
+A05 | made in T09 | spec does not say what create order does when the typed coupon cannot be used | usual practice (Shopify checkout): invalid discount code is shown as an error, order is not placed silently at full price | create returns 409 `coupon_not_usable` with the coupon message; no order is made | customer never pays a price they did not see in the quote | T24 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)
