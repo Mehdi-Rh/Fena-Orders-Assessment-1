@@ -1,14 +1,15 @@
 import { realClock } from "./clock.js";
 import { loadConfig } from "./config.js";
 import { createPool } from "./db/pool.js";
+import { expireDueOrders } from "./modules/payments/sweep.js";
 import { runNextJob, type JobHandlers } from "./modules/jobs/runner.js";
 
 const config = loadConfig();
 const db = createPool(config.DATABASE_URL);
 
-// Later tasks add handlers (email, refunds) and sweeps (expiry, bank status check) here.
+// Later tasks add handlers (email, refunds) and sweeps (bank status check) here.
 const handlers: JobHandlers = {};
-const sweeps: Array<() => Promise<void>> = [];
+const sweeps: Array<() => Promise<unknown>> = [() => expireDueOrders(db, realClock)];
 
 let stopping = false;
 process.on("SIGTERM", () => {

@@ -53,3 +53,8 @@
 ## T12
 - Added modules/jobs/queue.ts (`enqueue(tx, clock, {type,payload,maxAttempts})`, `claimNext` with FOR UPDATE SKIP LOCKED, markDone/markRetry/markFailed, `backoffMs` = RETRY_BASE_MS * 2^failedTries) and runner.ts (`runNextJob(db, clock, handlers, retryBaseMs)`; `attempts` counts failed tries, gives up when attempts+1 >= max_attempts). worker.ts loops: sweeps every SWEEP_INTERVAL_MS, then jobs; stops on SIGTERM/SIGINT. Tests I-15..I-17 pass.
 - Next runs: add handlers to `handlers` and sweeps to `sweeps` in worker.ts. Enqueue callers pass max_attempts from config (EMAIL_MAX_ATTEMPTS / REFUND_MAX_ATTEMPTS). A job left `running` by a crashed worker is not re-queued yet (T32 may need a stale-lock release).
+
+## T13
+- Added modules/payments/sweep.ts (`expireDueOrders(db, clock)`: one order per transaction, `FOR UPDATE SKIP LOCKED LIMIT 1`, then `closeOrder(..., "expired")`) and registered it in worker.ts sweeps. I-06 and I-13 pass.
+- The expiry test uses a FakeClock set in 2020 so its sweep never expires pending orders made by other parallel test files. Do the same for sweep tests in T17.
+- Next run (T14/T17): add the Timer 2 status-check sweep to `sweeps` in worker.ts.

@@ -98,7 +98,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T02
   - Done when: `npm run test:int` passes (2 workers in parallel never claim the same job; failed job retried later) [N1, N2]
 
-- [ ] T13: Expiry sweep (Timer 1)
+- [x] T13: Expiry sweep (Timer 1)
   - Priority: M
   - What: sweep expires pending orders after payment_deadline_at with SKIP LOCKED + closeOrder (to expired). Uses clock.now().
   - Files: src/modules/payments/sweep.ts, test/expiry.test.ts
