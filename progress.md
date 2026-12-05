@@ -89,3 +89,7 @@
 ## T20
 - Added POST /api/orders/:id/try-again (`tryAgain` in orders/service.ts): rebuilds items + coupon from the old order and calls `createOrder` (now takes optional `retryOfOrderId`, saved in `retry_of_order_id`). Response = created order + `retryOfOrderId` + `changes` (price changes with the status-labels message). I-18 tests pass.
 - See A09 (stock/coupon problems = normal create 409s). `seed.test.ts` counts customers and can flake if another test file's customers exist at that moment; it passed on rerun.
+
+## T21
+- Added modules/sim/routes.ts: GET /api/dev/jobs, GET /api/dev/emails, GET/PUT /api/dev/settings (`{emailFails, refundsFail}`, partial PUT, strict Zod). A router guard returns 404 on every /api/dev path when ENABLE_DEV_ENDPOINTS is false. Tests in dev.test.ts pass.
+- Jobs/emails lists show the latest 50 (newest first). dev.test.ts resets both settings to false at the end, so a future test that toggles them in parallel could flake.

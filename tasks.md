@@ -154,7 +154,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T19
   - Done when: `npm run test:int` passes (changed price is reported) [D-02]
 
-- [ ] T21: Dev endpoints for the simulator
+- [x] T21: Dev endpoints for the simulator
   - Priority: M
   - What: GET /api/dev/jobs, GET /api/dev/emails, GET/PUT /api/dev/settings, only when ENABLE_DEV_ENDPOINTS=true (404 otherwise).
   - Files: src/modules/sim/*, test/dev.test.ts

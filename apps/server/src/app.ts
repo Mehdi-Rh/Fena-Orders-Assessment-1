@@ -8,6 +8,7 @@ import { orderRoutes } from "./modules/orders/routes.js";
 import { createHttpBankClient, type BankClient } from "./modules/payments/bank-client.js";
 import { paymentRoutes } from "./modules/payments/routes.js";
 import { refundRoutes } from "./modules/refunds/routes.js";
+import { simRoutes } from "./modules/sim/routes.js";
 import { webhookRoutes } from "./modules/payments/webhook.js";
 
 export interface AppDeps {
@@ -34,6 +35,7 @@ export function createApp(deps: AppDeps): Express {
   app.use("/api", orderRoutes(deps));
   app.use("/api", paymentRoutes(deps, deps.bank ?? createHttpBankClient(deps.config)));
   app.use("/api", refundRoutes(deps));
+  app.use("/api", simRoutes(deps));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
