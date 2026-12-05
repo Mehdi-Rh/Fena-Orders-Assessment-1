@@ -191,7 +191,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T24, T15
   - Done when: `npx playwright test e2e/awaiting.spec.ts` passes with E-08, E-09
 
-- [ ] T26: Choose bank, Demo Bank, back from bank
+- [x] T26: Choose bank, Demo Bank, back from bank
   - Priority: M
   - What: Screen 05 choose bank (Demo Bank + others note, QR on desktop) -> redirect to fake bank -> screen 05b "Payment processing" + "taking longer" text. Failed -> "Payment failed" + Try again.
   - Files: apps/web/src/pages/{ChooseBank,PaymentReturn}*, e2e/bank.spec.ts

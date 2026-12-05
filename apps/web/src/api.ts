@@ -124,3 +124,15 @@ export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
 
 export const cancelOrder = (id: string) =>
   api<{ id: string }>(`/api/orders/${id}/cancel`, { method: "POST", body: {} });
+
+export const payOrder = (id: string) =>
+  api<{ alreadyInProgress: boolean; message: string | null; authoriseUrl: string | null }>(
+    `/api/orders/${id}/pay`,
+    { method: "POST", body: {} },
+  );
+
+export const tryAgain = (id: string) =>
+  api<{ id: string; changes: { message: string }[] }>(`/api/orders/${id}/try-again`, {
+    method: "POST",
+    body: {},
+  });

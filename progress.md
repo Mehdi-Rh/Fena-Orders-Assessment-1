@@ -112,3 +112,7 @@
 ## T25
 - Added OrderPayPage (apps/web/src/pages/OrderPayPage.tsx, route `/orders/:id`): label badge, countdown "mm:ss left / Pay before HH:MM" (offset from `serverNow`, ticks every 1 s), polling every 2 s, lines + total, Pay link to `/orders/:id/bank`, Cancel order button. Non-pending orders show the label message. E-08, E-09 pass (e2e/awaiting.spec.ts). Added amber colour tokens to index.css.
 - Next run (T26): build `/orders/:id/bank` (choose bank) and `/orders/:id/return`. T27 should grow this page into the full detail (events, refund, email note). `seed.test.ts` flaked once again on a customer count; passes on rerun.
+
+## T26
+- Added ChooseBankPage (`/orders/:id/bank`: Demo Bank button calls Pay, then redirects to authoriseUrl; QR placeholder desktop only) and PaymentReturnPage (`/orders/:id/return`: polls order, shows label, "taking longer" text, Try again). api.ts got `payOrder`, `tryAgain`. Price-change messages from Try again show on the new order page. E-10, E-11 pass (e2e/bank.spec.ts). See A11.
+- Next run (T27): My orders list and full order detail; OrderPayPage can grow into the detail.

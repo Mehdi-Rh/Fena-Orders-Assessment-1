@@ -1,5 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout.tsx";
+import { ChooseBankPage } from "./pages/ChooseBankPage.tsx";
+import { PaymentReturnPage } from "./pages/PaymentReturnPage.tsx";
 import { EmailPage } from "./pages/EmailPage.tsx";
 import { ReviewPage } from "./pages/ReviewPage.tsx";
 import { OrderPayPage } from "./pages/OrderPayPage.tsx";
@@ -13,6 +15,8 @@ export function App() {
         <Route path="/shop" element={<ProductsPage />} />
         <Route path="/review" element={<ReviewPage />} />
         <Route path="/orders/:id" element={<OrderPayPage />} />
+        <Route path="/orders/:id/bank" element={<ChooseBankPage />} />
+        <Route path="/orders/:id/return" element={<PaymentReturnPage />} />
       </Route>
     </Routes>
   );

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useParams } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { cancelOrder, fetchOrder } from "../api.ts";
 
@@ -32,6 +32,8 @@ function clockText(seconds: number) {
 export function OrderPayPage() {
   const { id = "" } = useParams();
   const queryClient = useQueryClient();
+  // Set by "Try again": price changes the customer must see before paying.
+  const changes = (useLocation().state as { changes?: string[] } | null)?.changes ?? [];
   const orderQuery = useQuery({
     queryKey: ["order", id],
     queryFn: () => fetchOrder(id),
@@ -66,6 +68,16 @@ export function OrderPayPage() {
           {order.label.text}
         </span>
       </div>
+
+      {changes.map((message) => (
+        <p
+          key={message}
+          role="status"
+          className="m-0 rounded-card bg-amber-bg px-5 py-4 text-amber-fg"
+        >
+          {message}
+        </p>
+      ))}
 
       {canPay ? (
         <div

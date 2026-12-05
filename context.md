@@ -26,4 +26,6 @@ A09 | made in T20 | spec does not say what Try again does when the old coupon or
 
 A10 | made in T22 | design mockup shows demo emails amira/sean, but the seed has alice.gb@, brian.ie@ | seed is the source of truth | Email screen tip names the seeded emails (alice.gb@example.com GB/GBP, brian.ie@example.com IE/EUR). Playwright uses `channel: "chromium"` (full Chromium, new headless) because the headless-shell download did not finish in the loop container; web calls /api through the Vite proxy (no CORS) | keeps the tip truthful; E2E works with the one browser installed | T23-T31 | REVIEW: Mehdi to approve or change
 
+A11 | made in T26 | spec says the "taking longer" text shows after BANK_SLOW_NOTICE_SECONDS but gives no start point, and the web cannot read server config | usual practice: show a notice after a wait measured on the page | the web counts seconds since the return page opened, using `VITE_BANK_SLOW_NOTICE_SECONDS` (default 120; E2E sets 3). Price changes after Try again are passed to the order page by router state and shown there | simplest, no new API field | T29 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)
