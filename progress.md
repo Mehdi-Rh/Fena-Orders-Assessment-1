@@ -19,3 +19,7 @@
 - Added packages/shared money.ts (roundHalfUp(a,b,c), formatMoney) and pricing.ts (priceLine, priceOrder, displayPriceMinor, couponAppliesToLine); removed the sample placeholder. U-01..U-04 pass.
 - Coupon input is {discountPercentage (whole %), category|null}; percentage is applied as roundHalfUp(gross, pct, 100). All exported from packages/shared/src/index.ts.
 - Next run: T05 builds coupon eligibility and Zod schemas on top of these types.
+
+## T05
+- Added packages/shared coupons.ts (`checkCoupon(record|null, basketCategories)` -> ok or reason + exact spec message) and schemas.ts (quantity 1..99, itemsSchema: min 1 line, no duplicate productId). zod added to packages/shared deps. U-05, U-08 pass.
+- Server must load the coupon by (customer_id, code) and pass null if none found; "held" is checked after "used". Basket categories come from DB products, not the client.

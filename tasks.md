@@ -38,7 +38,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T01
   - Done when: `npm run test:unit` passes with U-01, U-02, U-03, U-04
 
-- [ ] T05: Coupon and input rules
+- [x] T05: Coupon and input rules
   - Priority: M
   - What: coupon eligibility function returning ok or a reason code + customer message (spec 7). Quantity / items Zod schemas (1..99, at least 1 line, no duplicate productId).
   - Files: packages/shared/src/{coupons,schemas}.ts + tests
