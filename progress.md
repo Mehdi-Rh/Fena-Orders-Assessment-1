@@ -149,3 +149,7 @@
 - New optional config `BANK_PUBLIC_URL` (browser link to the bank; defaults to BANK_URL). Inside compose the api calls the bank at http://fake-bank:4000 but the browser needs localhost:4000. See A12.
 - `test:e2e` now runs desktop and phone as two Playwright runs (each resets the DB; E-01 pays an order, so a second project on the same data failed). E-04 resets the monitor stock itself because other specs pay for it.
 - Human must run `docker compose up --build` (Docker is not available in the loop); compose file was only checked by script. Web in compose runs the Vite dev server.
+
+## T34
+- Added `pino` (reason: task asks for it; small, standard JSON logger) in apps/server/src/logger.ts: redacts email/secret/authorization fields, masks any email inside messages, `requestLogger` (X-Request-Id + one line per request, path only), `logStatusChange` called for order close/paid/processing and refund moves. Silent under Vitest unless LOG_LEVEL is set.
+- Existing `console.*` calls (worker, errors, webhook) were left as they are; later runs may move them to `logger`. test:ci green.

@@ -1,4 +1,5 @@
 import { assertMove } from "@orders/shared";
+import { logStatusChange } from "../../logger.js";
 import type { Clock } from "../../clock.js";
 import { withTransaction, type Db } from "../../db/pool.js";
 import type { Job } from "../jobs/queue.js";
@@ -25,10 +26,17 @@ async function bankPaymentIdFor(db: Db, orderId: string): Promise<string> {
 }
 
 // requested -> processing (retries stay inside processing).
-async function startProcessing(db: Db, clock: Clock, refundId: string, status: string) {
+async function startProcessing(
+  db: Db,
+  clock: Clock,
+  orderId: string,
+  refundId: string,
+  status: string,
+) {
   if (status !== "requested") return;
   await withTransaction(db, async (tx) => {
     assertMove("refund", "requested", "processing");
+    logStatusChange("refund", orderId, "requested", "processing");
     await setRefundStatus(tx, refundId, "processing", null, clock.now());
   });
 }
@@ -38,6 +46,7 @@ async function recordSuccess(db: Db, clock: Clock, orderId: string, refundId: st
     const now = clock.now();
     assertMove("refund", "processing", "refunded");
     await addRefundTry(tx, refundId, null, now);
+    logStatusChange("refund", orderId, "processing", "refunded");
     await setRefundStatus(tx, refundId, "refunded", null, now);
     await insertOrderEvent(tx, orderId, "refunded", {}, now);
   });
@@ -57,6 +66,7 @@ async function recordFailure(
     if (!isFinal) return;
     // N6: only after the last try does the refund become failed; it is never shown as refunded.
     assertMove("refund", "processing", "failed");
+    logStatusChange("refund", orderId, "processing", "failed");
     await setRefundStatus(tx, refundId, "failed", error, now);
     await insertOrderEvent(tx, orderId, "refund_failed", {}, now);
   });
@@ -71,7 +81,7 @@ export function createRefundHandler(db: Db, clock: Clock, bank: BankClient): Job
     // A finished refund is never sent again.
     if (refund.status === "refunded" || refund.status === "failed") return;
 
-    await startProcessing(db, clock, refund.id, refund.status);
+    await startProcessing(db, clock, orderId, refund.id, refund.status);
     const isFinal = job.attempts + 1 >= job.maxAttempts;
     try {
       if (await refundsFail(db)) throw new Error("Refunds are failing (simulated)");

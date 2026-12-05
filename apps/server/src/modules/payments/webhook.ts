@@ -1,4 +1,5 @@
 import { assertMove, canMove, checkWebhookMatch, verifyWebhook } from "@orders/shared";
+import { logStatusChange } from "../../logger.js";
 import express, { Router } from "express";
 import { z } from "zod";
 import type { AppDeps } from "../../app.js";
@@ -46,6 +47,7 @@ export async function markPaid(
   const now = clock.now();
   assertMove("attempt", attempt.status, "completed");
   assertMove("order", "processing", "paid");
+  logStatusChange("order", orderId, "processing", "paid");
   await setAttemptStatus(tx, attempt.id, "completed", null, now);
   await setOrderPaid(tx, orderId);
   await useCoupon(tx, orderId);

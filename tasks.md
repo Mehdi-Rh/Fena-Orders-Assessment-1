@@ -249,7 +249,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 6: Should
 
-- [ ] T34: Structured logs with privacy
+- [x] T34: Structured logs with privacy
   - Priority: S
   - What: pino logger with request id, redact emails/secrets (N15), log every status change with order id (N24).
   - Files: apps/server/src/logger.ts, test/logger.test.ts

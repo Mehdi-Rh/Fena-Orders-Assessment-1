@@ -9,6 +9,7 @@ import {
   type CouponCheck,
   type PricedOrder,
 } from "@orders/shared";
+import { logStatusChange } from "../../logger.js";
 import type { Config } from "../../config.js";
 import { randomInt } from "node:crypto";
 import type { Clock } from "../../clock.js";
@@ -332,6 +333,7 @@ export async function closeOrder(
   const order = await lockOrderStatus(tx, orderId);
   if (!order) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
   assertMove("order", order.paymentStatus, to);
+  logStatusChange("order", orderId, order.paymentStatus, to);
   await setOrderClosed(tx, orderId, to, now);
   await restoreStock(tx, orderId);
   await freeCoupon(tx, orderId);

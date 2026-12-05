@@ -297,7 +297,11 @@ export async function findOrderForRetry(
   db: Db,
   orderId: string,
 ): Promise<{ paymentStatus: string; email: string; couponCode: string | null } | null> {
-  const result = await db.query<{ paymentStatus: string; email: string; couponCode: string | null }>(
+  const result = await db.query<{
+    paymentStatus: string;
+    email: string;
+    couponCode: string | null;
+  }>(
     `SELECT o.payment_status AS "paymentStatus", c.email, o.coupon_code AS "couponCode"
        FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = $1`,
     [orderId],

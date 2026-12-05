@@ -1,4 +1,5 @@
 import { assertMove } from "@orders/shared";
+import { logStatusChange } from "../../logger.js";
 import type { Clock } from "../../clock.js";
 import type { Config } from "../../config.js";
 import { withTransaction, type Db } from "../../db/pool.js";
@@ -25,7 +26,9 @@ const IN_PROGRESS_MESSAGE =
   "Your payment is already in progress. Please wait for your bank; don't pay twice.";
 
 function authoriseUrlFor(config: Config, bankPaymentId: string | null): string | null {
-  return bankPaymentId ? `${config.BANK_PUBLIC_URL ?? config.BANK_URL}/authorise/${bankPaymentId}` : null;
+  return bankPaymentId
+    ? `${config.BANK_PUBLIC_URL ?? config.BANK_URL}/authorise/${bankPaymentId}`
+    : null;
 }
 
 // Step 1 (own transaction): lock the order, make the ONE attempt, order -> processing.
@@ -51,6 +54,7 @@ async function startAttempt(db: Db, config: Config, clock: Clock, orderId: strin
     }
 
     assertMove("order", order.paymentStatus, "processing");
+    logStatusChange("order", orderId, order.paymentStatus, "processing");
     const attemptId = await insertAttempt(tx, orderId, order.totalMinor, order.currency, now);
     // Timer 2 (D-01): how long we wait for the bank before asking it for the real status.
     const bankDeadline = new Date(now.getTime() + config.BANK_WINDOW_SECONDS * 1000);

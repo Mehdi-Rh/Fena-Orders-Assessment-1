@@ -2,6 +2,7 @@ import express, { type Express } from "express";
 import type { Clock } from "./clock.js";
 import type { Config } from "./config.js";
 import type { Db } from "./db/pool.js";
+import { requestLogger } from "./logger.js";
 import { errorHandler, notFoundHandler } from "./http/errors.js";
 import { catalogueRoutes } from "./modules/catalogue/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
@@ -22,6 +23,7 @@ export interface AppDeps {
 // The app is built from its dependencies, so tests can pass a test DB and a fake clock.
 export function createApp(deps: AppDeps): Express {
   const app = express();
+  app.use(requestLogger);
   // The webhook needs the raw body for its signature, so it is mounted before express.json().
   app.use(webhookRoutes(deps));
   app.use(express.json());
