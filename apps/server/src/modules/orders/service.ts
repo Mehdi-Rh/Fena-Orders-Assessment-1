@@ -26,6 +26,7 @@ import {
   findOrderById,
   findOrderForRetry,
   findOrderEvents,
+  findOrderIdByKey,
   findOrderLines,
   findOrdersByCustomer,
   findProductsForCurrency,
@@ -166,6 +167,7 @@ export async function createOrder(
   clock: Clock,
   input: { email: string; items: BasketItem[]; couponCode?: string | undefined },
   retryOfOrderId: string | null = null,
+  idempotencyKey: string | null = null,
 ): Promise<CreatedOrder> {
   const { quote, couponRow } = await buildQuote(db, config, input);
   const customer = await getCustomerOrFail(db, input.email);
@@ -194,6 +196,7 @@ export async function createOrder(
       createdAt: now,
       paymentDeadlineAt: deadline,
       retryOfOrderId,
+      idempotencyKey,
     };
     let orderId: string | null = null;
     let reference = "";
@@ -236,6 +239,35 @@ export async function createOrder(
       serverNow: now.toISOString(),
     };
   });
+}
+
+// N9: same customer + same Idempotency-Key = same order (double click, network retry).
+// A replay returns the stored order (no new stock, coupon or event).
+export async function createOrderWithKey(
+  db: Db,
+  config: Config,
+  clock: Clock,
+  input: { email: string; items: BasketItem[]; couponCode?: string | undefined },
+  key: string | null,
+): Promise<{ order: object; replayed: boolean }> {
+  if (key === null) {
+    return { order: await createOrder(db, config, clock, input), replayed: false };
+  }
+  const customer = await getCustomerOrFail(db, input.email);
+  const existingId = await findOrderIdByKey(db, customer.id, key);
+  if (existingId) {
+    return { order: await getOrderDetail(db, clock, existingId), replayed: true };
+  }
+  try {
+    return { order: await createOrder(db, config, clock, input, null, key), replayed: false };
+  } catch (error) {
+    // Two requests with the same key at the same time: the unique index lets only one win.
+    // The loser's transaction is rolled back, so it only has to return the winner's order.
+    if ((error as { code?: string }).code !== "23505") throw error;
+    const winnerId = await findOrderIdByKey(db, customer.id, key);
+    if (!winnerId) throw error;
+    return { order: await getOrderDetail(db, clock, winnerId), replayed: true };
+  }
 }
 
 // Label text needs "09:42 left" and "pay before 14:52". Clock times are shown in UTC (A06).

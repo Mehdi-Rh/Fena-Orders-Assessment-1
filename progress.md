@@ -153,3 +153,7 @@
 ## T34
 - Added `pino` (reason: task asks for it; small, standard JSON logger) in apps/server/src/logger.ts: redacts email/secret/authorization fields, masks any email inside messages, `requestLogger` (X-Request-Id + one line per request, path only), `logStatusChange` called for order close/paid/processing and refund moves. Silent under Vitest unless LOG_LEVEL is set.
 - Existing `console.*` calls (worker, errors, webhook) were left as they are; later runs may move them to `logger`. test:ci green.
+
+## T35
+- Migration 002 adds `orders.idempotency_key` with a unique index on (customer_id, key). `createOrderWithKey` (orders/service.ts) reads the `Idempotency-Key` header: a repeat returns the stored order detail with 200 (first call 201); two parallel calls are settled by the unique index (loser rolls back, returns the winner's order). I-19 in test/idempotency.test.ts.
+- A replay returns the order detail shape (superset of the create response except `coupon`/`changes`). Try again does not use a key.

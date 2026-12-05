@@ -256,7 +256,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T33
   - Done when: `npm run test:ci` passes (test: email and secret are redacted)
 
-- [ ] T35: Idempotency-Key on create order
+- [x] T35: Idempotency-Key on create order
   - Priority: S
   - What: optional Idempotency-Key header on POST /api/orders: same key + same customer = same order returned (double click, network retry).
   - Files: migration 002, src/modules/orders/*, test/idempotency.test.ts

@@ -6,7 +6,7 @@ import { HttpError } from "../../http/errors.js";
 import { parseInput } from "../../http/validate.js";
 import {
   cancelOrder,
-  createOrder,
+  createOrderWithKey,
   getOrderDetail,
   getQuote,
   listOrders,
@@ -31,7 +31,11 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
   // Same input as the quote. The client never sends prices, totals or statuses (rule 5).
   router.post("/orders", async (req, res) => {
     const input = parseInput(quoteSchema, req.body);
-    res.status(201).json(await createOrder(db, config, clock, input));
+    const { key } = parseInput(z.object({ key: z.string().trim().min(1).max(200).nullable() }), {
+      key: req.header("Idempotency-Key") ?? null,
+    });
+    const { order, replayed } = await createOrderWithKey(db, config, clock, input, key);
+    res.status(replayed ? 200 : 201).json(order);
   });
 
   router.get("/orders", async (req, res) => {

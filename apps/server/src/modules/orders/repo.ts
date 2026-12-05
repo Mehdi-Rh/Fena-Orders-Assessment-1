@@ -56,6 +56,7 @@ export interface NewOrder {
   createdAt: Date;
   paymentDeadlineAt: Date;
   retryOfOrderId?: string | null;
+  idempotencyKey?: string | null;
 }
 
 // Returns the new order id, or null if the reference is already taken (caller tries another one).
@@ -63,8 +64,9 @@ export async function insertOrder(tx: Tx, order: NewOrder): Promise<string | nul
   const result = await tx.query<{ id: string }>(
     `INSERT INTO orders (reference, customer_id, currency, delivery_country, vat_rate_bp,
                          coupon_code, coupon_id, subtotal_minor, discount_minor, vat_minor,
-                         total_minor, payment_status, created_at, payment_deadline_at, retry_of_order_id)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13, $14)
+                         total_minor, payment_status, created_at, payment_deadline_at, retry_of_order_id,
+                         idempotency_key)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13, $14, $15)
      ON CONFLICT (reference) DO NOTHING
      RETURNING id`,
     [
@@ -82,7 +84,20 @@ export async function insertOrder(tx: Tx, order: NewOrder): Promise<string | nul
       order.createdAt,
       order.paymentDeadlineAt,
       order.retryOfOrderId ?? null,
+      order.idempotencyKey ?? null,
     ],
+  );
+  return result.rows[0]?.id ?? null;
+}
+
+export async function findOrderIdByKey(
+  db: Db,
+  customerId: string,
+  key: string,
+): Promise<string | null> {
+  const result = await db.query<{ id: string }>(
+    "SELECT id FROM orders WHERE customer_id = $1 AND idempotency_key = $2",
+    [customerId, key],
   );
   return result.rows[0]?.id ?? null;
 }
