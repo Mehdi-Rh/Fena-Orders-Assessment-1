@@ -212,7 +212,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T27, T21
   - Done when: `npm run test:ci && npx playwright test e2e/refund.spec.ts` passes with E-01, E-15, E-16
 
-- [ ] T29: Time and failure states in the UI
+- [x] T29: Time and failure states in the UI
   - Priority: M
   - What: show Expired without refresh, bank silent -> status check result, "Paid late, refunding", "Email not sent" note. Use fake bank control panel endpoints and dev settings in tests.
   - Files: apps/web/src/*, e2e/states.spec.ts

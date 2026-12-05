@@ -124,3 +124,8 @@
 ## T28
 - Added RefundSection (apps/web/src/components/RefundSection.tsx) to OrderPayPage: Request refund -> confirm text -> timeline (requested, processing, Refunded / "Refund failed" + support text). api.ts got `requestRefund` and `refundStatus`. E-01 (e2e/smoke.spec.ts, checks Mailpit :8025), E-15, E-16 pass (e2e/refund.spec.ts).
 - `test:e2e:smoke` = E-01 on desktop only and is now part of `test:ci`; added `test:e2e` and `test:full` (= test:ci + all e2e). E-01 uses alice (SAVE10 is hers); E-16 turns refundsFail on and always back off.
+
+## T29
+- UI states already worked from T25-T28 (2 s polling, labels from API), so this task only added e2e/states.spec.ts: E-12 (Expired without refresh), E-13 (bank silent -> Timer 2 -> Expired), E-14 (late payment via bank control `/control/payments/:id/complete` -> Refunded), E-17 (emailFails -> "Email not sent" note, still Paid). All pass on desktop and phone.
+- E-13 covers the "expired" outcome only; the "paid" outcome of the status check is covered by I-08. The specs take ~20 s each (short timers), so they stay in test:full, not test:ci.
+- Note: a test in test:int (reads shared DB counts) flaked twice in test:ci right after the e2e run, then passed; same flake as T20/T25.
