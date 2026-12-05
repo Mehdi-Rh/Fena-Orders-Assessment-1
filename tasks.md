@@ -272,7 +272,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T33
   - Done when: `npm run test:int` passes [N18]
 
-- [ ] T37: GitHub Actions CI
+- [x] T37: GitHub Actions CI
   - Priority: C
   - What: .github/workflows/ci.yml: on push, Postgres + Mailpit services, `npm ci`, migrate, `npm run test:ci`, cache npm. Second workflow full.yml: manual button (workflow_dispatch) runs `npm run test:full`, uploads Playwright report.
   - Files: .github/workflows/{ci,full}.yml

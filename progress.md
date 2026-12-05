@@ -161,3 +161,7 @@
 ## T36
 - Added src/http/rate-limit.ts (in-memory fixed 60 s window per IP, uses clock.now()) on POST /orders/:id/pay; 11th call gets 429 `too_many_requests` with friendly text. Limit is config `PAY_RATE_LIMIT_PER_MINUTE` (default 10); e2e/env.ts sets 1000 because specs pay many orders from one IP. Test I-20.
 - In-memory means per API process only; fine for one container. test:ci green.
+
+## T37
+- Added .github/workflows/ci.yml (on push: Postgres + Mailpit services, npm ci with npm cache, Playwright chromium, migrate, `test:ci`) and full.yml (workflow_dispatch, `test:full`, uploads playwright-report/test-results). `yaml` added as dev dependency; the parse check passes.
+- Workflows were not run on GitHub (human can check on first push). Env values are CI-only; the E2E env comes from e2e/env.ts.
