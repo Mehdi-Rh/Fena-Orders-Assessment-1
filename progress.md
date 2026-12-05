@@ -27,3 +27,8 @@
 ## T06
 - Added packages/shared states.ts (`assertMove(entity, from, to)`, `canMove`, `isFinalStatus`; entities order/attempt/refund) and labels.ts (`buildLabel(input)` -> {text, colour, message, actions}; `emailNote(status)`). U-06, U-07 pass.
 - buildLabel is pure: caller passes already formatted `refundAmountText`, `timeLeftText` ("09:42"), `payBeforeText` ("14:52"). Refund label wins over order status; late_payment refund in requested/processing shows "Paid late, refunding". The "····4821" text is copied from the label doc as-is.
+
+## T07
+- Added createApp({db, config, clock}) in src/app.ts, api.ts entry, http/errors.ts (HttpError, JSON error handler, 404), http/validate.ts (`parseInput(zodSchema, data)`), catalogue module (POST /api/session, GET /api/products?email=). express, supertest and their types were added to the ROOT package.json.
+- Catalogue exports `getCustomerOrFail(db, email)`, `normaliseEmail`, `vatRateFor(config, country)` for T08+. Integration tests build the app with `loadConfig({...process.env, DATABASE_URL: test url, WEBHOOK_SECRET: "test-secret"})` and a FakeClock.
+- Route handlers are async and rely on Express 5 forwarding rejected promises to the error handler (no try/catch needed).

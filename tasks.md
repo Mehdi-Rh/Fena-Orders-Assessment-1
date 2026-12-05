@@ -54,7 +54,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 3: Orders API (M)
 
-- [ ] T07: API skeleton, session and products
+- [x] T07: API skeleton, session and products
   - Priority: M
   - What: Express app factory (createApp(deps) for tests), JSON error handler (no internals), Zod validate middleware, GET /health, POST /api/session, GET /api/products?email= (price incl. VAT for display, availability label, maxQuantity).
   - Files: apps/server/src/{api,app}.ts, src/http/*, src/modules/catalogue/*, test/catalogue.test.ts
