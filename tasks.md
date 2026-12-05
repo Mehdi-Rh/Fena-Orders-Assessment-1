@@ -126,7 +126,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T15
   - Done when: `npm run test:int` passes with U-09 (rest), I-04, I-05, I-09 [F14, N14, D-06]
 
-- [ ] T17: Late payment, Timer 2 and the expiry race
+- [x] T17: Late payment, Timer 2 and the expiry race
   - Priority: M
   - What: completed on an expired order -> attempt completed + refund (late_payment) + process_refund job, same transaction. Sweep for processing orders past bank_deadline_at: ask bank status, then paid or expired.
   - Files: src/modules/payments/*, test/late-payment.test.ts

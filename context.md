@@ -20,4 +20,6 @@ A06 | made in T10 | spec does not say which time zone "pay before HH:MM" uses; G
 
 A07 | made in T15 | spec does not say what Pay does when the bank call fails, nor where authoriseUrl comes from on a repeated click | usual practice (Stripe): create the payment object first, and a failed create leaves nothing payable; keep URLs derivable | bank is called after the attempt transaction commits (rule 3). If the bank call errors: attempt failed, order closed as `failed` (stock + coupon released), 502 `bank_unavailable`; customer can Try again. Repeated Pay returns authoriseUrl rebuilt as BANK_URL/authorise/<bankPaymentId> (null if the bank call is still in flight). returnUrl = WEB_URL/orders/<id>/return, callbackUrl = API_URL/webhooks/bank | no extra column needed; no order stuck in processing without a bank payment | T16, T26 | REVIEW: Mehdi to approve or change
 
+A08 | made in T17 | spec does not say what the Timer 2 sweep does when the bank status check itself fails | usual practice: do not guess a payment outcome, retry later | order stays `processing` and is checked again on the next sweep; only an answered non-completed status (or no bank payment id) expires it | avoids expiring an order the customer may have paid | T29 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)

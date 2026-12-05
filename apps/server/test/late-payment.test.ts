@@ -1,0 +1,181 @@
+import { signWebhook } from "@orders/shared";
+import request from "supertest";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createApp } from "../src/app.js";
+import { FakeClock } from "../src/clock.js";
+import { loadConfig } from "../src/config.js";
+import { createPool } from "../src/db/pool.js";
+import { seed } from "../src/db/seed.js";
+import type { BankClient } from "../src/modules/payments/bank-client.js";
+import { checkSilentBankOrders } from "../src/modules/payments/sweep.js";
+
+const testUrl = process.env.DATABASE_URL_TEST ?? "";
+const db = createPool(testUrl);
+const config = loadConfig({ ...process.env, DATABASE_URL: testUrl, WEBHOOK_SECRET: "test-secret" });
+// A fixed 2020 date: our sweep must not touch orders made by other parallel test files.
+const clock = new FakeClock(new Date("2020-01-01T10:00:00Z"));
+let counter = 0;
+let bankStatus = "pending";
+const bank: BankClient = {
+  async createPayment() {
+    counter += 1;
+    return { bankPaymentId: `t17-bank-${Date.now()}-${counter}` };
+  },
+  async getPaymentStatus() {
+    return bankStatus;
+  },
+};
+const app = createApp({ db, config, clock, bank });
+
+const EMAIL = "t17-a@example.com";
+const PRODUCT = "t17-product";
+const OWN =
+  "(SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't17-%'))";
+
+async function cleanUp() {
+  await db.query(`DELETE FROM emails WHERE order_id IN ${OWN}`);
+  await db.query(`DELETE FROM jobs WHERE (payload->>'orderId')::uuid IN ${OWN}`);
+  await db.query(`DELETE FROM refunds WHERE order_id IN ${OWN}`);
+  await db.query(`DELETE FROM payment_attempts WHERE order_id IN ${OWN}`);
+  await db.query(`DELETE FROM order_events WHERE order_id IN ${OWN}`);
+  await db.query(`DELETE FROM order_lines WHERE order_id IN ${OWN}`);
+  await db.query(
+    "DELETE FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't17-%')",
+  );
+  await db.query("DELETE FROM customers WHERE email LIKE 't17-%'");
+  await db.query("DELETE FROM webhook_events WHERE event_id LIKE 't17-%'");
+  await db.query("DELETE FROM products WHERE id = $1", [PRODUCT]);
+}
+
+async function processingOrder() {
+  const create = await request(app)
+    .post("/api/orders")
+    .send({ email: EMAIL, items: [{ productId: PRODUCT, quantity: 1 }] });
+  const id = create.body.id as string;
+  await request(app).post(`/api/orders/${id}/pay`);
+  const a = await db.query(
+    "SELECT bank_payment_id, amount_minor::int AS amount FROM payment_attempts WHERE order_id = $1",
+    [id],
+  );
+  return {
+    id,
+    bankPaymentId: a.rows[0].bank_payment_id as string,
+    amount: a.rows[0].amount as number,
+  };
+}
+
+let eventCounter = 0;
+function sendCompleted(order: { id: string; bankPaymentId: string; amount: number }) {
+  const body = JSON.stringify({
+    eventId: `t17-ev-${Date.now()}-${(eventCounter += 1)}`,
+    type: "payment.completed",
+    bankPaymentId: order.bankPaymentId,
+    orderId: order.id,
+    amountMinor: order.amount,
+    currency: "GBP",
+  });
+  const header = signWebhook(config.WEBHOOK_SECRET, body, Math.floor(clock.now().getTime() / 1000));
+  return request(app)
+    .post("/webhooks/bank")
+    .set("Content-Type", "application/json")
+    .set("X-Bank-Signature", header)
+    .send(body);
+}
+
+async function status(id: string) {
+  const o = await db.query("SELECT payment_status FROM orders WHERE id = $1", [id]);
+  return o.rows[0].payment_status as string;
+}
+
+async function refundsOf(id: string) {
+  const r = await db.query("SELECT reason, status FROM refunds WHERE order_id = $1", [id]);
+  return r.rows;
+}
+
+// Moves the fake clock past Timer 2 (BANK_WINDOW_SECONDS) and runs the sweep.
+async function pastBankDeadline() {
+  clock.advanceSeconds(config.BANK_WINDOW_SECONDS + 1);
+  await checkSilentBankOrders(db, config, clock, bank);
+}
+
+beforeAll(async () => {
+  await seed(db);
+  await cleanUp();
+  await db.query(
+    `INSERT INTO customers (name, email, delivery_country, order_currency)
+     VALUES ('T17', $1, 'GB', 'GBP')`,
+    [EMAIL],
+  );
+  await db.query(
+    `INSERT INTO products (id, name, in_stock, gbp_minor) VALUES ($1, 'T17 Lamp', 100, 1000)`,
+    [PRODUCT],
+  );
+});
+afterAll(async () => {
+  await cleanUp();
+  await db.end();
+});
+
+describe("T17 late payment and Timer 2", () => {
+  it("I-08 late payment: expired order gets an automatic refund and a job [F15, D-01, D-05]", async () => {
+    bankStatus = "pending";
+    const order = await processingOrder();
+    await pastBankDeadline();
+    expect(await status(order.id)).toBe("expired");
+
+    await sendCompleted(order);
+    expect(await status(order.id)).toBe("expired");
+    expect(await refundsOf(order.id)).toEqual([{ reason: "late_payment", status: "requested" }]);
+    const attempt = await db.query("SELECT status FROM payment_attempts WHERE order_id = $1", [
+      order.id,
+    ]);
+    expect(attempt.rows[0].status).toBe("completed");
+    const jobs = await db.query(
+      "SELECT 1 FROM jobs WHERE type = 'process_refund' AND payload->>'orderId' = $1",
+      [order.id],
+    );
+    expect(jobs.rowCount).toBe(1);
+
+    // The same message again (new event id) does not make a second refund.
+    await sendCompleted(order);
+    expect(await refundsOf(order.id)).toHaveLength(1);
+  });
+
+  it("I-07 race: bank says completed at the deadline -> paid, never expired and refunded [D-01]", async () => {
+    bankStatus = "completed";
+    const order = await processingOrder();
+    await pastBankDeadline();
+    expect(await status(order.id)).toBe("paid");
+    expect(await refundsOf(order.id)).toHaveLength(0);
+
+    // The webhook for the same payment now arrives: nothing changes.
+    await sendCompleted(order);
+    expect(await status(order.id)).toBe("paid");
+    expect(await refundsOf(order.id)).toHaveLength(0);
+  });
+
+  it("I-07 race: sweep and webhook together end in exactly one outcome [N1]", async () => {
+    bankStatus = "completed";
+    const order = await processingOrder();
+    clock.advanceSeconds(config.BANK_WINDOW_SECONDS + 1);
+    await Promise.all([checkSilentBankOrders(db, config, clock, bank), sendCompleted(order)]);
+    expect(await status(order.id)).toBe("paid");
+    expect(await refundsOf(order.id)).toHaveLength(0);
+  });
+
+  it("I-07 bank unreachable: order stays processing until the bank answers", async () => {
+    const failing: BankClient = {
+      ...bank,
+      async getPaymentStatus() {
+        throw new Error("down");
+      },
+    };
+    bankStatus = "pending";
+    const order = await processingOrder();
+    clock.advanceSeconds(config.BANK_WINDOW_SECONDS + 1);
+    await checkSilentBankOrders(db, config, clock, failing);
+    expect(await status(order.id)).toBe("processing");
+    await checkSilentBankOrders(db, config, clock, bank);
+    expect(await status(order.id)).toBe("expired");
+  });
+});

@@ -13,6 +13,7 @@ import {
   addCompleted,
   findAttemptForWebhook,
   findOrderReference,
+  insertLateRefund,
   insertEmailRow,
   recordWebhookEvent,
   setAttemptStatus,
@@ -34,7 +35,7 @@ export type BankEvent = z.infer<typeof bankEventSchema>;
 
 // Spec 6, "-> paid": everything below shares ONE transaction, so there is never a paid order
 // without its email job (I-09, rule 3).
-async function markPaid(
+export async function markPaid(
   tx: Tx,
   config: Config,
   clock: Clock,
@@ -58,6 +59,27 @@ async function markPaid(
   await insertOrderEvent(tx, orderId, "paid", {}, now);
 }
 
+// F15, D-01: the money arrived after the order expired. The order stays expired; we refund at once.
+// The refund row and its job are in the same transaction (rule 3).
+async function startLateRefund(
+  tx: Tx,
+  config: Config,
+  clock: Clock,
+  orderId: string,
+  attempt: AttemptForWebhook,
+): Promise<void> {
+  const now = clock.now();
+  assertMove("attempt", attempt.status, "completed");
+  await setAttemptStatus(tx, attempt.id, "completed", null, now);
+  await insertLateRefund(tx, orderId, attempt, now);
+  await enqueue(tx, clock, {
+    type: "process_refund",
+    payload: { orderId },
+    maxAttempts: config.REFUND_MAX_ATTEMPTS,
+  });
+  await insertOrderEvent(tx, orderId, "paid_late", {}, now);
+}
+
 async function applyEvent(
   tx: Tx,
   config: Config,
@@ -74,8 +96,13 @@ async function applyEvent(
     }
     return;
   }
-  // Only a processing order can be paid or failed here. A completed message for an already
-  // expired order is the late-payment case (T17).
+  if (order.paymentStatus === "expired" && event.type === "payment.completed") {
+    if (canMove("attempt", attempt.status, "completed")) {
+      await startLateRefund(tx, config, clock, event.orderId, attempt);
+    }
+    return;
+  }
+  // Only a processing order can be paid or failed here.
   if (order.paymentStatus !== "processing") return;
   if (event.type === "payment.completed") {
     await markPaid(tx, config, clock, event.orderId, order.customerId, attempt);

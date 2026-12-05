@@ -14,6 +14,9 @@ const config = loadConfig({ ...process.env, DATABASE_URL: testUrl, WEBHOOK_SECRE
 const clock = new FakeClock();
 let paymentCounter = 0;
 const bank: BankClient = {
+  async getPaymentStatus() {
+    return "pending";
+  },
   async createPayment() {
     paymentCounter += 1;
     return { bankPaymentId: `t16-bank-${Date.now()}-${paymentCounter}` };

@@ -14,9 +14,13 @@ export interface CreatePaymentInput {
 
 export interface BankClient {
   createPayment(input: CreatePaymentInput): Promise<{ bankPaymentId: string }>;
+  // Timer 2 status check: the bank's own status, e.g. "completed".
+  getPaymentStatus(bankPaymentId: string): Promise<string>;
 }
 
 const createPaymentResponse = z.object({ bankPaymentId: z.string().min(1) });
+
+const statusResponse = z.object({ status: z.string() });
 
 // Real client: plain HTTP to BANK_URL. A timeout stops a silent bank from hanging the request.
 export function createHttpBankClient(config: Config): BankClient {
@@ -30,6 +34,13 @@ export function createHttpBankClient(config: Config): BankClient {
       });
       if (!res.ok) throw new Error(`bank answered ${res.status}`);
       return createPaymentResponse.parse(await res.json());
+    },
+    async getPaymentStatus(bankPaymentId) {
+      const res = await fetch(`${config.BANK_URL}/payments/${encodeURIComponent(bankPaymentId)}`, {
+        signal: AbortSignal.timeout(5000),
+      });
+      if (!res.ok) throw new Error(`bank answered ${res.status}`);
+      return statusResponse.parse(await res.json()).status;
     },
   };
 }

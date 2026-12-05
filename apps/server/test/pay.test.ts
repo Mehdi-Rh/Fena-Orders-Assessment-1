@@ -23,6 +23,9 @@ const bankApp = createBank({
 let bankCalls = 0;
 let bankDown = false;
 const bank: BankClient = {
+  async getPaymentStatus() {
+    return "pending";
+  },
   async createPayment(input) {
     bankCalls += 1;
     if (bankDown) throw new Error("down");

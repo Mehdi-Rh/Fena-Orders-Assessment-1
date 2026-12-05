@@ -1,4 +1,4 @@
-import type { Tx } from "../../db/pool.js";
+import type { Db, Tx } from "../../db/pool.js";
 
 export interface PayableOrder {
   paymentStatus: string;
@@ -168,4 +168,38 @@ export async function findOrderReference(tx: Tx, orderId: string): Promise<strin
     [orderId],
   );
   return result.rows[0]!.reference;
+}
+
+// D-05: one refund per order (UNIQUE order_id). Late payment refunds are created here.
+export async function insertLateRefund(
+  tx: Tx,
+  orderId: string,
+  attempt: { id: string; amountMinor: number; currency: string },
+  at: Date,
+): Promise<string> {
+  const result = await tx.query<{ id: string }>(
+    `INSERT INTO refunds (order_id, payment_attempt_id, amount_minor, currency, reason, status,
+                          created_at, updated_at)
+     VALUES ($1, $2, $3, $4, 'late_payment', 'requested', $5, $5) RETURNING id`,
+    [orderId, attempt.id, attempt.amountMinor, attempt.currency, at],
+  );
+  return result.rows[0]!.id;
+}
+
+export interface DueOrder {
+  orderId: string;
+  bankPaymentId: string | null;
+}
+
+// Timer 2: processing orders whose bank window has ended. Plain read: the bank is asked
+// outside any transaction, and the decision is re-checked under the row lock.
+export async function findOrdersPastBankDeadline(tx: Db | Tx, now: Date): Promise<DueOrder[]> {
+  const result = await tx.query<DueOrder>(
+    `SELECT o.id AS "orderId", a.bank_payment_id AS "bankPaymentId"
+       FROM orders o LEFT JOIN payment_attempts a ON a.order_id = o.id
+      WHERE o.payment_status = 'processing' AND o.bank_deadline_at <= $1
+      ORDER BY o.bank_deadline_at`,
+    [now],
+  );
+  return result.rows;
 }
