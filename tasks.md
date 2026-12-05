@@ -15,7 +15,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: none
   - Done when: `npm install && npm run test:ci` passes
 
-- [ ] T02: Config, clock, DB, migrations, integration test harness
+- [x] T02: Config, clock, DB, migrations, integration test harness
   - Priority: M
   - What: apps/server/src/config.ts (Zod env), clock.ts (real + fake clock), db pool + `withTransaction()` helper, migration runner + 001_init.sql with ALL tables of spec section 5 (constraints: unique order_id on payment_attempts and refunds, unique reference, unique (customer_id, code)). Scripts db:migrate, db:reset (drops + migrates DATABASE_URL_TEST). Vitest integration config (test:int) that resets the test DB once per run. Add test:int to test:ci.
   - Files: apps/server/src/{config,clock}.ts, src/db/*, src/db/migrations/001_init.sql, apps/server/test/setup.ts, test/db.test.ts
