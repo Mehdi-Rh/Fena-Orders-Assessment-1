@@ -233,7 +233,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T29
   - Done when: `npx playwright test e2e/mobile.spec.ts e2e/errors.spec.ts` passes with E-19, E-20 [N22, N15]
 
-- [ ] T32: Restart safety
+- [x] T32: Restart safety
   - Priority: M
   - What: E2E that stops the worker mid-flow and restarts it: pending order still expires, queued email still sent.
   - Files: e2e/restart.spec.ts (+ small helpers)

@@ -138,3 +138,8 @@
 - Added e2e/mobile.spec.ts (E-20: 375px happy path, checks no sideways scroll and every button/link/input >= 44px on each screen) and e2e/errors.spec.ts (E-19: bad API calls return friendly `{error}` with no stack/SQL; missing order shows an alert). Both pass on desktop and phone.
 - Fixes found by the tests: three text links were 24px high (now min-h-11); React Query retried 404s 3 times so the error appeared ~7 s late (main.tsx now skips retries on 4xx).
 - The seed.test.ts count flake appeared again right after e2e runs; a rerun passes.
+
+## T32
+- Added e2e/restart.spec.ts (E-21): stops the worker, pays one order (email job waits in the outbox) and lets another expire its deadline while no worker runs, then starts a new worker; the order becomes expired and exactly one email arrives. Passes on desktop; it takes ~23 s so it stays in test:full.
+- Moved the E2E env into e2e/env.ts (shared by playwright.config.ts and the test, which spawns its own worker). Added e2e/global-teardown.ts that stops every worker at the end, so the worker the test spawns never keeps running on the test DB (a leftover worker made test:int flaky).
+- Note: never run `pkill -f` with the worker path in a shell command line; it kills your own shell. Kill leftover servers by PID if a run is aborted (ports 3000/4000/5173).
