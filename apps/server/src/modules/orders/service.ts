@@ -23,6 +23,7 @@ import {
   restoreStock,
   setOrderClosed,
   findOrderById,
+  findOrderForRetry,
   findOrderEvents,
   findOrderLines,
   findOrdersByCustomer,
@@ -163,6 +164,7 @@ export async function createOrder(
   config: Config,
   clock: Clock,
   input: { email: string; items: BasketItem[]; couponCode?: string | undefined },
+  retryOfOrderId: string | null = null,
 ): Promise<CreatedOrder> {
   const { quote, couponRow } = await buildQuote(db, config, input);
   const customer = await getCustomerOrFail(db, input.email);
@@ -190,6 +192,7 @@ export async function createOrder(
       totalMinor: quote.totalMinor,
       createdAt: now,
       paymentDeadlineAt: deadline,
+      retryOfOrderId,
     };
     let orderId: string | null = null;
     let reference = "";
@@ -351,4 +354,47 @@ export async function cancelOrder(db: Db, clock: Clock, orderId: string) {
     await closeOrder(tx, orderId, "cancelled", "customer_cancelled", clock.now());
   });
   return getOrderDetail(db, clock, orderId);
+}
+
+const RETRY_FROM = ["failed", "expired", "cancelled"];
+
+// D-02: a failed/expired/cancelled order is never reopened. Try again makes a NEW order from the
+// old lines and coupon, using the normal create rules (current price, stock and coupon check).
+export async function tryAgain(db: Db, config: Config, clock: Clock, orderId: string) {
+  const old = await findOrderForRetry(db, orderId);
+  if (!old) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+  if (!RETRY_FROM.includes(old.paymentStatus)) {
+    throw new HttpError(
+      409,
+      "cannot_try_again",
+      "This order can't be tried again. Open it to see what you can do next.",
+    );
+  }
+  const oldLines = await findOrderLines(db, orderId);
+  const items = oldLines.map((l) => ({ productId: l.productId, quantity: l.quantity }));
+  const created = await createOrder(
+    db,
+    config,
+    clock,
+    { email: old.email, items, couponCode: old.couponCode ?? undefined },
+    orderId,
+  );
+
+  // Tell the customer about price changes (stock problems already stop create with a 409).
+  const changes = [];
+  for (const line of created.lines) {
+    const before = oldLines.find((l) => l.productId === line.productId);
+    if (before && before.unitPriceMinor !== line.unitPriceMinor) {
+      const now = formatMoney(line.unitPriceMinor, created.currency);
+      const was = formatMoney(before.unitPriceMinor, created.currency);
+      changes.push({
+        type: "price_changed" as const,
+        productId: line.productId,
+        oldUnitPriceMinor: before.unitPriceMinor,
+        newUnitPriceMinor: line.unitPriceMinor,
+        message: `The ${line.productName} is now ${now} (was ${was}). Please check the new total before you pay.`,
+      });
+    }
+  }
+  return { ...created, retryOfOrderId: orderId, changes };
 }

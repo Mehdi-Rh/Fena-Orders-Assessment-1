@@ -85,3 +85,7 @@
 ## T19
 - Added modules/refunds/{repo,service,routes,handler}.ts: POST /api/orders/:id/refund (locks order, paid + completed attempt only, `ON CONFLICT (order_id) DO NOTHING`, repeat returns the same refund, enqueues `process_refund` + event `refund_requested`). Handler `createRefundHandler(db, clock, bank)` is registered in worker.ts: requested -> processing -> refunded, or failed after the last try (event `refund_failed`, console "ALERT support"). It also honours the `refunds_fail` simulator setting. I-03 tests pass.
 - `BankClient` got `refund(input)`; test mocks must implement it. A late-payment refund (T17) is processed by the same handler. Amount is the paid total (incl. VAT). T20 can reuse `findRefundByOrder` for the order detail refund block.
+
+## T20
+- Added POST /api/orders/:id/try-again (`tryAgain` in orders/service.ts): rebuilds items + coupon from the old order and calls `createOrder` (now takes optional `retryOfOrderId`, saved in `retry_of_order_id`). Response = created order + `retryOfOrderId` + `changes` (price changes with the status-labels message). I-18 tests pass.
+- See A09 (stock/coupon problems = normal create 409s). `seed.test.ts` counts customers and can flake if another test file's customers exist at that moment; it passed on rerun.

@@ -55,6 +55,7 @@ export interface NewOrder {
   totalMinor: number;
   createdAt: Date;
   paymentDeadlineAt: Date;
+  retryOfOrderId?: string | null;
 }
 
 // Returns the new order id, or null if the reference is already taken (caller tries another one).
@@ -62,8 +63,8 @@ export async function insertOrder(tx: Tx, order: NewOrder): Promise<string | nul
   const result = await tx.query<{ id: string }>(
     `INSERT INTO orders (reference, customer_id, currency, delivery_country, vat_rate_bp,
                          coupon_code, coupon_id, subtotal_minor, discount_minor, vat_minor,
-                         total_minor, payment_status, created_at, payment_deadline_at)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13)
+                         total_minor, payment_status, created_at, payment_deadline_at, retry_of_order_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13, $14)
      ON CONFLICT (reference) DO NOTHING
      RETURNING id`,
     [
@@ -80,6 +81,7 @@ export async function insertOrder(tx: Tx, order: NewOrder): Promise<string | nul
       order.totalMinor,
       order.createdAt,
       order.paymentDeadlineAt,
+      order.retryOfOrderId ?? null,
     ],
   );
   return result.rows[0]?.id ?? null;
@@ -288,4 +290,17 @@ export async function addAbandoned(tx: Tx, customerId: string): Promise<void> {
     "UPDATE customers SET abandoned_orders_count = abandoned_orders_count + 1 WHERE id = $1",
     [customerId],
   );
+}
+
+// Try again (D-02) needs the customer's email to build the new order like a normal one.
+export async function findOrderForRetry(
+  db: Db,
+  orderId: string,
+): Promise<{ paymentStatus: string; email: string; couponCode: string | null } | null> {
+  const result = await db.query<{ paymentStatus: string; email: string; couponCode: string | null }>(
+    `SELECT o.payment_status AS "paymentStatus", c.email, o.coupon_code AS "couponCode"
+       FROM orders o JOIN customers c ON c.id = o.customer_id WHERE o.id = $1`,
+    [orderId],
+  );
+  return result.rows[0] ?? null;
 }

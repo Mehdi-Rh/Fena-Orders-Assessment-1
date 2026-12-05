@@ -147,7 +147,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T17
   - Done when: `npm run test:int` passes with I-03 + "refund fails after retries never shows refunded" [F17-F19, D-05]
 
-- [ ] T20: Try again
+- [x] T20: Try again
   - Priority: M
   - What: POST /api/orders/:id/try-again for failed/expired/cancelled orders: new order with same items + coupon (normal create rules), retry_of_order_id set, response lists price/stock changes.
   - Files: src/modules/orders/*, test/try-again.test.ts

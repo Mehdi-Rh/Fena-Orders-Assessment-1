@@ -22,4 +22,6 @@ A07 | made in T15 | spec does not say what Pay does when the bank call fails, no
 
 A08 | made in T17 | spec does not say what the Timer 2 sweep does when the bank status check itself fails | usual practice: do not guess a payment outcome, retry later | order stays `processing` and is checked again on the next sweep; only an answered non-completed status (or no bank payment id) expires it | avoids expiring an order the customer may have paid | T29 | REVIEW: Mehdi to approve or change
 
+A09 | made in T20 | spec does not say what Try again does when the old coupon or stock can no longer be used, or if it may be repeated | usual practice (Shopify reorder): the new order follows the normal checkout rules and the customer is told what changed | Try again calls the normal create (so an unusable coupon = 409 `coupon_not_usable`, too little stock = 409 `not_enough_stock`, no order made). Only price changes are listed in `changes` (message from status-labels.md). Allowed only from failed/expired/cancelled (else 409 `cannot_try_again`); may be repeated, each new order points to the old one via retry_of_order_id | keeps one set of create rules; no hidden coupon drop | T24, T29 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)
