@@ -91,7 +91,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 4: Background work and payments (M)
 
-- [ ] T12: Outbox jobs and worker skeleton
+- [x] T12: Outbox jobs and worker skeleton
   - Priority: M
   - What: jobs module: enqueue(tx,...), claimNext() with FOR UPDATE SKIP LOCKED, markDone, markRetry (backoff RETRY_BASE_MS * 2^attempts), markFailed. worker.ts: loop that polls jobs + runs sweeps, graceful stop on SIGTERM. Handlers registry.
   - Files: src/modules/jobs/*, src/worker.ts, test/jobs.test.ts

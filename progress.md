@@ -49,3 +49,7 @@
 ## T11
 - Added `closeOrder(tx, orderId, to, reason, now)` in orders/service.ts (locks row, `assertMove`, status + closed_at, stock back, coupon freed, abandoned +1, event named after the status) and `cancelOrder` + POST /api/orders/:id/cancel (returns the order detail). Not-pending -> 409 `cannot_cancel`. I-11 tests pass.
 - T13 (expiry) and failed webhook (T16) must call `closeOrder` inside their own transaction; it re-locks the row itself, so callers need not lock first. It does not check the current status beyond `assertMove`.
+
+## T12
+- Added modules/jobs/queue.ts (`enqueue(tx, clock, {type,payload,maxAttempts})`, `claimNext` with FOR UPDATE SKIP LOCKED, markDone/markRetry/markFailed, `backoffMs` = RETRY_BASE_MS * 2^failedTries) and runner.ts (`runNextJob(db, clock, handlers, retryBaseMs)`; `attempts` counts failed tries, gives up when attempts+1 >= max_attempts). worker.ts loops: sweeps every SWEEP_INTERVAL_MS, then jobs; stops on SIGTERM/SIGINT. Tests I-15..I-17 pass.
+- Next runs: add handlers to `handlers` and sweeps to `sweeps` in worker.ts. Enqueue callers pass max_attempts from config (EMAIL_MAX_ATTEMPTS / REFUND_MAX_ATTEMPTS). A job left `running` by a crashed worker is not re-queued yet (T32 may need a stale-lock release).
