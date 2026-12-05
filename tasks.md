@@ -8,7 +8,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 1: Foundation (M)
 
-- [ ] T01: Monorepo setup with test runner
+- [x] T01: Monorepo setup with test runner
   - Priority: M
   - What: npm workspaces (apps/server, apps/fake-bank, apps/web placeholder, packages/shared), TypeScript strict base config, ESLint + Prettier, Vitest. Root scripts: lint, typecheck, test:unit, test:ci (= lint + typecheck + test:unit for now). .gitignore (node_modules, dist, .env, logs/, test-results/, playwright-report/), .env.example from spec section 4. One sample unit test in packages/shared.
   - Files: package.json, tsconfig.base.json, eslint.config.js, .prettierrc, vitest config, packages/shared/*, .env.example

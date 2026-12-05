@@ -1,0 +1,7 @@
+node_modules
+dist
+docs
+logs
+package-lock.json
+*.md
+seed
