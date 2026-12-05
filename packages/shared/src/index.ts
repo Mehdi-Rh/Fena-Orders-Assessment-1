@@ -5,3 +5,7 @@ export { checkCoupon } from "./coupons.js";
 export type { CouponRecord, CouponCheck, CouponRejectReason } from "./coupons.js";
 export { quantitySchema, basketItemSchema, itemsSchema } from "./schemas.js";
 export type { BasketItem } from "./schemas.js";
+export { assertMove, canMove, isFinalStatus } from "./states.js";
+export type { Entity } from "./states.js";
+export { buildLabel, emailNote } from "./labels.js";
+export type { LabelInput, OrderLabel, LabelColour, Action } from "./labels.js";

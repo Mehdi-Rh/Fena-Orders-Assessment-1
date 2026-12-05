@@ -1,0 +1,135 @@
+// F21, D-10: customer texts. Word for word from docs/design/status-labels.md.
+// One place, used by the server (API returns the label) and the web.
+
+export type LabelColour = "amber" | "blue" | "green" | "red" | "grey";
+export type Action = "pay" | "cancel" | "refund" | "try_again" | "new_order";
+
+export interface LabelInput {
+  paymentStatus: string; // order payment_status
+  attemptStatus: string | null;
+  refundStatus: string | null;
+  refundReason: string | null; // customer_request | late_payment
+  // Already formatted by the caller (formatMoney / clock), so labels stay pure.
+  refundAmountText: string;
+  timeLeftText: string; // "09:42"
+  payBeforeText: string; // "14:52"
+}
+
+export interface OrderLabel {
+  text: string;
+  colour: LabelColour;
+  message: string;
+  actions: Action[];
+}
+
+function refundLabel(input: LabelInput): OrderLabel | null {
+  const amount = input.refundAmountText;
+  switch (input.refundStatus) {
+    case "requested":
+      return {
+        text: "Refund requested",
+        colour: "blue",
+        message: `We have your refund request for ${amount}. It goes to Current ····4821.`,
+        actions: [],
+      };
+    case "processing":
+      return {
+        text: "Refund being processed",
+        colour: "blue",
+        message: "Your refund is on its way. Usually within 2 working days.",
+        actions: [],
+      };
+    case "refunded":
+      return {
+        text: "Refunded",
+        colour: "green",
+        message: `${amount} was sent back to your bank account.`,
+        actions: [],
+      };
+    case "failed":
+      return {
+        text: "Refund failed",
+        colour: "red",
+        message:
+          "We could not send your refund. Your money is safe. Our support team will email you within 1 working day.",
+        actions: [],
+      };
+    default:
+      return null;
+  }
+}
+
+// The automatic refund of a late payment shows its own label while it is in progress.
+function lateRefundLabel(input: LabelInput): OrderLabel | null {
+  const inProgress = input.refundStatus === "requested" || input.refundStatus === "processing";
+  if (input.refundReason !== "late_payment" || !inProgress) return null;
+  return {
+    text: "Paid late, refunding",
+    colour: "blue",
+    message:
+      "Your payment arrived after the order expired. We are sending the money back automatically.",
+    actions: ["new_order"],
+  };
+}
+
+export function buildLabel(input: LabelInput): OrderLabel {
+  const late = lateRefundLabel(input);
+  if (late) return late;
+  const refund = refundLabel(input);
+  if (refund) return refund;
+
+  switch (input.paymentStatus) {
+    case "pending":
+      return {
+        text: "Awaiting payment",
+        colour: "amber",
+        message: `${input.timeLeftText} left. Pay before ${input.payBeforeText} to keep your items and coupon.`,
+        actions: ["pay", "cancel"],
+      };
+    case "processing":
+      return {
+        text: "Payment processing",
+        colour: "blue",
+        message:
+          "We are waiting for your bank. This can take a few minutes. You can close this page.",
+        actions: [],
+      };
+    case "paid":
+      return {
+        text: "Paid",
+        colour: "green",
+        message: "Thank you! Your payment is confirmed. A confirmation email is on its way.",
+        actions: ["refund"],
+      };
+    case "cancelled":
+      return {
+        text: "Cancelled",
+        colour: "grey",
+        message: "No money was taken. Your items and coupon are free to use again.",
+        actions: ["new_order"],
+      };
+    case "failed":
+      return {
+        text: "Payment failed",
+        colour: "red",
+        message:
+          "Your bank did not approve the payment. No money was taken. Your items are released.",
+        actions: ["try_again"],
+      };
+    case "expired":
+      return {
+        text: "Expired",
+        colour: "grey",
+        message: "The 10 minutes to pay ran out. No money was taken.",
+        actions: ["new_order"],
+      };
+    default:
+      throw new Error(`Unknown payment status: ${input.paymentStatus}`);
+  }
+}
+
+// Small grey note shown next to the label when the confirmation email gave up.
+export function emailNote(emailStatus: string | null): string | null {
+  if (emailStatus !== "failed") return null;
+  return "Your order is paid. We could not send the confirmation email; your order details are here.";
+}

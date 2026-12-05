@@ -23,3 +23,7 @@
 ## T05
 - Added packages/shared coupons.ts (`checkCoupon(record|null, basketCategories)` -> ok or reason + exact spec message) and schemas.ts (quantity 1..99, itemsSchema: min 1 line, no duplicate productId). zod added to packages/shared deps. U-05, U-08 pass.
 - Server must load the coupon by (customer_id, code) and pass null if none found; "held" is checked after "used". Basket categories come from DB products, not the client.
+
+## T06
+- Added packages/shared states.ts (`assertMove(entity, from, to)`, `canMove`, `isFinalStatus`; entities order/attempt/refund) and labels.ts (`buildLabel(input)` -> {text, colour, message, actions}; `emailNote(status)`). U-06, U-07 pass.
+- buildLabel is pure: caller passes already formatted `refundAmountText`, `timeLeftText` ("09:42"), `payBeforeText` ("14:52"). Refund label wins over order status; late_payment refund in requested/processing shows "Paid late, refunding". The "····4821" text is copied from the label doc as-is.

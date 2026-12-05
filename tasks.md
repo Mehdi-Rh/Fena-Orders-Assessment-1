@@ -45,7 +45,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T04
   - Done when: `npm run test:unit` passes with U-05, U-08
 
-- [ ] T06: State table, labels and actions
+- [x] T06: State table, labels and actions
   - Priority: M
   - What: states.ts with assertMove for order payment_status, attempt, refund (spec 6). labels.ts: from (payment_status, attempt, refund, email) -> {text, colour, message, actions}, texts word for word from docs/design/status-labels.md.
   - Files: packages/shared/src/{states,labels}.ts + tests
