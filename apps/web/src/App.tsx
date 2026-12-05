@@ -6,6 +6,7 @@ import { EmailPage } from "./pages/EmailPage.tsx";
 import { ReviewPage } from "./pages/ReviewPage.tsx";
 import { OrdersPage } from "./pages/OrdersPage.tsx";
 import { OrderPayPage } from "./pages/OrderPayPage.tsx";
+import { SimulatorPage } from "./pages/SimulatorPage.tsx";
 import { ProductsPage } from "./pages/ProductsPage.tsx";
 
 export function App() {
@@ -19,6 +20,7 @@ export function App() {
         <Route path="/orders/:id" element={<OrderPayPage />} />
         <Route path="/orders/:id/bank" element={<ChooseBankPage />} />
         <Route path="/orders/:id/return" element={<PaymentReturnPage />} />
+        <Route path="/simulator" element={<SimulatorPage />} />
       </Route>
     </Routes>
   );

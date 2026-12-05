@@ -16,6 +16,12 @@ export function Layout() {
             <Link to="/orders" className="flex min-h-11 items-center px-3 text-navy no-underline">
               My orders
             </Link>
+            <Link
+              to="/simulator"
+              className="flex min-h-11 items-center px-3 text-slate no-underline"
+            >
+              Demo tools
+            </Link>
           </nav>
           <p className="w-full text-sm text-slate">
             Take-home demo for Fena by Mehdi · not an official Fena product

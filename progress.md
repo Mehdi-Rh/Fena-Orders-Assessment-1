@@ -129,3 +129,7 @@
 - UI states already worked from T25-T28 (2 s polling, labels from API), so this task only added e2e/states.spec.ts: E-12 (Expired without refresh), E-13 (bank silent -> Timer 2 -> Expired), E-14 (late payment via bank control `/control/payments/:id/complete` -> Refunded), E-17 (emailFails -> "Email not sent" note, still Paid). All pass on desktop and phone.
 - E-13 covers the "expired" outcome only; the "paid" outcome of the status check is covered by I-08. The specs take ~20 s each (short timers), so they stay in test:full, not test:ci.
 - Note: a test in test:int (reads shared DB counts) flaked twice in test:ci right after the e2e run, then passed; same flake as T20/T25.
+
+## T30
+- Added SimulatorPage (`/simulator`, "Demo tools" nav link): outbox jobs and emails tables (poll 2 s), toggles for emailFails / refundsFail (button text shows ON/OFF, no disabled buttons), links to Mailpit :8025 and Demo Bank control panel :4000. e2e/simulator.spec.ts passes; test:ci green.
+- Links are hard-coded to localhost defaults; the page is not guarded in the web when dev endpoints are off (it shows the 404 text).

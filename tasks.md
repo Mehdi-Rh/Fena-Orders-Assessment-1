@@ -219,7 +219,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T28
   - Done when: `npx playwright test e2e/states.spec.ts` passes with E-12, E-13, E-14, E-17
 
-- [ ] T30: Simulator page
+- [x] T30: Simulator page
   - Priority: M
   - What: /simulator ("demo tools"): outbox jobs table, emails table, toggles email_fails / refunds_fail, links to Mailpit and Demo Bank control panel.
   - Files: apps/web/src/pages/Simulator*, e2e/simulator.spec.ts
