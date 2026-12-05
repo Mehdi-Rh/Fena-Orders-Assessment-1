@@ -45,3 +45,7 @@
 ## T10
 - Added GET /api/orders?email= (newest first, label + actions per order) and GET /api/orders/:id (lines, totals, attempt/refund/email status, events, deadlines, serverNow). Repo has one `ORDER_SELECT` joining attempt, refund and latest email. I-tests in orders-read.test.ts pass.
 - Label time text is UTC (A06). Unknown/malformed id -> 404 `order_not_found`. T11 should add the `closeOrder` code in orders/service.ts + repo.ts and reuse `findOrderById`.
+
+## T11
+- Added `closeOrder(tx, orderId, to, reason, now)` in orders/service.ts (locks row, `assertMove`, status + closed_at, stock back, coupon freed, abandoned +1, event named after the status) and `cancelOrder` + POST /api/orders/:id/cancel (returns the order detail). Not-pending -> 409 `cannot_cancel`. I-11 tests pass.
+- T13 (expiry) and failed webhook (T16) must call `closeOrder` inside their own transaction; it re-locks the row itself, so callers need not lock first. It does not check the current status beyond `assertMove`.

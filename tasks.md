@@ -82,7 +82,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T09
   - Done when: `npm run test:int` passes (list shows only this email's orders, detail label = "Awaiting payment") [F20, F21, D-07 #13]
 
-- [ ] T11: Cancel order and shared release code
+- [x] T11: Cancel order and shared release code
   - Priority: M
   - What: one `closeOrder(tx, order, to, reason)` function (stock back, coupon freed, abandoned +1, event), used by cancel now and by expiry/failed later. POST /api/orders/:id/cancel.
   - Files: src/modules/orders/*, test/orders-cancel.test.ts

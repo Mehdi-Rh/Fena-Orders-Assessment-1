@@ -237,3 +237,55 @@ export async function findOrderEvents(db: Db, orderId: string): Promise<OrderEve
   );
   return result.rows;
 }
+
+// Locks the order row so nobody else changes its status until our transaction ends (rule 2).
+export async function lockOrderStatus(
+  tx: Tx,
+  orderId: string,
+): Promise<{ paymentStatus: string; customerId: string; couponId: string | null } | null> {
+  const result = await tx.query<{
+    paymentStatus: string;
+    customerId: string;
+    couponId: string | null;
+  }>(
+    `SELECT payment_status AS "paymentStatus", customer_id AS "customerId", coupon_id AS "couponId"
+       FROM orders WHERE id = $1 FOR UPDATE`,
+    [orderId],
+  );
+  return result.rows[0] ?? null;
+}
+
+export async function setOrderClosed(
+  tx: Tx,
+  orderId: string,
+  status: string,
+  at: Date,
+): Promise<void> {
+  await tx.query("UPDATE orders SET payment_status = $2, closed_at = $3 WHERE id = $1", [
+    orderId,
+    status,
+    at,
+  ]);
+}
+
+// D-03: stock goes back for every line when an order closes unpaid.
+export async function restoreStock(tx: Tx, orderId: string): Promise<void> {
+  await tx.query(
+    `UPDATE products p SET in_stock = p.in_stock + l.quantity
+       FROM order_lines l WHERE l.order_id = $1 AND l.product_id = p.id`,
+    [orderId],
+  );
+}
+
+export async function freeCoupon(tx: Tx, orderId: string): Promise<void> {
+  await tx.query("UPDATE coupons SET held_by_order_id = NULL WHERE held_by_order_id = $1", [
+    orderId,
+  ]);
+}
+
+export async function addAbandoned(tx: Tx, customerId: string): Promise<void> {
+  await tx.query(
+    "UPDATE customers SET abandoned_orders_count = abandoned_orders_count + 1 WHERE id = $1",
+    [customerId],
+  );
+}

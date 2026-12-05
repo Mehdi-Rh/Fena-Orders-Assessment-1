@@ -4,7 +4,7 @@ import { z } from "zod";
 import type { AppDeps } from "../../app.js";
 import { HttpError } from "../../http/errors.js";
 import { parseInput } from "../../http/validate.js";
-import { createOrder, getOrderDetail, getQuote, listOrders } from "./service.js";
+import { cancelOrder, createOrder, getOrderDetail, getQuote, listOrders } from "./service.js";
 
 // F2, rule 5: only email, items and coupon are read. Any price/total/status sent is ignored.
 const quoteSchema = z.object({
@@ -39,6 +39,14 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
       throw new HttpError(404, "order_not_found", "We couldn't find that order.");
     }
     res.json(await getOrderDetail(db, clock, id));
+  });
+
+  router.post("/orders/:id/cancel", async (req, res) => {
+    const { id } = parseInput(z.object({ id: z.string() }), req.params);
+    if (!z.string().uuid().safeParse(id).success) {
+      throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+    }
+    res.json(await cancelOrder(db, clock, id));
   });
 
   return router;

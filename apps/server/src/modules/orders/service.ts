@@ -1,4 +1,5 @@
 import {
+  assertMove,
   buildLabel,
   checkCoupon,
   emailNote,
@@ -11,11 +12,16 @@ import {
 import type { Config } from "../../config.js";
 import { randomInt } from "node:crypto";
 import type { Clock } from "../../clock.js";
-import { withTransaction, type Db } from "../../db/pool.js";
+import { withTransaction, type Db, type Tx } from "../../db/pool.js";
 import { HttpError } from "../../http/errors.js";
 import { getCustomerOrFail, vatRateFor } from "../catalogue/service.js";
 import {
+  addAbandoned,
   findCoupon,
+  freeCoupon,
+  lockOrderStatus,
+  restoreStock,
+  setOrderClosed,
   findOrderById,
   findOrderEvents,
   findOrderLines,
@@ -307,4 +313,42 @@ export async function getOrderDetail(db: Db, clock: Clock, orderId: string) {
     })),
     serverNow: now.toISOString(),
   };
+}
+
+export type CloseStatus = "cancelled" | "expired" | "failed";
+
+// D-09, spec 6: the ONE place that closes an unpaid order (cancel now, expiry and failed later).
+// Must run inside a transaction. Locks the order, checks the move, then releases stock and coupon.
+export async function closeOrder(
+  tx: Tx,
+  orderId: string,
+  to: CloseStatus,
+  reason: string,
+  now: Date,
+): Promise<void> {
+  const order = await lockOrderStatus(tx, orderId);
+  if (!order) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+  assertMove("order", order.paymentStatus, to);
+  await setOrderClosed(tx, orderId, to, now);
+  await restoreStock(tx, orderId);
+  await freeCoupon(tx, orderId);
+  await addAbandoned(tx, order.customerId);
+  await insertOrderEvent(tx, orderId, to, { reason }, now);
+}
+
+// F9b, D-09: only an order that is still awaiting payment can be cancelled.
+export async function cancelOrder(db: Db, clock: Clock, orderId: string) {
+  await withTransaction(db, async (tx) => {
+    const order = await lockOrderStatus(tx, orderId);
+    if (!order) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+    if (order.paymentStatus !== "pending") {
+      throw new HttpError(
+        409,
+        "cannot_cancel",
+        "This order can no longer be cancelled. Open it to see what you can do next.",
+      );
+    }
+    await closeOrder(tx, orderId, "cancelled", "customer_cancelled", clock.now());
+  });
+  return getOrderDetail(db, clock, orderId);
 }
