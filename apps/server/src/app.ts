@@ -7,6 +7,7 @@ import { catalogueRoutes } from "./modules/catalogue/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
 import { createHttpBankClient, type BankClient } from "./modules/payments/bank-client.js";
 import { paymentRoutes } from "./modules/payments/routes.js";
+import { webhookRoutes } from "./modules/payments/webhook.js";
 
 export interface AppDeps {
   db: Db;
@@ -19,6 +20,8 @@ export interface AppDeps {
 // The app is built from its dependencies, so tests can pass a test DB and a fake clock.
 export function createApp(deps: AppDeps): Express {
   const app = express();
+  // The webhook needs the raw body for its signature, so it is mounted before express.json().
+  app.use(webhookRoutes(deps));
   app.use(express.json());
 
   app.get("/health", async (_req, res) => {

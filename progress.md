@@ -68,3 +68,8 @@
 - Added payments/{bank-client,repo,service,routes}.ts: POST /api/orders/:id/pay. Tx 1 locks the order, makes the one attempt (initiated), order -> processing, bank_deadline_at; the bank is called after commit via `BankClient` (HTTP client by default, `createApp({bank})` for tests); tx 2 sets attempt pending. Repeat click returns `alreadyInProgress: true` + exact message. I-12 tests pass (fake bank in-process).
 - Bank error -> attempt failed + closeOrder(failed) + 502 (A07). Response: {alreadyInProgress, message, authoriseUrl}.
 - Next run (T16): add `getPayment` to BankClient in T17; webhook route needs raw body (express.raw on /webhooks/bank, mounted before express.json).
+
+## T16
+- Added payments/webhook.ts: POST /webhooks/bank (raw body via `express.raw`, route mounted before `express.json()` in app.ts), `handleBankEvent()` in ONE transaction: lock order, dedupe by eventId, `checkWebhookMatch` (new pure fn in packages/shared/webhook-check.ts, U-09), then pending / completed (paid + coupon used + completed +1 + emails row + send_confirmation_email job + event) / failed (`closeOrder(failed)`). Mismatch -> 200 + event `payment_flagged`. Bad signature -> 401. U-09, I-04, I-05, I-09 pass.
+- Order is locked BEFORE the eventId insert so two copies of one event serialise. Unknown order id: 200, warning, event not recorded.
+- Next run (T17): `applyEvent` in webhook.ts returns early when a `payment.completed` arrives and the order is not `processing`; add the expired -> late-payment refund branch there (and add `getPayment` to BankClient for the Timer 2 sweep).

@@ -1,0 +1,148 @@
+import { assertMove, canMove, checkWebhookMatch, verifyWebhook } from "@orders/shared";
+import express, { Router } from "express";
+import { z } from "zod";
+import type { AppDeps } from "../../app.js";
+import type { Clock } from "../../clock.js";
+import type { Config } from "../../config.js";
+import { withTransaction, type Db, type Tx } from "../../db/pool.js";
+import { HttpError } from "../../http/errors.js";
+import { enqueue } from "../jobs/queue.js";
+import { insertOrderEvent, lockOrderStatus } from "../orders/repo.js";
+import { closeOrder } from "../orders/service.js";
+import {
+  addCompleted,
+  findAttemptForWebhook,
+  findOrderReference,
+  insertEmailRow,
+  recordWebhookEvent,
+  setAttemptStatus,
+  setOrderPaid,
+  useCoupon,
+  type AttemptForWebhook,
+} from "./repo.js";
+
+const bankEventSchema = z.object({
+  eventId: z.string().min(1),
+  type: z.enum(["payment.pending", "payment.completed", "payment.failed"]),
+  bankPaymentId: z.string().min(1),
+  orderId: z.string().uuid(),
+  amountMinor: z.number().int(),
+  currency: z.string().min(1),
+  failureReason: z.string().optional(),
+});
+export type BankEvent = z.infer<typeof bankEventSchema>;
+
+// Spec 6, "-> paid": everything below shares ONE transaction, so there is never a paid order
+// without its email job (I-09, rule 3).
+async function markPaid(
+  tx: Tx,
+  config: Config,
+  clock: Clock,
+  orderId: string,
+  customerId: string,
+  attempt: AttemptForWebhook,
+): Promise<void> {
+  const now = clock.now();
+  assertMove("attempt", attempt.status, "completed");
+  assertMove("order", "processing", "paid");
+  await setAttemptStatus(tx, attempt.id, "completed", null, now);
+  await setOrderPaid(tx, orderId);
+  await useCoupon(tx, orderId);
+  await addCompleted(tx, customerId);
+  await insertEmailRow(tx, orderId, await findOrderReference(tx, orderId));
+  await enqueue(tx, clock, {
+    type: "send_confirmation_email",
+    payload: { orderId },
+    maxAttempts: config.EMAIL_MAX_ATTEMPTS,
+  });
+  await insertOrderEvent(tx, orderId, "paid", {}, now);
+}
+
+async function applyEvent(
+  tx: Tx,
+  config: Config,
+  clock: Clock,
+  event: BankEvent,
+  attempt: AttemptForWebhook,
+  order: { paymentStatus: string; customerId: string },
+): Promise<void> {
+  const now = clock.now();
+  if (event.type === "payment.pending") {
+    // Older status never overwrites newer: only an initiated attempt can become pending.
+    if (canMove("attempt", attempt.status, "pending")) {
+      await setAttemptStatus(tx, attempt.id, "pending", null, now);
+    }
+    return;
+  }
+  // Only a processing order can be paid or failed here. A completed message for an already
+  // expired order is the late-payment case (T17).
+  if (order.paymentStatus !== "processing") return;
+  if (event.type === "payment.completed") {
+    await markPaid(tx, config, clock, event.orderId, order.customerId, attempt);
+    return;
+  }
+  const reason = event.failureReason ?? "payment_failed";
+  assertMove("attempt", attempt.status, "failed");
+  await setAttemptStatus(tx, attempt.id, "failed", reason, now);
+  await closeOrder(tx, event.orderId, "failed", reason, now);
+}
+
+// F14, N14, D-06: one transaction for dedupe + checks + state change.
+export async function handleBankEvent(
+  db: Db,
+  config: Config,
+  clock: Clock,
+  event: BankEvent,
+): Promise<void> {
+  await withTransaction(db, async (tx) => {
+    const order = await lockOrderStatus(tx, event.orderId);
+    if (!order) {
+      console.warn("Bank webhook for unknown order");
+      return;
+    }
+    // Locking the order first means a second copy of the same event waits here, then sees it as seen.
+    if (!(await recordWebhookEvent(tx, event.eventId, event.type, clock.now()))) return;
+
+    const attempt = await findAttemptForWebhook(tx, event.orderId);
+    const match = attempt ? checkWebhookMatch({ ...attempt, orderId: event.orderId }, event) : null;
+    if (!attempt || !match?.ok) {
+      console.warn("Bank webhook does not match the payment", match && !match.ok && match.reason);
+      await insertOrderEvent(
+        tx,
+        event.orderId,
+        "payment_flagged",
+        { eventType: event.type },
+        clock.now(),
+      );
+      return;
+    }
+    await applyEvent(tx, config, clock, event, attempt, order);
+  });
+}
+
+export function webhookRoutes({ db, config, clock }: AppDeps): Router {
+  const router = Router();
+
+  // The signature covers the exact bytes, so this route reads the raw body (not express.json).
+  router.post("/webhooks/bank", express.raw({ type: "*/*" }), async (req, res) => {
+    const rawBody = Buffer.isBuffer(req.body) ? req.body.toString("utf8") : "";
+    const nowUnix = Math.floor(clock.now().getTime() / 1000);
+    const header = req.header("X-Bank-Signature");
+    if (!verifyWebhook(config.WEBHOOK_SECRET, rawBody, header, nowUnix).ok) {
+      throw new HttpError(401, "bad_signature", "Signature check failed.");
+    }
+    let json: unknown;
+    try {
+      json = JSON.parse(rawBody);
+    } catch {
+      throw new HttpError(400, "bad_request", "The request could not be read.");
+    }
+    const parsed = bankEventSchema.safeParse(json);
+    if (!parsed.success) throw new HttpError(400, "bad_request", "The request could not be read.");
+
+    await handleBankEvent(db, config, clock, parsed.data);
+    res.json({ ok: true });
+  });
+
+  return router;
+}

@@ -119,7 +119,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T13, T14
   - Done when: `npm run test:int` passes with I-12 [N9, D-01, D-02]
 
-- [ ] T16: Bank webhook
+- [x] T16: Bank webhook
   - Priority: M
   - What: POST /webhooks/bank: raw body signature check, dedupe by eventId in the same transaction, order/amount/currency check, forward-only moves. paid side effects: coupon used, completed +1, email job + emails row, event. failed: closeOrder(failed).
   - Files: src/modules/payments/webhook.ts, test/webhook.test.ts

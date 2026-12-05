@@ -11,3 +11,5 @@ export { buildLabel, emailNote } from "./labels.js";
 export type { LabelInput, OrderLabel, LabelColour, Action } from "./labels.js";
 export { signWebhook, verifyWebhook, MAX_WEBHOOK_AGE_SECONDS } from "./webhook-signature.js";
 export type { VerifyResult } from "./webhook-signature.js";
+export { checkWebhookMatch } from "./webhook-check.js";
+export type { ExpectedPayment, BankMessage, MatchResult } from "./webhook-check.js";
