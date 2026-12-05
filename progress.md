@@ -9,3 +9,8 @@
 - Added config.ts (Zod; `loadDbConfig` for scripts/test setup that only need DB URLs), clock.ts (realClock + FakeClock), db/pool.ts (`createPool`, `withTransaction`), db/migrate.ts (runner + `--reset`), 001_init.sql with all spec tables. bigint is parsed to number in pg.
 - Scripts: db:migrate, db:reset (test DB), test:int (vitest.int.config.ts, globalSetup resets test DB); test:ci now includes test:int. Scripts load `.env` if present (`--env-file-if-exists`).
 - Next run (T03): seed needs products.id type decision, see A01. Postgres is reachable at localhost:5432 in the loop container.
+
+## T03
+- Added seed/customers.json (3 customers, 4 coupons incl. expired and category ones), seed/products.json (9 products: no EUR price, backorder, sold out, low stock), db/seed.ts (idempotent upsert in one transaction), `npm run db:seed`, test/seed.test.ts.
+- Re-seed keeps stock, counters and coupon held/used (A02). Seed ids: customers uuid, products text, so A01 stays valid (still open: no change needed).
+- Next run: seed() is exported from apps/server/src/db/seed.ts for tests that need data.

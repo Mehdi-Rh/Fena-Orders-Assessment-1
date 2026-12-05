@@ -22,7 +22,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T01
   - Done when: `npm run db:migrate && npm run test:int` passes (test checks every table exists)
 
-- [ ] T03: Seed data
+- [x] T03: Seed data
   - Priority: M
   - What: if seed/customers.json or seed/products.json is missing, create sample data per spec section 13 (brief structure, camelCase). seed.ts upserts customers, coupons, products (idempotent). Script db:seed.
   - Files: seed/*.json, apps/server/src/db/seed.ts, test/seed.test.ts
