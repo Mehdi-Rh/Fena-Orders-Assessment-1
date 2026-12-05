@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My orders</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F5}
+*{box-sizing:border-box}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:0}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#2CD19E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn-primary{background:#2CD19E;color:#13273F}.btn-dark{background:#13273F;color:#fff}
+.btn-ghost{background:#fff;color:#13273F;border:1.5px solid #CDD3CC}.btn-danger{background:#fff;color:#A8221A;border:1.5px solid #EDBDB8}
+.btn[disabled]{background:#E4E7E3;color:#5B6470;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;border:1px solid #E3E7E2;padding:24px}
+.input{height:48px;border-radius:12px;border:1.5px solid #CDD3CC;padding:0 16px;font:500 15px Montserrat,sans-serif;color:#13273F;background:#fff;width:100%}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-amber{background:#FFF3D6;color:#7A4A00}.b-blue{background:#E6EEFA;color:#1D4A85}.b-green{background:#DDF7EE;color:#0A6447}.b-red{background:#FDE8E6;color:#A8221A}.b-grey{background:#EDEFEC;color:#454D57}
+.muted{color:#5B6470}
+h2{font-size:28px;font-weight:700;margin:0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid #E3E7E2;vertical-align:top;font-size:14px}th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6470}
+.nav a{color:#13273F;text-decoration:none}
+.tight td{padding:9px 14px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; font-family: Montserrat, sans-serif; color: #13273F; background: #F6F7F5; display: flex; flex-direction: column">
+<header class="nav" style="height: 72px; background: #fff; border-bottom: 1px solid #E3E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 48px">
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #13273F; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2CD19E"></span></span>Orders demo</div>
+<nav style="display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 600">
+<a href="Desktop-02-Products.dc.html">Products</a>
+<a href="Desktop-06-Orders.dc.html">My orders</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; background: #F6F7F5; border-radius: 999px; padding: 8px 14px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>amira@example.com · GB · GBP</span>
+<a href="Desktop-03-Review.dc.html" aria-label="Basket, 4 items" style="position: relative; display: inline-flex; width: 44px; height: 44px; border-radius: 999px; background: #13273F; color: #fff; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 11h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg><span style="position: absolute; top: -4px; right: -4px; background: #2CD19E; color: #13273F; font-size: 11px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center">4</span></a>
+</nav>
+</header>
+
+<main style="padding: 28px 48px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">Account</p><h1 style="margin: 0; font-size: 32px; font-weight: 700">My orders</h1></div>
+<span class="muted" style="font-size: 14px">Orders for amira@example.com</span>
+</div>
+<div class="card" style="padding: 0; overflow-x: auto">
+<table class="tight" style="border-collapse: collapse; width: 100%; font-size: 14px">
+<thead><tr><th style="padding-left: 24px">Order</th><th>Created</th><th>Items</th><th style="text-align: right">Total</th><th>Status</th><th style="text-align: right; padding-right: 24px">Action</th></tr></thead>
+<tbody>
+<tr><td style="padding-left: 24px"><b>K7Q2-9XFD</b></td><td class="muted">Today, 14:42</td><td>Oak side table ×2, +2 more</td><td style="text-align: right; font-variant-numeric: tabular-nums"><b>£402.36</b></td><td><span class="badge b-amber">Awaiting payment</span><div style="font-size: 12px; color: #7A4A00; margin-top: 6px; font-weight: 600">09:42 left</div></td><td style="text-align: right; padding-right: 24px"><a class="btn btn-primary" href="Desktop-05-Bank.dc.html" style="min-height: 40px; padding: 0 18px; font-size: 13px">Pay</a></td></tr>
+<tr><td style="padding-left: 24px"><b>P3LM-2RWA</b></td><td class="muted">Today, 14:10</td><td>Wireless speaker ×1</td><td style="text-align: right"><b>£70.80</b></td><td><span class="badge b-blue">Payment processing</span></td><td style="text-align: right; padding-right: 24px" class="muted">Waiting for bank</td></tr>
+<tr><td style="padding-left: 24px"><b>D8XN-4HTE</b></td><td class="muted">Yesterday</td><td>Bookshelf ×1</td><td style="text-align: right"><b>£139.32</b></td><td><span class="badge b-green">Paid</span></td><td style="text-align: right; padding-right: 24px"><a class="btn btn-ghost" href="Desktop-07-Detail.dc.html" style="min-height: 40px; padding: 0 18px; font-size: 13px">View</a></td></tr>
+<tr><td style="padding-left: 24px"><b>A2VB-7KQS</b></td><td class="muted">Yesterday</td><td>Linen armchair ×1</td><td style="text-align: right"><b>£418.80</b></td><td><span class="badge b-red">Payment failed</span></td><td style="text-align: right; padding-right: 24px"><button class="btn btn-dark" style="min-height: 40px; padding: 0 18px; font-size: 13px">Try again</button></td></tr>
+<tr><td style="padding-left: 24px"><b>R9TC-1MZD</b></td><td class="muted">2 Dec</td><td>Oak side table ×1</td><td style="text-align: right"><b>£106.80</b></td><td><span class="badge b-grey">Expired</span></td><td style="text-align: right; padding-right: 24px"><button class="btn btn-ghost" style="min-height: 40px; padding: 0 18px; font-size: 13px">Start again</button></td></tr>
+<tr><td style="padding-left: 24px"><b>H4WE-6PJN</b></td><td class="muted">1 Dec</td><td>Wireless speaker ×2</td><td style="text-align: right"><b>£141.60</b></td><td><span class="badge b-blue">Refund being processed</span></td><td style="text-align: right; padding-right: 24px"><a class="btn btn-ghost" href="Desktop-07-Detail.dc.html" style="min-height: 40px; padding: 0 18px; font-size: 13px">View</a></td></tr>
+<tr><td style="padding-left: 24px"><b>M5JD-3QRV</b></td><td class="muted">30 Nov</td><td>Linen armchair ×1</td><td style="text-align: right"><b>£418.80</b></td><td><span class="badge b-grey">Cancelled</span></td><td style="text-align: right; padding-right: 24px"><button class="btn btn-ghost" style="min-height: 40px; padding: 0 18px; font-size: 13px">Start again</button></td></tr>
+<tr><td style="padding-left: 24px; border-bottom: 0"><b>Z6QK-8BFL</b></td><td class="muted" style="border-bottom: 0">28 Nov</td><td style="border-bottom: 0">Bookshelf ×1</td><td style="text-align: right; border-bottom: 0"><b>£139.32</b></td><td style="border-bottom: 0"><span class="badge b-blue">Paid late, refunding</span></td><td style="text-align: right; padding-right: 24px; border-bottom: 0"><a class="btn btn-ghost" href="Desktop-08-Messages.dc.html" style="min-height: 40px; padding: 0 18px; font-size: 13px">View</a></td></tr>
+</tbody>
+</table>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

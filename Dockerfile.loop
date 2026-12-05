@@ -1,0 +1,32 @@
+# Image for the overnight loop. Runs Claude Code + Postgres + Mailpit + Playwright deps.
+# Only the project folder is mounted (at /workspace). Nothing else from the host.
+FROM node:24-bookworm
+
+# Tools + PostgreSQL 16 (same major version as docker-compose.yml)
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends git curl ca-certificates gnupg jq procps \
+ && install -d /usr/share/postgresql-common/pgdg \
+ && curl -fsSLo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+ && echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt bookworm-pgdg main" > /etc/apt/sources.list.d/pgdg.list \
+ && apt-get update \
+ && apt-get install -y --no-install-recommends postgresql-16 \
+ && rm -rf /var/lib/apt/lists/*
+
+# Mailpit (fake email inbox) binary
+RUN curl -fsSL https://raw.githubusercontent.com/axllent/mailpit/develop/install.sh | bash
+
+# System libraries for Playwright Chromium (browsers are installed by the project itself, as the non-root user)
+RUN npx -y playwright@latest install-deps chromium
+
+# Claude Code
+RUN npm install -g @anthropic-ai/claude-code
+ENV DISABLE_AUTOUPDATER=1
+
+# Non-root user (bypass mode does not work as root). The node image already has user "node" (uid 1000).
+COPY loop-entrypoint.sh /usr/local/bin/loop-entrypoint.sh
+RUN chmod +x /usr/local/bin/loop-entrypoint.sh
+USER node
+WORKDIR /workspace
+
+ENTRYPOINT ["bash", "/usr/local/bin/loop-entrypoint.sh"]
+CMD ["bash", "./loop.sh"]

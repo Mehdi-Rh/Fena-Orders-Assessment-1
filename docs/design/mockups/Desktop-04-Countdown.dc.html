@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Order created</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F5}
+*{box-sizing:border-box}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:0}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#2CD19E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn-primary{background:#2CD19E;color:#13273F}.btn-dark{background:#13273F;color:#fff}
+.btn-ghost{background:#fff;color:#13273F;border:1.5px solid #CDD3CC}.btn-danger{background:#fff;color:#A8221A;border:1.5px solid #EDBDB8}
+.btn[disabled]{background:#E4E7E3;color:#5B6470;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;border:1px solid #E3E7E2;padding:24px}
+.input{height:48px;border-radius:12px;border:1.5px solid #CDD3CC;padding:0 16px;font:500 15px Montserrat,sans-serif;color:#13273F;background:#fff;width:100%}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-amber{background:#FFF3D6;color:#7A4A00}.b-blue{background:#E6EEFA;color:#1D4A85}.b-green{background:#DDF7EE;color:#0A6447}.b-red{background:#FDE8E6;color:#A8221A}.b-grey{background:#EDEFEC;color:#454D57}
+.muted{color:#5B6470}
+h2{font-size:28px;font-weight:700;margin:0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid #E3E7E2;vertical-align:top;font-size:14px}th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6470}
+.nav a{color:#13273F;text-decoration:none}
+.tight td{padding:9px 14px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; font-family: Montserrat, sans-serif; color: #13273F; background: #F6F7F5; display: flex; flex-direction: column">
+<header class="nav" style="height: 72px; background: #fff; border-bottom: 1px solid #E3E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 48px">
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #13273F; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2CD19E"></span></span>Orders demo</div>
+<nav style="display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 600">
+<a href="Desktop-02-Products.dc.html">Products</a>
+<a href="Desktop-06-Orders.dc.html">My orders</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; background: #F6F7F5; border-radius: 999px; padding: 8px 14px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>amira@example.com · GB · GBP</span>
+<a href="Desktop-03-Review.dc.html" aria-label="Basket, 4 items" style="position: relative; display: inline-flex; width: 44px; height: 44px; border-radius: 999px; background: #13273F; color: #fff; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 11h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg><span style="position: absolute; top: -4px; right: -4px; background: #2CD19E; color: #13273F; font-size: 11px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center">4</span></a>
+</nav>
+</header>
+
+<main style="padding: 36px 48px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 28px; align-items: start">
+<section class="card" style="padding: 40px; display: flex; flex-direction: column; gap: 22px; align-items: flex-start">
+<div style="display: flex; gap: 12px; align-items: center"><p class="eyebrow">Step 2 of 3 · Pay</p><span class="badge b-amber">Awaiting payment</span></div>
+<div style="display: flex; flex-direction: column; gap: 10px"><h1 style="margin: 0; font-size: 34px; font-weight: 700">Your order is created</h1><p class="muted" style="margin: 0; font-size: 16px; line-height: 1.6">Order <b style="color: #13273F">K7Q2-9XFD</b>. Pay now to confirm it. We hold your items and your coupon until the time runs out.</p></div>
+<div role="timer" aria-live="polite" style="display: flex; align-items: baseline; gap: 14px; background: #FFF3D6; color: #7A4A00; border-radius: 16px; padding: 18px 22px; width: 100%">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="align-self: center" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+<b style="font-size: 28px; font-variant-numeric: tabular-nums">09:42 left</b><span style="font-size: 15px; font-weight: 600">Pay before 14:52</span>
+</div>
+<p class="muted" style="margin: 0; font-size: 14px; line-height: 1.5">If time runs out, the order expires and no money is taken.</p>
+<a class="btn btn-primary" href="Desktop-05-Bank.dc.html" style="width: 100%; min-height: 56px; font-size: 16px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6"></path><path d="M5 10v8M9 10v8M15 10v8M19 10v8"></path><path d="M3 20h18"></path></svg>Pay £402.36 with your bank</a>
+<div style="display: flex; justify-content: space-between; align-items: center; width: 100%"><span class="muted" style="font-size: 14px">You approve it in your bank. We never see your bank login.</span><button class="btn btn-ghost" style="min-height: 44px; font-size: 14px">Cancel order</button></div>
+</section>
+<aside class="card" style="padding: 28px; display: flex; flex-direction: column; gap: 14px">
+<h2 style="font-size: 20px">Order summary</h2>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>2 × Oak side table</span><span style="font-variant-numeric: tabular-nums">£192.24</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>1 × Wireless speaker</span><span style="font-variant-numeric: tabular-nums">£70.80</span></div>
+<div style="display: flex; justify-content: space-between; font-size: 15px"><span>1 × Bookshelf <span class="badge b-amber" style="height: 22px; font-size: 11.5px">Ships later</span></span><span style="font-variant-numeric: tabular-nums">£139.32</span></div>
+<div style="border-top: 1px solid #E3E7E2; padding-top: 12px; display: flex; justify-content: space-between; font-size: 14px; color: #0A6447; font-weight: 600"><span>FURN10 saved you</span><span>£36.84</span></div>
+<div style="display: flex; justify-content: space-between; align-items: baseline"><b>Total</b><b style="font-size: 26px; font-variant-numeric: tabular-nums">£402.36</b></div>
+<div style="display: flex; justify-content: space-between; font-size: 14px"><span class="muted">Includes VAT 20% (GB)</span><span class="muted">£67.06</span></div>
+<div class="muted" style="font-size: 14px; line-height: 1.5; background: #F6F7F5; border-radius: 12px; padding: 12px 14px">Want to change something? Cancel this order. Your items and coupon are freed at once, and you can start a new order.</div>
+</aside>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

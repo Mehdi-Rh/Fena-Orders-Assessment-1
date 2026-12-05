@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Back from bank, processing</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F5}
+*{box-sizing:border-box}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:0}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#2CD19E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn-primary{background:#2CD19E;color:#13273F}.btn-dark{background:#13273F;color:#fff}
+.btn-ghost{background:#fff;color:#13273F;border:1.5px solid #CDD3CC}.btn-danger{background:#fff;color:#A8221A;border:1.5px solid #EDBDB8}
+.btn[disabled]{background:#E4E7E3;color:#5B6470;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;border:1px solid #E3E7E2;padding:24px}
+.input{height:48px;border-radius:12px;border:1.5px solid #CDD3CC;padding:0 16px;font:500 15px Montserrat,sans-serif;color:#13273F;background:#fff;width:100%}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-amber{background:#FFF3D6;color:#7A4A00}.b-blue{background:#E6EEFA;color:#1D4A85}.b-green{background:#DDF7EE;color:#0A6447}.b-red{background:#FDE8E6;color:#A8221A}.b-grey{background:#EDEFEC;color:#454D57}
+.muted{color:#5B6470}
+h2{font-size:28px;font-weight:700;margin:0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid #E3E7E2;vertical-align:top;font-size:14px}th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6470}
+.nav a{color:#13273F;text-decoration:none}
+.tight td{padding:9px 14px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; font-family: Montserrat, sans-serif; color: #13273F; background: #F6F7F5; display: flex; flex-direction: column">
+<header class="nav" style="height: 72px; background: #fff; border-bottom: 1px solid #E3E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 48px">
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #13273F; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2CD19E"></span></span>Orders demo</div>
+<nav style="display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 600">
+<a href="Desktop-02-Products.dc.html">Products</a>
+<a href="Desktop-06-Orders.dc.html">My orders</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; background: #F6F7F5; border-radius: 999px; padding: 8px 14px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>amira@example.com · GB · GBP</span>
+<a href="Desktop-03-Review.dc.html" aria-label="Basket, 4 items" style="position: relative; display: inline-flex; width: 44px; height: 44px; border-radius: 999px; background: #13273F; color: #fff; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 11h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg><span style="position: absolute; top: -4px; right: -4px; background: #2CD19E; color: #13273F; font-size: 11px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center">4</span></a>
+</nav>
+</header>
+
+<main style="flex: 1; display: flex; align-items: center; justify-content: center; gap: 40px; padding: 40px">
+<section class="card" style="width: 500px; padding: 40px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px">
+<div style="width: 64px; height: 64px; border-radius: 50%; border: 6px solid #E6EEFA; border-top-color: #1D4A85" aria-hidden="true"></div>
+<span class="badge b-blue">Payment processing</span>
+<h1 style="margin: 0; font-size: 26px; font-weight: 700">Welcome back. Waiting for your bank</h1>
+<p class="muted" style="margin: 0; font-size: 15px; line-height: 1.6">Your bank is confirming <b style="color: #13273F">£402.36</b> for order <b style="color: #13273F">K7Q2-9XFD</b>. This usually takes a few seconds.</p>
+<div style="background: #F6F7F5; border-radius: 12px; padding: 14px 16px; font-size: 14px; line-height: 1.5; text-align: left">You can close this page. We will update your order and email you when the bank answers. Please don't pay again.</div>
+<a class="btn btn-ghost" href="Desktop-07-Detail.dc.html" style="width: 100%">View order</a>
+</section>
+<div style="width: 420px; display: flex; flex-direction: column; gap: 16px">
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #5B6470">After 2 minutes, the text changes to</span>
+<div class="card" style="padding: 22px; display: flex; flex-direction: column; gap: 10px">
+<b style="font-size: 17px">Your bank is taking longer than usual</b>
+<p class="muted" style="margin: 0; font-size: 14px; line-height: 1.55">You don't need to do anything. If your bank has not answered within 15 minutes, we ask it for the result and update your order. You will never be charged twice.</p>
+</div>
+<span style="font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: #5B6470; margin-top: 8px">Bank answered</span>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="background: #DDF7EE; color: #0A6447; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Paid.</b> Thank you! Your order K7Q2-9XFD is confirmed. A confirmation email is on its way.</div>
+<div style="background: #FDE8E6; color: #A8221A; border-radius: 14px; padding: 14px 16px; font-size: 14px; line-height: 1.5"><b>Payment failed.</b> Your bank did not approve it. No money was taken. <u>Try again</u></div>
+</div>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

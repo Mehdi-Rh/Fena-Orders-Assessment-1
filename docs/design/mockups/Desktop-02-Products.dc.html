@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Products</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F5}
+*{box-sizing:border-box}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:0}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#2CD19E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn-primary{background:#2CD19E;color:#13273F}.btn-dark{background:#13273F;color:#fff}
+.btn-ghost{background:#fff;color:#13273F;border:1.5px solid #CDD3CC}.btn-danger{background:#fff;color:#A8221A;border:1.5px solid #EDBDB8}
+.btn[disabled]{background:#E4E7E3;color:#5B6470;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;border:1px solid #E3E7E2;padding:24px}
+.input{height:48px;border-radius:12px;border:1.5px solid #CDD3CC;padding:0 16px;font:500 15px Montserrat,sans-serif;color:#13273F;background:#fff;width:100%}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-amber{background:#FFF3D6;color:#7A4A00}.b-blue{background:#E6EEFA;color:#1D4A85}.b-green{background:#DDF7EE;color:#0A6447}.b-red{background:#FDE8E6;color:#A8221A}.b-grey{background:#EDEFEC;color:#454D57}
+.muted{color:#5B6470}
+h2{font-size:28px;font-weight:700;margin:0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid #E3E7E2;vertical-align:top;font-size:14px}th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6470}
+.nav a{color:#13273F;text-decoration:none}
+.tight td{padding:9px 14px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; font-family: Montserrat, sans-serif; color: #13273F; background: #F6F7F5; display: flex; flex-direction: column">
+<header class="nav" style="height: 72px; background: #fff; border-bottom: 1px solid #E3E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 48px">
+<div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #13273F; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2CD19E"></span></span>Orders demo</div>
+<nav style="display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 600">
+<a href="Desktop-02-Products.dc.html">Products</a>
+<a href="Desktop-06-Orders.dc.html">My orders</a>
+<span style="display: inline-flex; align-items: center; gap: 8px; background: #F6F7F5; border-radius: 999px; padding: 8px 14px; font-weight: 500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg>amira@example.com · GB · GBP</span>
+<a href="Desktop-03-Review.dc.html" aria-label="Basket, 4 items" style="position: relative; display: inline-flex; width: 44px; height: 44px; border-radius: 999px; background: #13273F; color: #fff; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7h14l-1.5 11h-11z"></path><path d="M9 7a3 3 0 0 1 6 0"></path></svg><span style="position: absolute; top: -4px; right: -4px; background: #2CD19E; color: #13273F; font-size: 11px; font-weight: 700; border-radius: 999px; min-width: 20px; height: 20px; display: inline-flex; align-items: center; justify-content: center">4</span></a>
+</nav>
+</header>
+
+<main style="padding: 32px 48px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; justify-content: space-between; align-items: flex-end">
+<div style="display: flex; flex-direction: column; gap: 8px"><p class="eyebrow">Shop</p><h1 style="margin: 0; font-size: 32px; font-weight: 700">Products</h1></div>
+<span class="muted" style="font-size: 14px">All prices include 20% VAT (GB)</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px">
+<article class="card" style="border: 2px solid #2CD19E; padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #DDF7EE; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0A6447" stroke-width="1.6" aria-hidden="true"><path d="M4 9h16"></path><path d="M6 9v11M18 9v11"></path><path d="M5 5h14v4H5z"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700;">Oak side table</div><div class="muted" style="font-size: 14px">Solid oak, 45 cm high</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div><b style="font-size: 18px; font-variant-numeric: tabular-nums;">£106.80</b></div><div style="display: inline-flex; align-items: center; border: 1.5px solid #13273F; border-radius: 999px; height: 44px"><button aria-label="Remove one Oak side table" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">−</button><span style="min-width: 20px; text-align: center; font-weight: 700">2</span><button aria-label="Add one Oak side table" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">+</button></div></div>
+<span style="font-size: 13px; color: #0A6447; font-weight: 600">In stock · 2 in your basket</span>
+</div>
+</article><article class="card" style="border: 2px solid #2CD19E; padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #E6EEFA; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1D4A85" stroke-width="1.6" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="3"></rect><circle cx="12" cy="14" r="3"></circle><circle cx="12" cy="7" r="1"></circle></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700;">Wireless speaker</div><div class="muted" style="font-size: 14px">Bluetooth, 12-hour battery</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div><b style="font-size: 18px; font-variant-numeric: tabular-nums;">£70.80</b></div><div style="display: inline-flex; align-items: center; border: 1.5px solid #13273F; border-radius: 999px; height: 44px"><button aria-label="Remove one Wireless speaker" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">−</button><span style="min-width: 20px; text-align: center; font-weight: 700">1</span><button aria-label="Add one Wireless speaker" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">+</button></div></div>
+<span style="font-size: 13px; color: #7A4A00; font-weight: 600">Only 3 left · max 3 per order</span>
+</div>
+</article><article class="card" style="border: 2px solid #2CD19E; padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #DDF7EE; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0A6447" stroke-width="1.6" aria-hidden="true"><path d="M5 3h14v18H5z"></path><path d="M5 9h14M5 15h14"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700;">Bookshelf</div><div class="muted" style="font-size: 14px">3 shelves, white ash</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div><b style="font-size: 18px; font-variant-numeric: tabular-nums;">£154.80</b></div><div style="display: inline-flex; align-items: center; border: 1.5px solid #13273F; border-radius: 999px; height: 44px"><button aria-label="Remove one Bookshelf" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">−</button><span style="min-width: 20px; text-align: center; font-weight: 700">1</span><button aria-label="Add one Bookshelf" style="width: 44px; height: 44px; border: 0; background: none; font: 700 20px Montserrat; color: #13273F; cursor: pointer">+</button></div></div>
+<span><span class="badge b-amber" style="height: 24px; font-size: 12px">Ships later</span> <span class="muted" style="font-size: 13px">Out of stock, you can still order</span></span>
+</div>
+</article><article class="card" style="padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #DDF7EE; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#0A6447" stroke-width="1.6" aria-hidden="true"><path d="M5 11V7a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"></path><path d="M3 11h18v6H3z"></path><path d="M5 17v3M19 17v3"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700;">Linen armchair</div><div class="muted" style="font-size: 14px">Natural linen, beech legs</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div><b style="font-size: 18px; font-variant-numeric: tabular-nums;">£418.80</b></div><button class="btn btn-dark" style="min-height: 44px; padding: 0 20px; font-size: 14px">Add</button></div>
+<span style="font-size: 13px; color: #0A6447; font-weight: 600">In stock</span>
+</div>
+</article><article class="card" style="padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #EDEFEC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#454D57" stroke-width="1.6" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="2"></rect><path d="M7 12h2M11 12h2"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700; color: #5B6470;">USB-C dock</div><div class="muted" style="font-size: 14px">7 ports, 100 W charging</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div><b style="font-size: 18px; font-variant-numeric: tabular-nums; color: #5B6470;">£94.80</b></div><span class="badge b-grey">Sold out</span></div>
+<span class="muted" style="font-size: 13px">Can't be ordered right now</span>
+</div>
+</article><article class="card" style="padding: 20px; display: flex; gap: 16px; align-items: center">
+<div style="width: 88px; height: 88px; border-radius: 16px; background: #EDEFEC; display: flex; align-items: center; justify-content: center; flex: none"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#454D57" stroke-width="1.6" aria-hidden="true"><path d="M9 21h6"></path><path d="M12 21v-8"></path><path d="M7 4l10 3-3 6H8z"></path></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+<div style="font-weight: 700; color: #5B6470;">Brass desk lamp</div><div class="muted" style="font-size: 14px">Warm LED, dimmable</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; min-height: 44px"><div style="font-size: 14px; font-weight: 600; color: #454D57">Not available in your currency</div></div>
+<span class="muted" style="font-size: 13px">Sold in EUR only</span>
+</div>
+</article>
+</div>
+<div style="background: #13273F; color: #fff; border-radius: 20px; padding: 16px 24px; display: flex; align-items: center; justify-content: space-between">
+<div style="display: flex; gap: 20px; align-items: baseline"><b>4 items</b><b style="font-size: 22px; font-variant-numeric: tabular-nums">£439.20</b><span style="color: rgba(255,255,255,.75); font-size: 14px">incl. VAT · add your coupon at review</span></div>
+<a class="btn btn-primary" href="Desktop-03-Review.dc.html">Review order</a>
+</div>
+</main>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

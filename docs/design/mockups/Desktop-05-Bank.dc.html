@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Choose bank and fake bank</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7F5}
+*{box-sizing:border-box}
+.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;font-weight:600;display:inline-flex;align-items:center;gap:8px;margin:0}
+.eyebrow:before{content:"";width:8px;height:8px;border-radius:50%;background:#2CD19E}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px Montserrat,sans-serif;border:0;cursor:pointer;text-decoration:none}
+.btn-primary{background:#2CD19E;color:#13273F}.btn-dark{background:#13273F;color:#fff}
+.btn-ghost{background:#fff;color:#13273F;border:1.5px solid #CDD3CC}.btn-danger{background:#fff;color:#A8221A;border:1.5px solid #EDBDB8}
+.btn[disabled]{background:#E4E7E3;color:#5B6470;cursor:not-allowed}
+.card{background:#fff;border-radius:20px;border:1px solid #E3E7E2;padding:24px}
+.input{height:48px;border-radius:12px;border:1.5px solid #CDD3CC;padding:0 16px;font:500 15px Montserrat,sans-serif;color:#13273F;background:#fff;width:100%}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.badge:before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.b-amber{background:#FFF3D6;color:#7A4A00}.b-blue{background:#E6EEFA;color:#1D4A85}.b-green{background:#DDF7EE;color:#0A6447}.b-red{background:#FDE8E6;color:#A8221A}.b-grey{background:#EDEFEC;color:#454D57}
+.muted{color:#5B6470}
+h2{font-size:28px;font-weight:700;margin:0}
+td,th{text-align:left;padding:12px 14px;border-bottom:1px solid #E3E7E2;vertical-align:top;font-size:14px}th{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:#5B6470}
+.nav a{color:#13273F;text-decoration:none}
+.tight td{padding:9px 14px}
+</style>
+</helmet>
+<div style="width: 1280px; height: 800px; font-family: Montserrat, sans-serif; color: #13273F; background: #F6F7F5; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+<div style="display: flex; flex-direction: column">
+<header style="height: 72px; background: #fff; border-bottom: 1px solid #E3E7E2; display: flex; align-items: center; justify-content: space-between; padding: 0 40px"><div style="display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px"><span style="width: 30px; height: 30px; border-radius: 9px; background: #13273F; display: inline-flex; align-items: center; justify-content: center"><span style="width: 10px; height: 10px; border-radius: 50%; background: #2CD19E"></span></span>Orders demo</div><span class="muted" style="font-size: 14px; font-weight: 600">Order K7Q2-9XFD · £402.36</span></header>
+<div style="padding: 36px 40px; display: flex; flex-direction: column; gap: 18px">
+<p class="eyebrow">Step 3 of 3 · Approve in your bank</p>
+<h1 style="margin: 0; font-size: 28px; font-weight: 700">Choose your bank</h1>
+<p class="muted" style="margin: 0; font-size: 15px; line-height: 1.55">You will go to your bank to approve the payment. Your 10-minute timer stops while your bank works on it.</p>
+<button style="display: flex; align-items: center; gap: 14px; background: #fff; border: 2px solid #2CD19E; border-radius: 16px; padding: 16px 18px; font: 600 16px Montserrat, sans-serif; color: #13273F; text-align: left; cursor: pointer"><span style="width: 40px; height: 40px; border-radius: 50%; background: #2B2F36; flex: none"></span><span style="flex: 1">Demo Bank<br><span class="muted" style="font-size: 13px; font-weight: 500">Simulated bank for this demo</span></span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+<div style="display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #E3E7E2; border-radius: 16px; padding: 16px 18px; color: #5B6470; font-size: 14px"><span style="width: 40px; height: 40px; border-radius: 50%; background: #EDEFEC; flex: none"></span>Other banks appear here in a real integration.</div>
+<div style="display: flex; gap: 16px; align-items: center; background: #fff; border-radius: 16px; padding: 16px 18px; border: 1px solid #E3E7E2">
+<div style="width: 76px; height: 76px; flex: none; background: repeating-conic-gradient(#13273F 0 25%, #fff 0 50%) 0 0 / 12px 12px; border-radius: 6px; border: 4px solid #fff; outline: 1px solid #E3E7E2" role="img" aria-label="QR code placeholder"></div>
+<span style="font-size: 14px; line-height: 1.5"><b>On a computer?</b><br><span class="muted">Scan with your phone to approve in your bank app.</span></span>
+</div>
+</div>
+</div>
+<div style="background: #2B2F36; color: #fff; display: flex; flex-direction: column">
+<div style="background: #FFC94D; color: #2B2F36; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; text-align: center; padding: 8px">Simulated bank · test only · no real money</div>
+<div style="padding: 24px 48px; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid rgba(255,255,255,.1)"><span style="width: 36px; height: 36px; border-radius: 50%; border: 2px solid #fff; display: inline-flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10l9-6 9 6"></path><path d="M5 10v8M12 10v8M19 10v8"></path></svg></span><b style="font-size: 18px; font-family: Georgia, serif">Demo Bank</b></div>
+<div style="padding: 36px 48px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; color: rgba(255,255,255,.75)">Payment request from</span><b style="font-size: 22px">Orders demo</b></div>
+<div style="background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: 14px">
+<div style="display: flex; justify-content: space-between"><span style="color: rgba(255,255,255,.75)">Amount</span><b style="font-size: 20px">£402.36</b></div>
+<div style="display: flex; justify-content: space-between"><span style="color: rgba(255,255,255,.75)">Reference</span><span>K7Q2-9XFD</span></div>
+<div style="display: flex; justify-content: space-between"><span style="color: rgba(255,255,255,.75)">From account</span><span>Current ····4821</span></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px">
+<a class="btn" href="Desktop-05b-Processing.dc.html" style="background: #fff; color: #2B2F36; width: 100%">Approve payment</a>
+<button class="btn" style="background: transparent; color: #fff; border: 1.5px solid rgba(255,255,255,.4); width: 100%">Decline payment (fail)</button>
+<button class="btn" style="background: transparent; color: rgba(255,255,255,.85); border: 1.5px dashed rgba(255,255,255,.35); width: 100%">Leave pending (no answer yet)</button>
+</div>
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: rgba(255,255,255,.7)">This page stands in for the customer's real bank. It sends a signed notification back to the shop.</p>
+</div>
+</div>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

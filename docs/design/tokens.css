@@ -1,0 +1,37 @@
+/* Orders demo design tokens. Inspired by fena.co (not official Fena branding). */
+/* Font: Montserrat 400/500/600/700 from Google Fonts */
+:root {
+  /* Brand */
+  --color-navy-900: #13273F;   /* main text, dark buttons, hero panels */
+  --color-mint-500: #2CD19E;   /* main action (one per screen), accent */
+  --color-mint-800: #0A6447;   /* success text on white */
+  /* Neutrals */
+  --color-surface: #F6F7F5;    /* page background */
+  --color-white: #FFFFFF;      /* cards */
+  --color-line: #E3E7E2;       /* borders, dividers */
+  --color-line-strong: #CDD3CC;/* input borders */
+  --color-slate-600: #5B6470;  /* secondary text (5.9:1 on white) */
+  /* Status (bg / text) */
+  --status-amber-bg: #FFF3D6; --status-amber-fg: #7A4A00; /* waiting on customer */
+  --status-blue-bg:  #E6EEFA; --status-blue-fg:  #1D4A85; /* waiting on bank / us */
+  --status-green-bg: #DDF7EE; --status-green-fg: #0A6447; /* done, money safe */
+  --status-red-bg:   #FDE8E6; --status-red-fg:   #A8221A; /* failed, needs action */
+  --status-grey-bg:  #EDEFEC; --status-grey-fg:  #454D57; /* closed, nothing taken */
+  /* Type */
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --text-display: 700 40px/1.1 var(--font-sans);
+  --text-h1: 700 32px/1.15 var(--font-sans);
+  --text-h2: 700 20px/1.3 var(--font-sans);
+  --text-body: 400 16px/1.6 var(--font-sans);
+  --text-small: 400 14px/1.5 var(--font-sans);
+  --text-eyebrow: 600 12px/1.2 var(--font-sans); --tracking-eyebrow: 2px; /* uppercase + mint dot */
+  /* Space (4px base) */
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  /* Radius */
+  --radius-sm: 8px; --radius-input: 12px; --radius-card: 20px; --radius-pill: 999px;
+  /* Elevation: cards use a 1px line; shadow only for overlays */
+  --shadow-overlay: 0 12px 32px rgba(19, 39, 63, 0.12);
+  /* Controls */
+  --control-height: 48px; --focus-ring: 0 0 0 4px rgba(44, 209, 158, 0.2);
+}
