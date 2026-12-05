@@ -61,7 +61,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T03, T04
   - Done when: `npm run test:int` passes (unknown email message, product without EUR price, Ships later / Sold out / Only N left) [F1, F2]
 
-- [ ] T08: Quote endpoint
+- [x] T08: Quote endpoint
   - Priority: M
   - What: POST /api/quote returns full breakdown + coupon message, uses DB prices only, changes nothing.
   - Files: src/modules/orders/{routes,service,repo}.ts, test/quote.test.ts

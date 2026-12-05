@@ -32,3 +32,7 @@
 - Added createApp({db, config, clock}) in src/app.ts, api.ts entry, http/errors.ts (HttpError, JSON error handler, 404), http/validate.ts (`parseInput(zodSchema, data)`), catalogue module (POST /api/session, GET /api/products?email=). express, supertest and their types were added to the ROOT package.json.
 - Catalogue exports `getCustomerOrFail(db, email)`, `normaliseEmail`, `vatRateFor(config, country)` for T08+. Integration tests build the app with `loadConfig({...process.env, DATABASE_URL: test url, WEBHOOK_SECRET: "test-secret"})` and a FakeClock.
 - Route handlers are async and rely on Express 5 forwarding rejected promises to the error handler (no try/catch needed).
+
+## T08
+- Added modules/orders {repo,service,routes}.ts and POST /api/quote. `buildQuote()` returns `{quote, couponRow}`; T09 reuses it and holds couponRow inside its transaction (re-check the hold atomically there).
+- A rejected coupon is NOT an error: 200 with `coupon:{applied:false,message}` and full price. Unknown/no-price product -> 400 `product_not_available`. Coupon code matched case-insensitively (A04). Quote does not check stock; create order (T09) does.

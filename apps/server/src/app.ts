@@ -4,6 +4,7 @@ import type { Config } from "./config.js";
 import type { Db } from "./db/pool.js";
 import { errorHandler, notFoundHandler } from "./http/errors.js";
 import { catalogueRoutes } from "./modules/catalogue/routes.js";
+import { orderRoutes } from "./modules/orders/routes.js";
 
 export interface AppDeps {
   db: Db;
@@ -22,6 +23,7 @@ export function createApp(deps: AppDeps): Express {
   });
 
   app.use("/api", catalogueRoutes(deps));
+  app.use("/api", orderRoutes(deps));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
