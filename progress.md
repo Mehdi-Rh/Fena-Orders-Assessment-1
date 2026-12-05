@@ -14,3 +14,8 @@
 - Added seed/customers.json (3 customers, 4 coupons incl. expired and category ones), seed/products.json (9 products: no EUR price, backorder, sold out, low stock), db/seed.ts (idempotent upsert in one transaction), `npm run db:seed`, test/seed.test.ts.
 - Re-seed keeps stock, counters and coupon held/used (A02). Seed ids: customers uuid, products text, so A01 stays valid (still open: no change needed).
 - Next run: seed() is exported from apps/server/src/db/seed.ts for tests that need data.
+
+## T04
+- Added packages/shared money.ts (roundHalfUp(a,b,c), formatMoney) and pricing.ts (priceLine, priceOrder, displayPriceMinor, couponAppliesToLine); removed the sample placeholder. U-01..U-04 pass.
+- Coupon input is {discountPercentage (whole %), category|null}; percentage is applied as roundHalfUp(gross, pct, 100). All exported from packages/shared/src/index.ts.
+- Next run: T05 builds coupon eligibility and Zod schemas on top of these types.

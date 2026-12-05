@@ -31,7 +31,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 2: Pure business rules (M)
 
-- [ ] T04: Money and pricing
+- [x] T04: Money and pricing
   - Priority: M
   - What: money.ts (roundHalfUp with integers, format helper), pricing.ts (lines, discount by category, VAT per line, totals) exactly as spec section 7.
   - Files: packages/shared/src/{money,pricing}.ts + tests
