@@ -25,7 +25,7 @@ const IN_PROGRESS_MESSAGE =
   "Your payment is already in progress. Please wait for your bank; don't pay twice.";
 
 function authoriseUrlFor(config: Config, bankPaymentId: string | null): string | null {
-  return bankPaymentId ? `${config.BANK_URL}/authorise/${bankPaymentId}` : null;
+  return bankPaymentId ? `${config.BANK_PUBLIC_URL ?? config.BANK_URL}/authorise/${bankPaymentId}` : null;
 }
 
 // Step 1 (own transaction): lock the order, make the ONE attempt, order -> processing.

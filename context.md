@@ -28,4 +28,6 @@ A10 | made in T22 | design mockup shows demo emails amira/sean, but the seed has
 
 A11 | made in T26 | spec says the "taking longer" text shows after BANK_SLOW_NOTICE_SECONDS but gives no start point, and the web cannot read server config | usual practice: show a notice after a wait measured on the page | the web counts seconds since the return page opened, using `VITE_BANK_SLOW_NOTICE_SECONDS` (default 120; E2E sets 3). Price changes after Try again are passed to the order page by router state and shown there | simplest, no new API field | T29 | REVIEW: Mehdi to approve or change
 
+A12 | made in T33 | one BANK_URL is used both by the api to call the bank and as the link the browser opens; in docker compose these differ (fake-bank:4000 vs localhost:4000) | usual practice: separate internal and public base URLs | optional BANK_PUBLIC_URL for the authorise link, falls back to BANK_URL; compose sets API_URL=http://api:3000 so the bank can reach the webhook | keeps local dev with zero extra config | T38 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)

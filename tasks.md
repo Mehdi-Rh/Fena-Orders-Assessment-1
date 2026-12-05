@@ -240,7 +240,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T29
   - Done when: `npx playwright test e2e/restart.spec.ts` passes with E-21 [N4]
 
-- [ ] T33: Docker compose and README setup
+- [x] T33: Docker compose and README setup
   - Priority: M
   - What: Dockerfile per app (server used by api + worker), docker-compose.yml (postgres, mailpit, api, worker, fake-bank, web) with healthchecks; api runs migrate + seed on start. README: requirements, `docker compose up --build`, URLs, `npm run dev`, tests, seed. Script scripts/check-compose.mjs checks services, ports and env names (Docker is not available inside the loop: write "human must run docker compose up" in progress.md).
   - Files: docker-compose.yml, apps/*/Dockerfile, .dockerignore, README.md, scripts/check-compose.mjs

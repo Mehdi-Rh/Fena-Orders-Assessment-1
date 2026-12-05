@@ -143,3 +143,9 @@
 - Added e2e/restart.spec.ts (E-21): stops the worker, pays one order (email job waits in the outbox) and lets another expire its deadline while no worker runs, then starts a new worker; the order becomes expired and exactly one email arrives. Passes on desktop; it takes ~23 s so it stays in test:full.
 - Moved the E2E env into e2e/env.ts (shared by playwright.config.ts and the test, which spawns its own worker). Added e2e/global-teardown.ts that stops every worker at the end, so the worker the test spawns never keeps running on the test DB (a leftover worker made test:int flaky).
 - Note: never run `pkill -f` with the worker path in a shell command line; it kills your own shell. Kill leftover servers by PID if a run is aborted (ports 3000/4000/5173).
+
+## T33
+- Added a Dockerfile per app (server image also runs the worker), docker-compose.yml (postgres, mailpit, fake-bank, api, worker, web, healthchecks; api runs migrate + seed on start), .dockerignore, README (setup/run/tests), `npm run dev` (scripts/dev.mjs) and scripts/check-compose.mjs. `check-compose` + `test:full` pass.
+- New optional config `BANK_PUBLIC_URL` (browser link to the bank; defaults to BANK_URL). Inside compose the api calls the bank at http://fake-bank:4000 but the browser needs localhost:4000. See A12.
+- `test:e2e` now runs desktop and phone as two Playwright runs (each resets the DB; E-01 pays an order, so a second project on the same data failed). E-04 resets the monitor stock itself because other specs pay for it.
+- Human must run `docker compose up --build` (Docker is not available in the loop); compose file was only checked by script. Web in compose runs the Vite dev server.

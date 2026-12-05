@@ -9,6 +9,8 @@ const schema = z.object({
   API_URL: z.string().default("http://localhost:3000"),
   WEB_URL: z.string().default("http://localhost:5173"),
   BANK_URL: z.string().default("http://localhost:4000"),
+  // The address the customer's browser uses for the bank. Differs from BANK_URL inside docker compose.
+  BANK_PUBLIC_URL: z.string().optional(),
   WEBHOOK_SECRET: z.string().min(1),
   SMTP_HOST: z.string().default("localhost"),
   SMTP_PORT: intFromEnv(1025),
