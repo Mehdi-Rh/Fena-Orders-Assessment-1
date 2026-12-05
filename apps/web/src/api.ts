@@ -120,6 +120,7 @@ export type OrderDetail = {
   serverNow: string;
   subtotalMinor: number;
   emailNote: string | null;
+  refundStatus: string | null;
   events: { type: string; createdAt: string }[];
 };
 
@@ -140,6 +141,12 @@ export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
 
 export const cancelOrder = (id: string) =>
   api<{ id: string }>(`/api/orders/${id}/cancel`, { method: "POST", body: {} });
+
+export const requestRefund = (id: string) =>
+  api<{ refundId: string; status: string }>(`/api/orders/${id}/refund`, {
+    method: "POST",
+    body: {},
+  });
 
 export const payOrder = (id: string) =>
   api<{ alreadyInProgress: boolean; message: string | null; authoriseUrl: string | null }>(

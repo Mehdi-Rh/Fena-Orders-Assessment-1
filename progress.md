@@ -120,3 +120,7 @@
 ## T27
 - Added OrdersPage (`/orders`: rows as cards on mobile, one grid row on desktop, empty state, polls every 2 s) and a shared `LabelBadge` component. OrderPayPage (`/orders/:id`) is now the full detail too: discount + VAT lines, email note, "History" list from events. E-18 passes (e2e/orders.spec.ts, uses ciara.ie-gbp@ for the empty state since other specs create orders for alice and brian).
 - Refund timeline/button are NOT built yet: T28 should add them in OrderPayPage (actions include `refund`; `refundStatus` is on the detail response but not yet in the web `OrderDetail` type).
+
+## T28
+- Added RefundSection (apps/web/src/components/RefundSection.tsx) to OrderPayPage: Request refund -> confirm text -> timeline (requested, processing, Refunded / "Refund failed" + support text). api.ts got `requestRefund` and `refundStatus`. E-01 (e2e/smoke.spec.ts, checks Mailpit :8025), E-15, E-16 pass (e2e/refund.spec.ts).
+- `test:e2e:smoke` = E-01 on desktop only and is now part of `test:ci`; added `test:e2e` and `test:full` (= test:ci + all e2e). E-01 uses alice (SAVE10 is hers); E-16 turns refundsFail on and always back off.

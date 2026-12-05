@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
+import { RefundSection } from "../components/RefundSection.tsx";
 import { cancelOrder, fetchOrder } from "../api.ts";
 
 // Seconds left from the SERVER deadline. The offset (server time - browser time) is measured
@@ -131,6 +132,14 @@ export function OrderPayPage() {
           {order.emailNote}
         </p>
       )}
+
+      <RefundSection
+        orderId={order.id}
+        canRefund={order.actions.includes("refund")}
+        refundStatus={order.refundStatus}
+        totalMinor={order.totalMinor}
+        currency={order.currency}
+      />
 
       <section aria-label="Order history" className="flex flex-col gap-2">
         <h2 className="m-0 text-xl font-bold">History</h2>

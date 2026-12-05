@@ -205,7 +205,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T26
   - Done when: `npx playwright test e2e/orders.spec.ts` passes with E-18
 
-- [ ] T28: Refund UI and happy-path smoke test
+- [x] T28: Refund UI and happy-path smoke test
   - Priority: M
   - What: refund confirm text, refund timeline (requested, processing, refunded / failed + support text). E-01 full happy path incl. email in Mailpit (Mailpit API :8025). Add `test:e2e:smoke` (E-01 only) to test:ci; add `test:full` (= test:ci + all e2e).
   - Files: apps/web/src/components/Refund*, e2e/smoke.spec.ts, e2e/refund.spec.ts, package.json
