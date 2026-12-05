@@ -1,5 +1,8 @@
 import {
+  buildLabel,
   checkCoupon,
+  emailNote,
+  formatMoney,
   priceOrder,
   type BasketItem,
   type CouponCheck,
@@ -13,6 +16,10 @@ import { HttpError } from "../../http/errors.js";
 import { getCustomerOrFail, vatRateFor } from "../catalogue/service.js";
 import {
   findCoupon,
+  findOrderById,
+  findOrderEvents,
+  findOrderLines,
+  findOrdersByCustomer,
   findProductsForCurrency,
   getStock,
   holdCoupon,
@@ -21,6 +28,7 @@ import {
   insertOrderLine,
   takeStock,
   type CouponRow,
+  type OrderRow,
 } from "./repo.js";
 
 export interface QuoteLine {
@@ -218,4 +226,85 @@ export async function createOrder(
       serverNow: now.toISOString(),
     };
   });
+}
+
+// Label text needs "09:42 left" and "pay before 14:52". Clock times are shown in UTC (A06).
+function timeLeftText(deadline: Date, now: Date): string {
+  const seconds = Math.max(0, Math.ceil((deadline.getTime() - now.getTime()) / 1000));
+  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const ss = String(seconds % 60).padStart(2, "0");
+  return `${mm}:${ss}`;
+}
+
+function payBeforeText(deadline: Date): string {
+  return deadline.toISOString().slice(11, 16);
+}
+
+function labelFor(order: OrderRow, now: Date) {
+  return buildLabel({
+    paymentStatus: order.paymentStatus,
+    attemptStatus: order.attemptStatus,
+    refundStatus: order.refundStatus,
+    refundReason: order.refundReason,
+    refundAmountText: formatMoney(order.refundAmountMinor ?? order.totalMinor, order.currency),
+    timeLeftText: timeLeftText(order.paymentDeadlineAt, now),
+    payBeforeText: payBeforeText(order.paymentDeadlineAt),
+  });
+}
+
+function summary(order: OrderRow, now: Date) {
+  const { text, colour, message, actions } = labelFor(order, now);
+  return {
+    id: order.id,
+    reference: order.reference,
+    currency: order.currency,
+    totalMinor: order.totalMinor,
+    paymentStatus: order.paymentStatus,
+    createdAt: order.createdAt.toISOString(),
+    label: { text, colour, message },
+    actions,
+  };
+}
+
+// F20: only this customer's orders, newest first.
+export async function listOrders(db: Db, clock: Clock, email: string) {
+  const customer = await getCustomerOrFail(db, email);
+  const now = clock.now();
+  const orders = await findOrdersByCustomer(db, customer.id);
+  return { serverNow: now.toISOString(), orders: orders.map((order) => summary(order, now)) };
+}
+
+// F20, F21: full detail. serverNow lets the browser show a countdown without trusting its own clock.
+export async function getOrderDetail(db: Db, clock: Clock, orderId: string) {
+  const order = await findOrderById(db, orderId);
+  if (!order) {
+    throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+  }
+  const now = clock.now();
+  const [lines, events] = await Promise.all([
+    findOrderLines(db, orderId),
+    findOrderEvents(db, orderId),
+  ]);
+  return {
+    ...summary(order, now),
+    deliveryCountry: order.deliveryCountry,
+    vatRateBp: order.vatRateBp,
+    couponCode: order.couponCode,
+    subtotalMinor: order.subtotalMinor,
+    discountMinor: order.discountMinor,
+    vatMinor: order.vatMinor,
+    lines,
+    attemptStatus: order.attemptStatus,
+    refundStatus: order.refundStatus,
+    emailStatus: order.emailStatus,
+    emailNote: emailNote(order.emailStatus),
+    paymentDeadlineAt: order.paymentDeadlineAt.toISOString(),
+    bankDeadlineAt: order.bankDeadlineAt?.toISOString() ?? null,
+    events: events.map((e) => ({
+      type: e.type,
+      data: e.data,
+      createdAt: e.createdAt.toISOString(),
+    })),
+    serverNow: now.toISOString(),
+  };
 }

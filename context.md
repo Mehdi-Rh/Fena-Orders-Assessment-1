@@ -16,4 +16,6 @@ A04 | made in T08 | spec does not say if coupon codes are case-sensitive | usual
 
 A05 | made in T09 | spec does not say what create order does when the typed coupon cannot be used | usual practice (Shopify checkout): invalid discount code is shown as an error, order is not placed silently at full price | create returns 409 `coupon_not_usable` with the coupon message; no order is made | customer never pays a price they did not see in the quote | T24 | REVIEW: Mehdi to approve or change
 
+A06 | made in T10 | spec does not say which time zone "pay before HH:MM" uses; GET /api/orders/:id takes no email | usual practice: show times in the customer's zone, but customers have no zone field; order ids are unguessable uuids | label text uses UTC HH:MM (the web may show its own local time from paymentDeadlineAt); detail is by id only, malformed id = 404 | simplest, no zone data exists | T22, T25, T27 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)

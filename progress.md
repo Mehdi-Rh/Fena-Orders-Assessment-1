@@ -41,3 +41,7 @@
 - Added POST /api/orders: `createOrder()` in orders/service.ts (quote, then one transaction: insert order, hold coupon, take stock per line sorted by product id, lines, event `created`). Repo has atomic holdCoupon/takeStock. Errors: 409 `not_enough_stock` (exact spec text), 409 `coupon_not_usable` (A05). I-01, I-02, I-14 pass.
 - Int tests that change data must create their own customer/products/coupons (see orders-create.test.ts): test files share one DB and run in parallel, so never edit seed rows.
 - Next run (T10): `Idempotency-Key` is not handled yet (T35). Response of create has quote fields + id, reference, paymentStatus, deadlines, serverNow.
+
+## T10
+- Added GET /api/orders?email= (newest first, label + actions per order) and GET /api/orders/:id (lines, totals, attempt/refund/email status, events, deadlines, serverNow). Repo has one `ORDER_SELECT` joining attempt, refund and latest email. I-tests in orders-read.test.ts pass.
+- Label time text is UTC (A06). Unknown/malformed id -> 404 `order_not_found`. T11 should add the `closeOrder` code in orders/service.ts + repo.ts and reuse `findOrderById`.

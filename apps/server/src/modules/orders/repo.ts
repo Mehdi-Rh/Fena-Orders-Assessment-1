@@ -157,3 +157,83 @@ export async function insertOrderEvent(
     [orderId, type, JSON.stringify(data), at],
   );
 }
+
+export interface OrderRow {
+  id: string;
+  reference: string;
+  currency: string;
+  deliveryCountry: string;
+  vatRateBp: number;
+  couponCode: string | null;
+  subtotalMinor: number;
+  discountMinor: number;
+  vatMinor: number;
+  totalMinor: number;
+  paymentStatus: string;
+  createdAt: Date;
+  paymentDeadlineAt: Date;
+  bankDeadlineAt: Date | null;
+  closedAt: Date | null;
+  attemptStatus: string | null;
+  refundStatus: string | null;
+  refundReason: string | null;
+  refundAmountMinor: number | null;
+  emailStatus: string | null;
+}
+
+// One query for the order plus its attempt, refund and email status (each is at most one row).
+const ORDER_SELECT = `
+  SELECT o.id, o.reference, o.currency, o.delivery_country AS "deliveryCountry",
+         o.vat_rate_bp AS "vatRateBp", o.coupon_code AS "couponCode",
+         o.subtotal_minor AS "subtotalMinor", o.discount_minor AS "discountMinor",
+         o.vat_minor AS "vatMinor", o.total_minor AS "totalMinor",
+         o.payment_status AS "paymentStatus", o.created_at AS "createdAt",
+         o.payment_deadline_at AS "paymentDeadlineAt", o.bank_deadline_at AS "bankDeadlineAt",
+         o.closed_at AS "closedAt",
+         a.status AS "attemptStatus",
+         r.status AS "refundStatus", r.reason AS "refundReason",
+         r.amount_minor AS "refundAmountMinor",
+         (SELECT e.status FROM emails e WHERE e.order_id = o.id ORDER BY e.id DESC LIMIT 1)
+           AS "emailStatus"
+    FROM orders o
+    LEFT JOIN payment_attempts a ON a.order_id = o.id
+    LEFT JOIN refunds r ON r.order_id = o.id`;
+
+export async function findOrdersByCustomer(db: Db, customerId: string): Promise<OrderRow[]> {
+  const result = await db.query<OrderRow>(
+    `${ORDER_SELECT} WHERE o.customer_id = $1 ORDER BY o.created_at DESC, o.id DESC`,
+    [customerId],
+  );
+  return result.rows;
+}
+
+export async function findOrderById(db: Db, orderId: string): Promise<OrderRow | null> {
+  const result = await db.query<OrderRow>(`${ORDER_SELECT} WHERE o.id = $1`, [orderId]);
+  return result.rows[0] ?? null;
+}
+
+export async function findOrderLines(db: Db, orderId: string): Promise<NewOrderLine[]> {
+  const result = await db.query<NewOrderLine>(
+    `SELECT product_id AS "productId", product_name AS "productName", category,
+            unit_price_minor AS "unitPriceMinor", quantity, discount_minor AS "discountMinor",
+            net_minor AS "netMinor", vat_minor AS "vatMinor", line_total_minor AS "lineTotalMinor"
+       FROM order_lines WHERE order_id = $1 ORDER BY product_name, product_id`,
+    [orderId],
+  );
+  return result.rows;
+}
+
+export interface OrderEventRow {
+  type: string;
+  data: object;
+  createdAt: Date;
+}
+
+export async function findOrderEvents(db: Db, orderId: string): Promise<OrderEventRow[]> {
+  const result = await db.query<OrderEventRow>(
+    `SELECT type, data, created_at AS "createdAt"
+       FROM order_events WHERE order_id = $1 ORDER BY id`,
+    [orderId],
+  );
+  return result.rows;
+}

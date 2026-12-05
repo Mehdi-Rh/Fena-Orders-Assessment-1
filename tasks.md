@@ -75,7 +75,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T06, T08
   - Done when: `npm run test:int` passes with I-01, I-02, I-14 [N3, N10, F6, F8]
 
-- [ ] T10: List and detail
+- [x] T10: List and detail
   - Priority: M
   - What: GET /api/orders?email= and GET /api/orders/:id (lines, totals, statuses, label, actions, deadlines, serverNow, events, email status). Unknown id -> 404.
   - Files: src/modules/orders/*, test/orders-read.test.ts
