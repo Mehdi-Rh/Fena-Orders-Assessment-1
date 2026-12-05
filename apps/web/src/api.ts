@@ -101,3 +101,26 @@ export const createOrder = (email: string, items: BasketItems, couponCode: strin
     method: "POST",
     body: { email, items, ...(couponCode ? { couponCode } : {}) },
   });
+
+export type OrderDetail = {
+  id: string;
+  reference: string;
+  currency: string;
+  totalMinor: number;
+  discountMinor: number;
+  vatMinor: number;
+  vatRateBp: number;
+  deliveryCountry: string;
+  couponCode: string | null;
+  paymentStatus: string;
+  label: { text: string; colour: string; message: string };
+  actions: string[];
+  lines: { productId: string; productName: string; quantity: number; lineTotalMinor: number }[];
+  paymentDeadlineAt: string;
+  serverNow: string;
+};
+
+export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
+
+export const cancelOrder = (id: string) =>
+  api<{ id: string }>(`/api/orders/${id}/cancel`, { method: "POST", body: {} });

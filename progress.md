@@ -108,3 +108,7 @@
 - Added ReviewPage (apps/web/src/pages/ReviewPage.tsx, route `/review`): lines, coupon field (Apply button, message from /api/quote), discount, "Includes VAT 20% (GB)", total, Create order (button shows "Creating order…", second click ignored). Success clears the basket and goes to `/orders/:id` (page built in T25). `not_enough_stock` shows the server message, refetches products and shrinks the basket. E-05, E-06, E-07 pass (e2e/review.spec.ts).
 - Basket `useBasket` got `clearBasket`. api.ts got `fetchQuote`, `createOrder`. Quote runs on page load and again when the applied coupon changes; the coupon is only sent to create if it applied.
 - E2E tests share one DB (workers=1): tests that hold a coupon or stock via the API cancel their order at the end. Next run (T25): `/orders/:id` route is missing, add it.
+
+## T25
+- Added OrderPayPage (apps/web/src/pages/OrderPayPage.tsx, route `/orders/:id`): label badge, countdown "mm:ss left / Pay before HH:MM" (offset from `serverNow`, ticks every 1 s), polling every 2 s, lines + total, Pay link to `/orders/:id/bank`, Cancel order button. Non-pending orders show the label message. E-08, E-09 pass (e2e/awaiting.spec.ts). Added amber colour tokens to index.css.
+- Next run (T26): build `/orders/:id/bank` (choose bank) and `/orders/:id/return`. T27 should grow this page into the full detail (events, refund, email note). `seed.test.ts` flaked once again on a customer count; passes on rerun.

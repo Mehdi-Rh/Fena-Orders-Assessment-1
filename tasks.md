@@ -184,7 +184,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T23
   - Done when: `npx playwright test e2e/review.spec.ts` passes with E-05, E-06, E-07
 
-- [ ] T25: Awaiting payment and cancel
+- [x] T25: Awaiting payment and cancel
   - Priority: M
   - What: Screen 04: "mm:ss left, pay before HH:MM" from server deadline (uses serverNow offset), Pay with bank, Cancel order, polling every 2 s.
   - Files: apps/web/src/pages/OrderPay*, e2e/awaiting.spec.ts
