@@ -77,3 +77,7 @@
 ## T17
 - Late payment: in webhook.ts `startLateRefund` (expired order + completed event: attempt completed, `refunds` row reason late_payment, `process_refund` job {orderId}, event `paid_late`, one transaction). Timer 2: `checkSilentBankOrders` in payments/sweep.ts asks `BankClient.getPaymentStatus` outside a transaction, then locks and re-reads the order: completed -> `markPaid` (now exported from webhook.ts), else `closeOrder(expired)`. Registered in worker.ts. I-07, I-08 pass.
 - `BankClient` got `getPaymentStatus`; test mocks must implement it. T19 must register the `process_refund` handler (payload `{orderId}`) and read the refund row by order_id. T18/T19 handlers are still not in worker.ts `handlers`.
+
+## T18
+- Added modules/email/{render,handler}.ts: `renderConfirmationEmail` (pure, text + HTML) and `createEmailHandler(db, clock, transport)` (reads order, honours `email_fails`, sends via Nodemailer `MailTransport`; updates `emails` row each try; on the final failed try sets `emails.status=failed` + event `email_failed`, order stays paid; success adds event `email_sent`). Registered in worker.ts. Added `nodemailer` (+types) to apps/server: needed for SMTP (spec 2). I-10 passes.
+- Tests call the handler directly with a fake transport. Test data must have EUR prices, or the catalogue test's "no EUR price" count breaks. T21 can read `emails` rows for /api/dev/emails.

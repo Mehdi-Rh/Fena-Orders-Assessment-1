@@ -133,7 +133,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T16
   - Done when: `npm run test:int` passes with I-07, I-08 [F15, D-01]
 
-- [ ] T18: Confirmation email
+- [x] T18: Confirmation email
   - Priority: M
   - What: send_confirmation_email handler: render text + HTML email (reference, lines, discount, VAT, total), Nodemailer to SMTP. Retries up to EMAIL_MAX_ATTEMPTS, then emails.status failed + event. Honour simulator setting email_fails. Tests use a fake mail transport.
   - Files: src/modules/email/*, test/email.test.ts
