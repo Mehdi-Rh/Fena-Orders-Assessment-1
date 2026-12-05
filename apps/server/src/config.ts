@@ -22,6 +22,7 @@ const schema = z.object({
   EMAIL_MAX_ATTEMPTS: intFromEnv(5),
   REFUND_MAX_ATTEMPTS: intFromEnv(3),
   RETRY_BASE_MS: intFromEnv(2000),
+  PAY_RATE_LIMIT_PER_MINUTE: intFromEnv(10), // N18
   // VAT rates in basis points per delivery country, e.g. {"GB":2000,"IE":2300}
   VAT_RATES: z
     .string()

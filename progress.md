@@ -157,3 +157,7 @@
 ## T35
 - Migration 002 adds `orders.idempotency_key` with a unique index on (customer_id, key). `createOrderWithKey` (orders/service.ts) reads the `Idempotency-Key` header: a repeat returns the stored order detail with 200 (first call 201); two parallel calls are settled by the unique index (loser rolls back, returns the winner's order). I-19 in test/idempotency.test.ts.
 - A replay returns the order detail shape (superset of the create response except `coupon`/`changes`). Try again does not use a key.
+
+## T36
+- Added src/http/rate-limit.ts (in-memory fixed 60 s window per IP, uses clock.now()) on POST /orders/:id/pay; 11th call gets 429 `too_many_requests` with friendly text. Limit is config `PAY_RATE_LIMIT_PER_MINUTE` (default 10); e2e/env.ts sets 1000 because specs pay many orders from one IP. Test I-20.
+- In-memory means per API process only; fine for one container. test:ci green.

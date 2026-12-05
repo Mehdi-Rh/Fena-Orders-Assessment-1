@@ -13,5 +13,6 @@ export const e2eEnv = {
   VITE_BANK_SLOW_NOTICE_SECONDS: "3", // the web reads this one
   SWEEP_INTERVAL_MS: "1000",
   RETRY_BASE_MS: "200",
+  PAY_RATE_LIMIT_PER_MINUTE: "1000", // E2E pays many orders from one IP
   ENABLE_DEV_ENDPOINTS: "true",
 };

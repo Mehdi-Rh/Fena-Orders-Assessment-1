@@ -265,7 +265,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 7: Could (DevOps bonus)
 
-- [ ] T36: Rate limit on Pay
+- [x] T36: Rate limit on Pay
   - Priority: C
   - What: 10 requests/min per IP on POST /pay, friendly 429 message.
   - Files: src/http/rate-limit.ts, test/rate-limit.test.ts
