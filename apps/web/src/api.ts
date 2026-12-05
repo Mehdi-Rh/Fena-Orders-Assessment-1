@@ -9,7 +9,10 @@ export class ApiError extends Error {
   }
 }
 
-export async function api<T>(path: string, options: { method?: string; body?: unknown } = {}): Promise<T> {
+export async function api<T>(
+  path: string,
+  options: { method?: string; body?: unknown } = {},
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -18,9 +21,15 @@ export async function api<T>(path: string, options: { method?: string; body?: un
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
-    throw new ApiError("network", "We couldn't reach the server. Check your connection and try again.", 0);
+    throw new ApiError(
+      "network",
+      "We couldn't reach the server. Check your connection and try again.",
+      0,
+    );
   }
-  const data = (await response.json().catch(() => null)) as T & { error?: { code: string; message: string } };
+  const data = (await response.json().catch(() => null)) as T & {
+    error?: { code: string; message: string };
+  };
   if (!response.ok) {
     const error = data?.error;
     throw new ApiError(
@@ -39,4 +48,22 @@ export type Customer = {
   vatRateBp: number;
 };
 
-export const startSession = (email: string) => api<Customer>("/api/session", { method: "POST", body: { email } });
+export const startSession = (email: string) =>
+  api<Customer>("/api/session", { method: "POST", body: { email } });
+
+export type Product = {
+  id: string;
+  name: string;
+  shortDescription: string;
+  category: string | null;
+  priceMinor: number | null; // incl. VAT; null = cannot be bought in this currency
+  currency: string;
+  availability: string | null;
+  canAdd: boolean;
+  maxQuantity: number;
+};
+
+export const fetchProducts = (email: string) =>
+  api<{ products: Product[] }>(`/api/products?email=${encodeURIComponent(email)}`).then(
+    (r) => r.products,
+  );

@@ -40,7 +40,9 @@ export function EmailPage() {
     >
       <div className="flex flex-col gap-2">
         <h1 className="m-0 text-2xl font-bold">Enter your email</h1>
-        <p className="m-0 text-base text-slate">We use it to show your prices, your coupons and your orders.</p>
+        <p className="m-0 text-base text-slate">
+          We use it to show your prices, your coupons and your orders.
+        </p>
       </div>
       <div>
         <label htmlFor="email" className="mb-2 block text-sm font-semibold">
@@ -60,12 +62,17 @@ export function EmailPage() {
         />
       </div>
       {error && (
-        <div id="email-error" role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
+        <div
+          id="email-error"
+          role="alert"
+          className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg"
+        >
           {error}
         </div>
       )}
       <div className="rounded-input bg-blue-bg px-4 py-3 text-sm text-blue-fg">
-        Demo tip: try <b>alice.gb@example.com</b> (GB, GBP) or <b>brian.ie@example.com</b> (IE, EUR).
+        Demo tip: try <b>alice.gb@example.com</b> (GB, GBP) or <b>brian.ie@example.com</b> (IE,
+        EUR).
       </div>
       <button
         type="submit"
@@ -73,7 +80,9 @@ export function EmailPage() {
       >
         {checking ? "Checking…" : "Continue"}
       </button>
-      <p className="m-0 text-sm text-slate">Demo app. Payments are simulated and no real money moves.</p>
+      <p className="m-0 text-sm text-slate">
+        Demo app. Payments are simulated and no real money moves.
+      </p>
     </form>
   );
 }

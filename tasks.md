@@ -170,7 +170,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T10
   - Done when: `npx playwright test e2e/email.spec.ts` passes with E-02
 
-- [ ] T23: Products and basket
+- [x] T23: Products and basket
   - Priority: M
   - What: Screen 02 per design: product cards, price incl. VAT in customer currency, labels, quantity, basket (kept in state + localStorage).
   - Files: apps/web/src/pages/Products*, components/*, e2e/products.spec.ts

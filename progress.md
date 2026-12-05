@@ -98,3 +98,8 @@
 - Added apps/web (Vite + React 19 + Router + TanStack Query + Tailwind v4, tokens imported from docs/design/tokens.css), `api.ts` client (throws `ApiError` with the server message), `session.ts` (email in localStorage), Layout (logo, "Orders demo", not-official line, nav) and the Email page (client format check, server 404 text shown, "Checking…" while loading). `/shop` is a placeholder for T23. `typecheck` now also checks apps/web.
 - playwright.config.ts (desktop + 375px phone, short-timer env, starts api, worker, fake-bank, web on the TEST db), e2e/global-setup.ts (db:reset + db:seed). `npm run test:e2e:smoke` runs email.spec.ts for now (E-01 comes in T28). See A10.
 - Next run: Playwright needs `channel: "chromium"` already set; use `getByRole`/`getByLabel` in specs. Web pages live in apps/web/src/pages.
+
+## T23
+- Added Products page (apps/web/src/pages/ProductsPage.tsx), `useBasket` (basket.ts, `{productId: qty}` in state + localStorage), `fetchProducts` in api.ts. Cards show price incl. VAT, availability label from the API, Add / − / + with max quantity, and a basket bar (items, total, "Review order" link to `/review`, built in T24). E-03, E-04 pass (e2e/products.spec.ts).
+- Web must NOT import `@orders/shared` index (it pulls `node:crypto`, Vite fails): import single files, e.g. `@orders/shared/src/money.ts`. Web `.ts` files must not import with `.ts` extensions (root tsc checks them); put shared code in api.ts or use .tsx.
+- Basket lines are filtered against the product list at render (capped to maxQuantity, unbuyable dropped). Mug has no EUR price (EUR customers), so alice (GB) sees it as buyable. Do not run `pkill -f` in the loop shell; it kills the shell itself.
