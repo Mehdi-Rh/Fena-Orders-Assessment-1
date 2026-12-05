@@ -1,0 +1,32 @@
+@import "tailwindcss";
+@import "../../../docs/design/tokens.css";
+
+@theme {
+  --font-sans: "Montserrat", system-ui, sans-serif;
+  --color-navy: #13273f;
+  --color-mint: #2cd19e;
+  --color-mint-dark: #0a6447;
+  --color-surface: #f6f7f5;
+  --color-line: #e3e7e2;
+  --color-line-strong: #cdd3cc;
+  --color-slate: #5b6470;
+  --color-red-bg: #fde8e6;
+  --color-red-fg: #a8221a;
+  --color-blue-bg: #e6eefa;
+  --color-blue-fg: #1d4a85;
+  --radius-card: 20px;
+  --radius-input: 12px;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-navy);
+  font-family: var(--font-sans);
+  font-size: 16px;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

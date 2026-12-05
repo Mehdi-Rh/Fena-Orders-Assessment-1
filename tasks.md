@@ -163,7 +163,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 5: Web app (M)
 
-- [ ] T22: Web setup, layout and Email screen
+- [x] T22: Web setup, layout and Email screen
   - Priority: M
   - What: Vite + React + Router + TanStack Query + Tailwind v4 with tokens from docs/design/tokens.css, Montserrat. Header with docs/design/logo.svg, "Orders demo", the "not an official Fena product" line, nav. API client. Screen 01 Email. Playwright config: Chromium desktop + phone (375px), webServer starts api, worker, fake-bank, web with short-timer env (PAYMENT_WINDOW_SECONDS=20, BANK_WINDOW_SECONDS=15, BANK_SLOW_NOTICE_SECONDS=3, SWEEP_INTERVAL_MS=1000, RETRY_BASE_MS=200), global setup resets + seeds the test DB. Run `npx playwright install chromium` if browsers are missing.
   - Files: apps/web/*, playwright.config.ts, e2e/global-setup.ts, e2e/email.spec.ts

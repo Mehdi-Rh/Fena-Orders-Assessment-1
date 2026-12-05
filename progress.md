@@ -93,3 +93,8 @@
 ## T21
 - Added modules/sim/routes.ts: GET /api/dev/jobs, GET /api/dev/emails, GET/PUT /api/dev/settings (`{emailFails, refundsFail}`, partial PUT, strict Zod). A router guard returns 404 on every /api/dev path when ENABLE_DEV_ENDPOINTS is false. Tests in dev.test.ts pass.
 - Jobs/emails lists show the latest 50 (newest first). dev.test.ts resets both settings to false at the end, so a future test that toggles them in parallel could flake.
+
+## T22
+- Added apps/web (Vite + React 19 + Router + TanStack Query + Tailwind v4, tokens imported from docs/design/tokens.css), `api.ts` client (throws `ApiError` with the server message), `session.ts` (email in localStorage), Layout (logo, "Orders demo", not-official line, nav) and the Email page (client format check, server 404 text shown, "Checking…" while loading). `/shop` is a placeholder for T23. `typecheck` now also checks apps/web.
+- playwright.config.ts (desktop + 375px phone, short-timer env, starts api, worker, fake-bank, web on the TEST db), e2e/global-setup.ts (db:reset + db:seed). `npm run test:e2e:smoke` runs email.spec.ts for now (E-01 comes in T28). See A10.
+- Next run: Playwright needs `channel: "chromium"` already set; use `getByRole`/`getByLabel` in specs. Web pages live in apps/web/src/pages.
