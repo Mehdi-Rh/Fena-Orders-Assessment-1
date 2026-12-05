@@ -58,3 +58,8 @@
 - Added modules/payments/sweep.ts (`expireDueOrders(db, clock)`: one order per transaction, `FOR UPDATE SKIP LOCKED LIMIT 1`, then `closeOrder(..., "expired")`) and registered it in worker.ts sweeps. I-06 and I-13 pass.
 - The expiry test uses a FakeClock set in 2020 so its sweep never expires pending orders made by other parallel test files. Do the same for sweep tests in T17.
 - Next run (T14/T17): add the Timer 2 status-check sweep to `sweeps` in worker.ts.
+
+## T14
+- Added packages/shared webhook-signature.ts (`signWebhook(secret, rawBody, nowUnix)`, `verifyWebhook(secret, rawBody, header, nowUnix)` -> ok or malformed/bad_signature/too_old, 5 min limit; U-09 signature tests). Added apps/fake-bank: `createBank({webhookSecret, nowUnix, webhookRetryDelayMs, fetchFn})` in src/bank.ts (payments, authorise page, signed webhooks with 3 tries, refunds, control panel), index.ts entry (`npm -w apps/fake-bank start`, env BANK_PORT, WEBHOOK_SECRET).
+- Webhooks are sent in the background; tests call `bank.waitForWebhooks()`. JSON `POST /control/refunds-fail {refundsFail:boolean}` sets the mode for tests. POST /payments body uses `amount` (spec 7) and returns `bankPaymentId` + `authoriseUrl`.
+- Next run (T15): use `createBank(...).app` in-process with supertest or a listening port; the server should verify with `verifyWebhook` in T16 using clock.now().

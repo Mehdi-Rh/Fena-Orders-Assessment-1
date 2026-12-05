@@ -105,7 +105,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T11, T12
   - Done when: `npm run test:int` passes with I-06, I-13 [F13, N1, N4]
 
-- [ ] T14: Fake bank (Demo Bank)
+- [x] T14: Fake bank (Demo Bank)
   - Priority: M
   - What: apps/fake-bank per spec section 9: POST/GET payments, authorise page (Approve / Decline / Leave pending), signed webhooks with retry, POST /refunds with "refunds fail" mode, control panel (resend webhook, send late completed). Signing helpers sign/verify in packages/shared/src/webhook-signature.ts.
   - Files: apps/fake-bank/src/*, packages/shared/src/webhook-signature.ts + tests

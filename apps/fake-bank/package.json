@@ -2,5 +2,12 @@
   "name": "@orders/fake-bank",
   "private": true,
   "version": "0.0.0",
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../../.env --import tsx src/index.ts",
+    "test": "vitest run --root ../.. --config vitest.config.ts apps/fake-bank"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
 }

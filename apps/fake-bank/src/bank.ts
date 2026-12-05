@@ -1,0 +1,259 @@
+import { randomUUID } from "node:crypto";
+import express from "express";
+import { z } from "zod";
+import { formatMoney, signWebhook } from "@orders/shared";
+
+// Demo Bank: a simulator. State lives in memory and is lost on restart (spec section 9).
+
+type PaymentStatus = "pending" | "completed" | "failed";
+type WebhookType = "payment.pending" | "payment.completed" | "payment.failed";
+
+interface Payment {
+  id: string;
+  amountMinor: number;
+  currency: "GBP" | "EUR";
+  reference: string;
+  orderId: string;
+  callbackUrl: string;
+  returnUrl: string;
+  status: PaymentStatus;
+  lastEvent: WebhookEvent | null;
+}
+
+interface WebhookEvent {
+  eventId: string;
+  type: WebhookType;
+  bankPaymentId: string;
+  orderId: string;
+  amountMinor: number;
+  currency: string;
+  failureReason?: string;
+}
+
+export interface BankOptions {
+  webhookSecret: string;
+  nowUnix: () => number;
+  webhookRetryDelayMs: number;
+  fetchFn?: typeof fetch;
+}
+
+const createPaymentSchema = z.object({
+  amount: z.number().int().positive(),
+  currency: z.enum(["GBP", "EUR"]),
+  reference: z.string().min(1),
+  orderId: z.string().min(1),
+  callbackUrl: z.string().url(),
+  returnUrl: z.string().url(),
+});
+
+const refundSchema = z.object({
+  bankPaymentId: z.string().min(1),
+  amountMinor: z.number().int().positive(),
+  currency: z.enum(["GBP", "EUR"]),
+  refundId: z.string().min(1),
+});
+
+const WEBHOOK_ATTEMPTS = 3;
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+}
+
+function page(title: string, body: string): string {
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title></head><body style="font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem">${body}</body></html>`;
+}
+
+export function createBank(options: BankOptions) {
+  const doFetch = options.fetchFn ?? fetch;
+  const payments = new Map<string, Payment>();
+  const state = { refundsFail: false, refundsReceived: [] as unknown[] };
+  // Webhook sends run in the background (the customer must not wait for retries). Tests await these.
+  const inflight = new Set<Promise<void>>();
+
+  async function postWebhook(payment: Payment, event: WebhookEvent): Promise<void> {
+    const rawBody = JSON.stringify(event);
+    for (let attempt = 1; attempt <= WEBHOOK_ATTEMPTS; attempt++) {
+      try {
+        const res = await doFetch(payment.callbackUrl, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            "x-bank-signature": signWebhook(options.webhookSecret, rawBody, options.nowUnix()),
+          },
+          body: rawBody,
+        });
+        if (res.ok) return;
+      } catch {
+        // API not reachable: try again below
+      }
+      if (attempt < WEBHOOK_ATTEMPTS)
+        await new Promise((r) => setTimeout(r, options.webhookRetryDelayMs));
+    }
+  }
+
+  function sendWebhook(payment: Payment, event: WebhookEvent): void {
+    payment.lastEvent = event;
+    const job = postWebhook(payment, event).finally(() => inflight.delete(job));
+    inflight.add(job);
+  }
+
+  function newEvent(payment: Payment, type: WebhookType): WebhookEvent {
+    return {
+      eventId: randomUUID(),
+      type,
+      bankPaymentId: payment.id,
+      orderId: payment.orderId,
+      amountMinor: payment.amountMinor,
+      currency: payment.currency,
+      ...(type === "payment.failed" ? { failureReason: "declined_by_customer" } : {}),
+    };
+  }
+
+  const app = express();
+  app.use(express.json());
+  app.use(express.urlencoded({ extended: false }));
+
+  app.post("/payments", (req, res) => {
+    const parsed = createPaymentSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+    const { amount, ...rest } = parsed.data;
+    const payment: Payment = {
+      id: randomUUID(),
+      amountMinor: amount,
+      ...rest,
+      status: "pending",
+      lastEvent: null,
+    };
+    payments.set(payment.id, payment);
+    const origin = `${req.protocol}://${req.get("host")}`;
+    res
+      .status(201)
+      .json({ bankPaymentId: payment.id, authoriseUrl: `${origin}/authorise/${payment.id}` });
+  });
+
+  app.get("/payments/:id", (req, res) => {
+    const payment = payments.get(req.params.id);
+    if (!payment) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    res.json({ status: payment.status });
+  });
+
+  app.get("/authorise/:id", (req, res) => {
+    const payment = payments.get(req.params.id);
+    if (!payment) {
+      res.status(404).send(page("Demo Bank", "<p>Payment not found.</p>"));
+      return;
+    }
+    const button = (action: string, label: string) =>
+      `<form method="post" action="/authorise/${payment.id}/${action}" style="margin: 0.5rem 0"><button style="width: 100%; min-height: 44px; font-size: 16px">${label}</button></form>`;
+    res.send(
+      page(
+        "Demo Bank",
+        `<h1>Demo Bank</h1>
+<p>Merchant: Orders demo</p>
+<p>Amount: <strong>${escapeHtml(formatMoney(payment.amountMinor, payment.currency))}</strong></p>
+<p>Reference: ${escapeHtml(payment.reference)}</p>
+${button("approve", "Approve")}${button("decline", "Decline")}${button("pending", "Leave pending (no answer)")}`,
+      ),
+    );
+  });
+
+  app.post("/authorise/:id/:action", (req, res) => {
+    const payment = payments.get(req.params.id);
+    const action = req.params.action;
+    if (!payment || !["approve", "decline", "pending"].includes(action)) {
+      res.status(404).send(page("Demo Bank", "<p>Payment not found.</p>"));
+      return;
+    }
+    if (action === "approve") payment.status = "completed";
+    if (action === "decline") payment.status = "failed";
+    const type: WebhookType =
+      action === "approve"
+        ? "payment.completed"
+        : action === "decline"
+          ? "payment.failed"
+          : "payment.pending";
+    sendWebhook(payment, newEvent(payment, type));
+    res.redirect(303, payment.returnUrl);
+  });
+
+  app.post("/refunds", (req, res) => {
+    const parsed = refundSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "invalid_request" });
+      return;
+    }
+    if (state.refundsFail) {
+      res.status(500).json({ error: "refund_failed" });
+      return;
+    }
+    state.refundsReceived.push(parsed.data);
+    res.json({ ok: true });
+  });
+
+  // Control panel (demo tools)
+  app.get("/", (_req, res) => {
+    const rows = [...payments.values()]
+      .map(
+        (
+          p,
+        ) => `<tr><td>${escapeHtml(p.reference)}</td><td>${escapeHtml(formatMoney(p.amountMinor, p.currency))}</td><td>${p.status}</td><td>
+<form method="post" action="/control/payments/${p.id}/complete" style="display:inline"><button>Send completed webhook now</button></form>
+<form method="post" action="/control/payments/${p.id}/resend" style="display:inline"><button>Send same webhook again</button></form></td></tr>`,
+      )
+      .join("");
+    res.send(
+      page(
+        "Demo Bank control panel",
+        `<h1>Demo Bank control panel</h1>
+<form method="post" action="/control/refunds-fail"><button>Refunds fail: ${state.refundsFail ? "ON (click to turn off)" : "OFF (click to turn on)"}</button></form>
+<table border="1" cellpadding="6"><tr><th>Reference</th><th>Amount</th><th>Status</th><th>Actions</th></tr>${rows}</table>`,
+      ),
+    );
+  });
+
+  // Late payment demo: the customer "paid" after the shop gave up waiting.
+  app.post("/control/payments/:id/complete", (req, res) => {
+    const payment = payments.get(req.params.id);
+    if (!payment) {
+      res.status(404).json({ error: "not_found" });
+      return;
+    }
+    payment.status = "completed";
+    sendWebhook(payment, newEvent(payment, "payment.completed"));
+    res.redirect(303, "/");
+  });
+
+  // Duplicate demo: same eventId again, so the API must dedupe it (N14).
+  app.post("/control/payments/:id/resend", (req, res) => {
+    const payment = payments.get(req.params.id);
+    if (!payment?.lastEvent) {
+      res.status(404).json({ error: "nothing_to_resend" });
+      return;
+    }
+    sendWebhook(payment, payment.lastEvent);
+    res.redirect(303, "/");
+  });
+
+  app.post("/control/refunds-fail", (req, res) => {
+    // JSON clients can set the value; the form button toggles it
+    state.refundsFail =
+      typeof req.body?.refundsFail === "boolean" ? req.body.refundsFail : !state.refundsFail;
+    if (req.is("json")) res.json({ refundsFail: state.refundsFail });
+    else res.redirect(303, "/");
+  });
+
+  return {
+    app,
+    state,
+    payments,
+    waitForWebhooks: async () => {
+      await Promise.all([...inflight]);
+    },
+  };
+}

@@ -9,3 +9,5 @@ export { assertMove, canMove, isFinalStatus } from "./states.js";
 export type { Entity } from "./states.js";
 export { buildLabel, emailNote } from "./labels.js";
 export type { LabelInput, OrderLabel, LabelColour, Action } from "./labels.js";
+export { signWebhook, verifyWebhook, MAX_WEBHOOK_AGE_SECONDS } from "./webhook-signature.js";
+export type { VerifyResult } from "./webhook-signature.js";
