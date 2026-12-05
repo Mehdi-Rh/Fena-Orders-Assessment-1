@@ -165,3 +165,8 @@
 ## T37
 - Added .github/workflows/ci.yml (on push: Postgres + Mailpit services, npm ci with npm cache, Playwright chromium, migrate, `test:ci`) and full.yml (workflow_dispatch, `test:full`, uploads playwright-report/test-results). `yaml` added as dev dependency; the parse check passes.
 - Workflows were not run on GitHub (human can check on first push). Env values are CI-only; the E2E env comes from e2e/env.ts.
+
+## T38
+- Multi-stage Dockerfiles: server and fake-bank install `npm ci --omit=dev` in a deps stage, then copy into a slim image running as user `node`, with HEALTHCHECK. `tsx` moved from dev to runtime dependencies (server, fake-bank) because the apps run TypeScript directly. Web: Vite build, then nginx-unprivileged serves `dist` and proxies /api to `api:3000` (apps/web/nginx.conf); web healthcheck in compose now uses wget.
+- api.ts now closes the HTTP server and DB pool on SIGTERM/SIGINT (worker already did). Worker disables the inherited image healthcheck in compose.
+- `check-compose` and `test:ci` pass. Docker is not available here, so the human must run `docker compose build` and `up` (not tested: the server image's `--workspace` npm ci flags and the nginx proxy).

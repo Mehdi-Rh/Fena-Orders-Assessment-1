@@ -279,7 +279,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T33
   - Done when: `node -e "for (const f of ['ci','full']) require('yaml').parse(require('fs').readFileSync('.github/workflows/'+f+'.yml','utf8'))"` passes (install `yaml` as dev dependency)
 
-- [ ] T38: Production-style images
+- [x] T38: Production-style images
   - Priority: C
   - What: multi-stage Dockerfiles (build then slim runtime, non-root user, `npm ci --omit=dev`), HEALTHCHECK, graceful shutdown on SIGTERM for api and worker.
   - Files: apps/*/Dockerfile, src/{api,worker}.ts

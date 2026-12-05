@@ -89,6 +89,8 @@ services:
       context: .
       dockerfile: apps/server/Dockerfile
     command: ["node", "--import", "tsx", "apps/server/src/worker.ts"]
+    healthcheck:
+      disable: true # the image's HEALTHCHECK is for the API port
     environment: *server-env
     depends_on:
       api:
@@ -98,8 +100,6 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
-    environment:
-      API_URL: http://api:3000
     depends_on:
       api:
         condition: service_healthy
@@ -109,9 +109,11 @@ services:
       test:
         [
           "CMD",
-          "node",
-          "-e",
-          "fetch('http://localhost:5173/').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+          "wget",
+          "-q",
+          "-O",
+          "/dev/null",
+          "http://127.0.0.1:5173/",
         ]
       interval: 3s
       timeout: 3s

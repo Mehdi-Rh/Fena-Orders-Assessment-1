@@ -8,6 +8,7 @@
     "test": "vitest run --root ../.. --config vitest.config.ts apps/fake-bank"
   },
   "dependencies": {
+    "tsx": "^4.23.15",
     "zod": "^4.6.7"
   }
 }
