@@ -133,3 +133,8 @@
 ## T30
 - Added SimulatorPage (`/simulator`, "Demo tools" nav link): outbox jobs and emails tables (poll 2 s), toggles for emailFails / refundsFail (button text shows ON/OFF, no disabled buttons), links to Mailpit :8025 and Demo Bank control panel :4000. e2e/simulator.spec.ts passes; test:ci green.
 - Links are hard-coded to localhost defaults; the page is not guarded in the web when dev endpoints are off (it shows the 404 text).
+
+## T31
+- Added e2e/mobile.spec.ts (E-20: 375px happy path, checks no sideways scroll and every button/link/input >= 44px on each screen) and e2e/errors.spec.ts (E-19: bad API calls return friendly `{error}` with no stack/SQL; missing order shows an alert). Both pass on desktop and phone.
+- Fixes found by the tests: three text links were 24px high (now min-h-11); React Query retried 404s 3 times so the error appeared ~7 s late (main.tsx now skips retries on 4xx).
+- The seed.test.ts count flake appeared again right after e2e runs; a rerun passes.

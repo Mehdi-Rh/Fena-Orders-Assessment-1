@@ -226,7 +226,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T28
   - Done when: `npx playwright test e2e/simulator.spec.ts` passes (toggle changes setting) [D4]
 
-- [ ] T31: Mobile and error safety pass
+- [x] T31: Mobile and error safety pass
   - Priority: M
   - What: check all screens at 375px vs docs/design/png/Mobile.png; touch targets 44px; errors never show internals.
   - Files: apps/web/src/*, e2e/mobile.spec.ts, e2e/errors.spec.ts

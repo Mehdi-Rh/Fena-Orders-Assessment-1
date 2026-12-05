@@ -39,7 +39,7 @@ export function ReviewPage() {
     return (
       <div className="flex flex-col items-start gap-4">
         <p className="m-0">Your basket is empty. Add an item to continue.</p>
-        <Link to="/shop" className="font-semibold text-navy">
+        <Link to="/shop" className="flex min-h-11 items-center font-semibold text-navy">
           Back to products
         </Link>
       </div>
@@ -166,7 +166,7 @@ export function ReviewPage() {
       >
         {creating ? "Creating order…" : !quote ? "Checking prices…" : "Create order"}
       </button>
-      <Link to="/shop" className="font-semibold text-navy">
+      <Link to="/shop" className="flex min-h-11 items-center font-semibold text-navy">
         Back to products
       </Link>
     </div>

@@ -72,7 +72,7 @@ export function PaymentReturnPage() {
           Start a new order
         </Link>
       )}
-      <Link to={`/orders/${order.id}`} className="font-semibold text-navy">
+      <Link to={`/orders/${order.id}`} className="flex min-h-11 items-center font-semibold text-navy">
         View order {order.reference}
       </Link>
     </div>
