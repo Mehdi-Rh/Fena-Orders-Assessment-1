@@ -112,7 +112,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T01
   - Done when: `npm run test:unit -- webhook-signature && npm -w apps/fake-bank test` pass (U-09 signature part)
 
-- [ ] T15: Pay
+- [x] T15: Pay
   - Priority: M
   - What: POST /api/orders/:id/pay per spec 7 (lock, idempotent, one attempt per order, call bank through a BankClient interface, Timer 2 deadline). Tests run the fake bank app in-process.
   - Files: src/modules/payments/*, test/pay.test.ts

@@ -18,4 +18,6 @@ A05 | made in T09 | spec does not say what create order does when the typed coup
 
 A06 | made in T10 | spec does not say which time zone "pay before HH:MM" uses; GET /api/orders/:id takes no email | usual practice: show times in the customer's zone, but customers have no zone field; order ids are unguessable uuids | label text uses UTC HH:MM (the web may show its own local time from paymentDeadlineAt); detail is by id only, malformed id = 404 | simplest, no zone data exists | T22, T25, T27 | REVIEW: Mehdi to approve or change
 
+A07 | made in T15 | spec does not say what Pay does when the bank call fails, nor where authoriseUrl comes from on a repeated click | usual practice (Stripe): create the payment object first, and a failed create leaves nothing payable; keep URLs derivable | bank is called after the attempt transaction commits (rule 3). If the bank call errors: attempt failed, order closed as `failed` (stock + coupon released), 502 `bank_unavailable`; customer can Try again. Repeated Pay returns authoriseUrl rebuilt as BANK_URL/authorise/<bankPaymentId> (null if the bank call is still in flight). returnUrl = WEB_URL/orders/<id>/return, callbackUrl = API_URL/webhooks/bank | no extra column needed; no order stuck in processing without a bank payment | T16, T26 | REVIEW: Mehdi to approve or change
+
 ## Assumptions (checked)

@@ -63,3 +63,8 @@
 - Added packages/shared webhook-signature.ts (`signWebhook(secret, rawBody, nowUnix)`, `verifyWebhook(secret, rawBody, header, nowUnix)` -> ok or malformed/bad_signature/too_old, 5 min limit; U-09 signature tests). Added apps/fake-bank: `createBank({webhookSecret, nowUnix, webhookRetryDelayMs, fetchFn})` in src/bank.ts (payments, authorise page, signed webhooks with 3 tries, refunds, control panel), index.ts entry (`npm -w apps/fake-bank start`, env BANK_PORT, WEBHOOK_SECRET).
 - Webhooks are sent in the background; tests call `bank.waitForWebhooks()`. JSON `POST /control/refunds-fail {refundsFail:boolean}` sets the mode for tests. POST /payments body uses `amount` (spec 7) and returns `bankPaymentId` + `authoriseUrl`.
 - Next run (T15): use `createBank(...).app` in-process with supertest or a listening port; the server should verify with `verifyWebhook` in T16 using clock.now().
+
+## T15
+- Added payments/{bank-client,repo,service,routes}.ts: POST /api/orders/:id/pay. Tx 1 locks the order, makes the one attempt (initiated), order -> processing, bank_deadline_at; the bank is called after commit via `BankClient` (HTTP client by default, `createApp({bank})` for tests); tx 2 sets attempt pending. Repeat click returns `alreadyInProgress: true` + exact message. I-12 tests pass (fake bank in-process).
+- Bank error -> attempt failed + closeOrder(failed) + 502 (A07). Response: {alreadyInProgress, message, authoriseUrl}.
+- Next run (T16): add `getPayment` to BankClient in T17; webhook route needs raw body (express.raw on /webhooks/bank, mounted before express.json).

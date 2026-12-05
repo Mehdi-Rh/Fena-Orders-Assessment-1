@@ -5,11 +5,15 @@ import type { Db } from "./db/pool.js";
 import { errorHandler, notFoundHandler } from "./http/errors.js";
 import { catalogueRoutes } from "./modules/catalogue/routes.js";
 import { orderRoutes } from "./modules/orders/routes.js";
+import { createHttpBankClient, type BankClient } from "./modules/payments/bank-client.js";
+import { paymentRoutes } from "./modules/payments/routes.js";
 
 export interface AppDeps {
   db: Db;
   config: Config;
   clock: Clock;
+  // Optional: tests pass the in-process fake bank, the real app talks HTTP to BANK_URL.
+  bank?: BankClient;
 }
 
 // The app is built from its dependencies, so tests can pass a test DB and a fake clock.
@@ -24,6 +28,7 @@ export function createApp(deps: AppDeps): Express {
 
   app.use("/api", catalogueRoutes(deps));
   app.use("/api", orderRoutes(deps));
+  app.use("/api", paymentRoutes(deps, deps.bank ?? createHttpBankClient(deps.config)));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
