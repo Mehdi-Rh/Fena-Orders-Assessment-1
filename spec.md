@@ -82,12 +82,13 @@ Every status change goes through one function `assertMove(entity, from, to)`; an
 | processing | paid | bank says completed (webhook or status check) | API webhook / worker |
 | processing | failed | bank says failed | API webhook |
 | processing | expired | Timer 2 ended AND status check is not completed | worker sweep |
+| processing | cancelled | customer cancels after BANK_SLOW_NOTICE_SECONDS since Pay (A08) | API |
 Final: paid, failed, expired, cancelled. (Brief: "payment status must change to expired".)
 
 **Payment attempt `status`**: initiated -> pending -> completed | failed; initiated -> completed | failed also allowed. Final: completed, failed.
 **Refund `status`**: requested -> processing -> refunded | failed. Final: refunded, failed. (Retries happen inside processing.)
 
-**Late payment (F15, D-01):** bank says completed but order is already expired -> attempt = completed, order stays expired, create refund with reason `late_payment` in the same transaction. Label "Paid late, refunding".
+**Late payment (F15, D-01, A08):** bank says completed but order is already expired (or cancelled while the bank was slow) -> attempt = completed, order stays expired, create refund with reason `late_payment` in the same transaction. Label "Paid late, refunding".
 **Race (I-07):** sweep and webhook both lock the order row (`SELECT ... FOR UPDATE`) first and re-read the status inside the transaction. Whoever is second sees the new status and follows the rules above. Never both paid and expired.
 
 Side effects (same DB transaction as the status change):

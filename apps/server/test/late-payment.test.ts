@@ -182,3 +182,47 @@ describe("T17 late payment and Timer 2", () => {
     expect(await status(order.id)).toBe("expired");
   });
 });
+
+describe("A08 cancel while the bank is slow", () => {
+  async function stock() {
+    const p = await db.query("SELECT in_stock FROM products WHERE id = $1", [PRODUCT]);
+    return p.rows[0].in_stock as number;
+  }
+
+  it("I-21 cancel is refused right after Pay, allowed once the bank is slow; stock comes back [A08]", async () => {
+    const before = await stock();
+    const order = await processingOrder();
+    expect(await stock()).toBe(before - 1);
+
+    const early = await request(app).post(`/api/orders/${order.id}/cancel`);
+    expect(early.status).toBe(409);
+    expect((await request(app).get(`/api/orders/${order.id}`)).body.actions).toEqual([]);
+
+    clock.advanceSeconds(config.BANK_SLOW_NOTICE_SECONDS);
+    expect((await request(app).get(`/api/orders/${order.id}`)).body.actions).toEqual(["cancel"]);
+    const res = await request(app).post(`/api/orders/${order.id}/cancel`);
+    expect(res.status).toBe(200);
+    expect(res.body.label.text).toBe("Cancelled");
+    expect(await status(order.id)).toBe("cancelled");
+    expect(await stock()).toBe(before);
+
+    // The Timer 2 sweep leaves a cancelled order alone.
+    await pastBankDeadline();
+    expect(await status(order.id)).toBe("cancelled");
+  });
+
+  it("I-21 bank pays after the customer cancelled -> automatic refund [A08, F15]", async () => {
+    const order = await processingOrder();
+    clock.advanceSeconds(config.BANK_SLOW_NOTICE_SECONDS);
+    await request(app).post(`/api/orders/${order.id}/cancel`);
+
+    await sendCompleted(order);
+    expect(await status(order.id)).toBe("cancelled");
+    expect(await refundsOf(order.id)).toEqual([{ reason: "late_payment", status: "requested" }]);
+    const detail = await request(app).get(`/api/orders/${order.id}`);
+    expect(detail.body.label.text).toBe("Paid late, refunding");
+    expect(detail.body.label.message).toBe(
+      "Your payment arrived after you cancelled the order. We are sending the money back automatically.",
+    );
+  });
+});

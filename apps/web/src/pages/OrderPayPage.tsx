@@ -4,6 +4,7 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
 import { RefundSection } from "../components/RefundSection.tsx";
+import { CANCEL_WHILE_PROCESSING_NOTE } from "@orders/shared/src/labels.ts";
 import { cancelOrder, fetchOrder } from "../api.ts";
 
 // Seconds left from the SERVER deadline. The offset (server time - browser time) is measured
@@ -174,6 +175,9 @@ export function OrderPayPage() {
         >
           {cancel.isPending ? "Cancelling…" : "Cancel order"}
         </button>
+      )}
+      {canCancel && order.paymentStatus === "processing" && (
+        <p className="m-0 text-sm text-slate">{CANCEL_WHILE_PROCESSING_NOTE}</p>
       )}
       {order.actions.includes("new_order") && (
         <Link to="/shop" className="font-semibold text-navy">

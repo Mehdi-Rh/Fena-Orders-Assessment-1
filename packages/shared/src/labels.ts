@@ -13,6 +13,8 @@ export interface LabelInput {
   refundAmountText: string;
   timeLeftText: string; // "09:42"
   payBeforeText: string; // "14:52"
+  // A08: processing and the bank is slower than BANK_SLOW_NOTICE_SECONDS: customer may cancel.
+  bankSlow: boolean;
 }
 
 export interface OrderLabel {
@@ -63,11 +65,11 @@ function refundLabel(input: LabelInput): OrderLabel | null {
 function lateRefundLabel(input: LabelInput): OrderLabel | null {
   const inProgress = input.refundStatus === "requested" || input.refundStatus === "processing";
   if (input.refundReason !== "late_payment" || !inProgress) return null;
+  const closedBy = input.paymentStatus === "cancelled" ? "you cancelled the order" : "the order expired";
   return {
     text: "Paid late, refunding",
     colour: "blue",
-    message:
-      "Your payment arrived after the order expired. We are sending the money back automatically.",
+    message: `Your payment arrived after ${closedBy}. We are sending the money back automatically.`,
     actions: ["new_order"],
   };
 }
@@ -92,7 +94,7 @@ export function buildLabel(input: LabelInput): OrderLabel {
         colour: "blue",
         message:
           "We are waiting for your bank. This can take a few minutes. You can close this page.",
-        actions: [],
+        actions: input.bankSlow ? ["cancel"] : [],
       };
     case "paid":
       return {
@@ -133,3 +135,7 @@ export function emailNote(emailStatus: string | null): string | null {
   if (emailStatus !== "failed") return null;
   return "Your order is paid. We could not send the confirmation email; your order details are here.";
 }
+
+// A08: shown under the Cancel button while the bank is slow (status-labels.md, "Bank slow").
+export const CANCEL_WHILE_PROCESSING_NOTE =
+  "If your bank takes the money after you cancel, we send it back automatically.";

@@ -256,7 +256,7 @@ export async function createOrderWithKey(
   const customer = await getCustomerOrFail(db, input.email);
   const existingId = await findOrderIdByKey(db, customer.id, key);
   if (existingId) {
-    return { order: await getOrderDetail(db, clock, existingId), replayed: true };
+    return { order: await getOrderDetail(db, config, clock, existingId), replayed: true };
   }
   try {
     return { order: await createOrder(db, config, clock, input, null, key), replayed: false };
@@ -266,11 +266,13 @@ export async function createOrderWithKey(
     if ((error as { code?: string }).code !== "23505") throw error;
     const winnerId = await findOrderIdByKey(db, customer.id, key);
     if (!winnerId) throw error;
-    return { order: await getOrderDetail(db, clock, winnerId), replayed: true };
+    return { order: await getOrderDetail(db, config, clock, winnerId), replayed: true };
   }
 }
 
-// Label text needs "09:42 left" and "pay before 14:52". Clock times are shown in UTC (A06).
+// Label text needs "09:42 left" and "pay before 14:52".
+// A06: clock times use London time. GB and IE always share the same clock (GMT in winter,
+// summer time in summer), so this is right for every customer; plain UTC is 1 hour off in summer.
 function timeLeftText(deadline: Date, now: Date): string {
   const seconds = Math.max(0, Math.ceil((deadline.getTime() - now.getTime()) / 1000));
   const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
@@ -278,11 +280,26 @@ function timeLeftText(deadline: Date, now: Date): string {
   return `${mm}:${ss}`;
 }
 
+const LONDON_TIME = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/London",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
 function payBeforeText(deadline: Date): string {
-  return deadline.toISOString().slice(11, 16);
+  return LONDON_TIME.format(deadline);
 }
 
-function labelFor(order: OrderRow, now: Date) {
+// A08: the bank has been silent longer than the "taking longer" notice. Same rule decides the
+// Cancel button (label actions) and whether cancelOrder accepts a processing order.
+function isBankSlow(order: OrderRow, config: Config, now: Date): boolean {
+  if (order.paymentStatus !== "processing" || !order.attemptCreatedAt) return false;
+  const slowAt = order.attemptCreatedAt.getTime() + config.BANK_SLOW_NOTICE_SECONDS * 1000;
+  return now.getTime() >= slowAt;
+}
+
+function labelFor(order: OrderRow, config: Config, now: Date) {
   return buildLabel({
     paymentStatus: order.paymentStatus,
     attemptStatus: order.attemptStatus,
@@ -291,11 +308,12 @@ function labelFor(order: OrderRow, now: Date) {
     refundAmountText: formatMoney(order.refundAmountMinor ?? order.totalMinor, order.currency),
     timeLeftText: timeLeftText(order.paymentDeadlineAt, now),
     payBeforeText: payBeforeText(order.paymentDeadlineAt),
+    bankSlow: isBankSlow(order, config, now),
   });
 }
 
-function summary(order: OrderRow, now: Date) {
-  const { text, colour, message, actions } = labelFor(order, now);
+function summary(order: OrderRow, config: Config, now: Date) {
+  const { text, colour, message, actions } = labelFor(order, config, now);
   return {
     id: order.id,
     reference: order.reference,
@@ -309,15 +327,15 @@ function summary(order: OrderRow, now: Date) {
 }
 
 // F20: only this customer's orders, newest first.
-export async function listOrders(db: Db, clock: Clock, email: string) {
+export async function listOrders(db: Db, config: Config, clock: Clock, email: string) {
   const customer = await getCustomerOrFail(db, email);
   const now = clock.now();
   const orders = await findOrdersByCustomer(db, customer.id);
-  return { serverNow: now.toISOString(), orders: orders.map((order) => summary(order, now)) };
+  return { serverNow: now.toISOString(), orders: orders.map((order) => summary(order, config, now)) };
 }
 
 // F20, F21: full detail. serverNow lets the browser show a countdown without trusting its own clock.
-export async function getOrderDetail(db: Db, clock: Clock, orderId: string) {
+export async function getOrderDetail(db: Db, config: Config, clock: Clock, orderId: string) {
   const order = await findOrderById(db, orderId);
   if (!order) {
     throw new HttpError(404, "order_not_found", "We couldn't find that order.");
@@ -328,7 +346,7 @@ export async function getOrderDetail(db: Db, clock: Clock, orderId: string) {
     findOrderEvents(db, orderId),
   ]);
   return {
-    ...summary(order, now),
+    ...summary(order, config, now),
     deliveryCountry: order.deliveryCountry,
     vatRateBp: order.vatRateBp,
     couponCode: order.couponCode,
@@ -373,12 +391,18 @@ export async function closeOrder(
   await insertOrderEvent(tx, orderId, to, { reason }, now);
 }
 
-// F9b, D-09: only an order that is still awaiting payment can be cancelled.
-export async function cancelOrder(db: Db, clock: Clock, orderId: string) {
+// F9b, D-09: an order awaiting payment can be cancelled.
+// A08: so can a processing order once the bank is slow; if the bank pays later, the webhook
+// refunds it automatically (late payment).
+export async function cancelOrder(db: Db, config: Config, clock: Clock, orderId: string) {
   await withTransaction(db, async (tx) => {
-    const order = await lockOrderStatus(tx, orderId);
-    if (!order) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
-    if (order.paymentStatus !== "pending") {
+    const locked = await lockOrderStatus(tx, orderId);
+    if (!locked) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
+    // Re-read after the lock, so the slow-bank check uses the current status.
+    const order = await findOrderById(tx, orderId);
+    const allowed =
+      order?.paymentStatus === "pending" || (order !== null && isBankSlow(order, config, clock.now()));
+    if (!allowed) {
       throw new HttpError(
         409,
         "cannot_cancel",
@@ -387,7 +411,7 @@ export async function cancelOrder(db: Db, clock: Clock, orderId: string) {
     }
     await closeOrder(tx, orderId, "cancelled", "customer_cancelled", clock.now());
   });
-  return getOrderDetail(db, clock, orderId);
+  return getOrderDetail(db, config, clock, orderId);
 }
 
 const RETRY_FROM = ["failed", "expired", "cancelled"];

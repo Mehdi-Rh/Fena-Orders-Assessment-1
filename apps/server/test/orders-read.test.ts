@@ -90,6 +90,22 @@ describe("T10 list and detail", () => {
     expect(res.body.paymentDeadlineAt).toBe(created.body.paymentDeadlineAt);
   });
 
+  it("I-22 pay before uses London time, in winter and in summer [A06]", async () => {
+    // Deadline = created + 10 min. London = UTC in winter, UTC+1 in summer.
+    const cases = [
+      { at: "2026-01-15T12:00:00Z", payBefore: "12:10" },
+      { at: "2026-07-15T12:00:00Z", payBefore: "13:10" },
+    ];
+    for (const { at, payBefore } of cases) {
+      const seasonApp = createApp({ db, config, clock: new FakeClock(new Date(at)) });
+      const created = await request(seasonApp)
+        .post("/api/orders")
+        .send({ email: EMAIL_A, items: [{ productId: PRODUCT, quantity: 1 }] });
+      const res = await request(seasonApp).get(`/api/orders/${created.body.id}`);
+      expect(res.body.label.message).toContain(`Pay before ${payBefore} `);
+    }
+  });
+
   it("unknown or malformed order id -> 404 [F20]", async () => {
     const unknown = await request(app).get("/api/orders/00000000-0000-4000-8000-000000000000");
     expect(unknown.status).toBe(404);

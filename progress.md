@@ -176,3 +176,8 @@
 - Fixed the seed.test.ts flake: it counted all customers in the shared test DB (other files add customers); now it counts the 3 seed customers by email.
 - npm 11.5 on the Mac dropped the `lightningcss-*` and Linux `libc` entries from package-lock.json; they were restored by hand. If `npm install` on a Mac shrinks the lockfile again, restore it with git and use `npm ci`.
 - `test:local` and `test:local:full` both green on an Intel Mac.
+
+## Review decisions A03, A06, A07, A08 (2026-12-06)
+- A03, A07 approved as built. A06: "pay before" now uses London time (Intl, Europe/London) instead of UTC, which was 1 hour off in summer (test I-22); access by order id stays (known limit).
+- A08 (Mehdi's design): a processing order can be cancelled once the bank is slower than BANK_SLOW_NOTICE_SECONDS since Pay. State table gains processing -> cancelled. The server decides (`isBankSlow` in orders/service.ts drives both the "cancel" action and the cancel check); the return page shows "Cancel order" + refund note in the "taking longer" box, the order page shows the same button. A completed webhook after such a cancel makes the usual late_payment refund (label text says "after you cancelled the order"). Tests U-06/U-07 updated, I-21, E-23. Order functions now take `config`.
+- test:local:full green.

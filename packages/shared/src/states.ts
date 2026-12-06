@@ -6,7 +6,8 @@ export type Entity = "order" | "attempt" | "refund";
 const MOVES: Record<Entity, Record<string, readonly string[]>> = {
   order: {
     pending: ["processing", "expired", "cancelled"],
-    processing: ["paid", "failed", "expired"],
+    // A08: the customer may cancel while the bank is slow; a late payment is then refunded.
+    processing: ["paid", "failed", "expired", "cancelled"],
     paid: [],
     failed: [],
     expired: [],

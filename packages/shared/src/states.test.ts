@@ -15,6 +15,7 @@ const ALLOWED: Record<Entity, string[]> = {
     "processing>paid",
     "processing>failed",
     "processing>expired",
+    "processing>cancelled",
   ],
   attempt: [
     "initiated>pending",

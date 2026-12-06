@@ -40,7 +40,7 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
 
   router.get("/orders", async (req, res) => {
     const { email } = parseInput(z.object({ email: z.string().min(1).max(254) }), req.query);
-    res.json(await listOrders(db, clock, email));
+    res.json(await listOrders(db, config, clock, email));
   });
 
   router.get("/orders/:id", async (req, res) => {
@@ -49,7 +49,7 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
     if (!z.string().uuid().safeParse(id).success) {
       throw new HttpError(404, "order_not_found", "We couldn't find that order.");
     }
-    res.json(await getOrderDetail(db, clock, id));
+    res.json(await getOrderDetail(db, config, clock, id));
   });
 
   router.post("/orders/:id/cancel", async (req, res) => {
@@ -57,7 +57,7 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
     if (!z.string().uuid().safeParse(id).success) {
       throw new HttpError(404, "order_not_found", "We couldn't find that order.");
     }
-    res.json(await cancelOrder(db, clock, id));
+    res.json(await cancelOrder(db, config, clock, id));
   });
 
   router.post("/orders/:id/try-again", async (req, res) => {

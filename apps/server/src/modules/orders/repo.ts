@@ -192,6 +192,7 @@ export interface OrderRow {
   bankDeadlineAt: Date | null;
   closedAt: Date | null;
   attemptStatus: string | null;
+  attemptCreatedAt: Date | null;
   refundStatus: string | null;
   refundReason: string | null;
   refundAmountMinor: number | null;
@@ -207,7 +208,7 @@ const ORDER_SELECT = `
          o.payment_status AS "paymentStatus", o.created_at AS "createdAt",
          o.payment_deadline_at AS "paymentDeadlineAt", o.bank_deadline_at AS "bankDeadlineAt",
          o.closed_at AS "closedAt",
-         a.status AS "attemptStatus",
+         a.status AS "attemptStatus", a.created_at AS "attemptCreatedAt",
          r.status AS "refundStatus", r.reason AS "refundReason",
          r.amount_minor AS "refundAmountMinor",
          (SELECT e.status FROM emails e WHERE e.order_id = o.id ORDER BY e.id DESC LIMIT 1)
@@ -224,7 +225,7 @@ export async function findOrdersByCustomer(db: Db, customerId: string): Promise<
   return result.rows;
 }
 
-export async function findOrderById(db: Db, orderId: string): Promise<OrderRow | null> {
+export async function findOrderById(db: Db | Tx, orderId: string): Promise<OrderRow | null> {
   const result = await db.query<OrderRow>(`${ORDER_SELECT} WHERE o.id = $1`, [orderId]);
   return result.rows[0] ?? null;
 }

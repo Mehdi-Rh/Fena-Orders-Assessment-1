@@ -49,6 +49,8 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | I-12 | **Double Pay.** Click Pay twice (or 2 tabs) / Then one payment attempt; second shows "already in progress" | N9, D-01 |
 | I-13 | **Two workers.** 2 workers run the same sweep / Then each order is expired once, each email sent once | N1, D-08 |
 | I-14 | **Never trust the client.** Request sends its own price or status / Then server ignores it and uses its own | N10 |
+| I-21 | **Cancel while the bank is slow.** Processing order / customer cancels / Then refused before BANK_SLOW_NOTICE_SECONDS, allowed after (stock and coupon back); a later "completed" webhook makes an automatic late-payment refund | A08, F15 |
+| I-22 | **Pay-before time zone.** Order in winter and in summer / Then "Pay before" shows London time (UTC in winter, UTC+1 in summer) | A06 |
 
 ### E2E smoke (1 test)
 | ID | Given / When / Then | Links |
@@ -81,6 +83,7 @@ Set 2 + these E2E tests. One test per flow or state on the design (status-labels
 | E-20 | Phone size: full happy path, buttons usable | N22, D-10 #10 |
 | E-21 | Restart the worker mid-flow -> pending order still expires / email still sent | N4 |
 | E-22 | Seed loads with one command; app starts from a fresh clone | D1, N21 |
+| E-23 | Bank slow: "Cancel order" shows with the refund note; clicking it shows "Cancelled" | A08 |
 
 ## Rules for the overnight loop
 - A task is "done" only when its own tests pass **and** `npm run test:ci` is green.

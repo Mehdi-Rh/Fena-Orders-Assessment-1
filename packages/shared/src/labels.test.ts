@@ -9,6 +9,7 @@ const base: LabelInput = {
   refundAmountText: "£10.00",
   timeLeftText: "09:42",
   payBeforeText: "14:52",
+  bankSlow: false,
 };
 
 describe("U-07 labels [F21, D-10]", () => {
@@ -26,6 +27,12 @@ describe("U-07 labels [F21, D-10]", () => {
     expect(l.text).toBe("Payment processing");
     expect(l.colour).toBe("blue");
     expect(l.actions).toEqual([]);
+  });
+
+  it("U-07 processing with a slow bank offers cancel [A08]", () => {
+    const l = buildLabel({ ...base, paymentStatus: "processing", attemptStatus: "pending", bankSlow: true });
+    expect(l.text).toBe("Payment processing");
+    expect(l.actions).toEqual(["cancel"]);
   });
 
   it("U-07 paid offers refund", () => {
@@ -65,6 +72,23 @@ describe("U-07 labels [F21, D-10]", () => {
     expect(l.text).toBe("Paid late, refunding");
     expect(l.colour).toBe("blue");
     expect(l.actions).toEqual(["new_order"]);
+    expect(l.message).toBe(
+      "Your payment arrived after the order expired. We are sending the money back automatically.",
+    );
+  });
+
+  it("U-07 late payment after the customer cancelled [A08]", () => {
+    const l = buildLabel({
+      ...base,
+      paymentStatus: "cancelled",
+      attemptStatus: "completed",
+      refundStatus: "requested",
+      refundReason: "late_payment",
+    });
+    expect(l.text).toBe("Paid late, refunding");
+    expect(l.message).toBe(
+      "Your payment arrived after you cancelled the order. We are sending the money back automatically.",
+    );
   });
 
   it("U-07 refund steps", () => {

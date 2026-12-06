@@ -61,7 +61,8 @@ export async function markPaid(
   await insertOrderEvent(tx, orderId, "paid", {}, now);
 }
 
-// F15, D-01: the money arrived after the order expired. The order stays expired; we refund at once.
+// F15, D-01: the money arrived after the order expired (or, A08, after the customer cancelled it
+// while the bank was slow). The order stays closed; we refund at once.
 // The refund row and its job are in the same transaction (rule 3).
 async function startLateRefund(
   tx: Tx,
@@ -98,7 +99,8 @@ async function applyEvent(
     }
     return;
   }
-  if (order.paymentStatus === "expired" && event.type === "payment.completed") {
+  const closedWithoutPayment = order.paymentStatus === "expired" || order.paymentStatus === "cancelled";
+  if (closedWithoutPayment && event.type === "payment.completed") {
     if (canMove("attempt", attempt.status, "completed")) {
       await startLateRefund(tx, config, clock, event.orderId, attempt);
     }
