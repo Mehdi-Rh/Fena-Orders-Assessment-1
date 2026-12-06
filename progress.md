@@ -181,3 +181,8 @@
 - A03, A07 approved as built. A06: "pay before" now uses London time (Intl, Europe/London) instead of UTC, which was 1 hour off in summer (test I-22); access by order id stays (known limit).
 - A08 (Mehdi's design): a processing order can be cancelled once the bank is slower than BANK_SLOW_NOTICE_SECONDS since Pay. State table gains processing -> cancelled. The server decides (`isBankSlow` in orders/service.ts drives both the "cancel" action and the cancel check); the return page shows "Cancel order" + refund note in the "taking longer" box, the order page shows the same button. A completed webhook after such a cancel makes the usual late_payment refund (label text says "after you cancelled the order"). Tests U-06/U-07 updated, I-21, E-23. Order functions now take `config`.
 - test:local:full green.
+
+## First real Docker run (2026-12-06)
+- `docker compose up --build` on an Intel Mac: all images build. Bug found: the fake-bank image crashed with "Cannot find package '@orders/shared'" (it signs webhooks with it). Fixed apps/fake-bank/Dockerfile like the server one: `npm ci --workspace @orders/shared` + copy packages/shared.
+- After the fix all 6 services are up (5 healthy, worker has no healthcheck by design). Checked by hand: web via nginx serves the app and proxies /api; order -> Pay -> authorise link uses localhost:4000 (A12) -> approve -> webhook to api:3000 -> Paid -> confirmation email in Mailpit.
+- Note: ports 1025/8025/5432 must be free (another project's containers used them).
