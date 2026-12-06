@@ -170,3 +170,9 @@
 - Multi-stage Dockerfiles: server and fake-bank install `npm ci --omit=dev` in a deps stage, then copy into a slim image running as user `node`, with HEALTHCHECK. `tsx` moved from dev to runtime dependencies (server, fake-bank) because the apps run TypeScript directly. Web: Vite build, then nginx-unprivileged serves `dist` and proxies /api to `api:3000` (apps/web/nginx.conf); web healthcheck in compose now uses wget.
 - api.ts now closes the HTTP server and DB pool on SIGTERM/SIGINT (worker already did). Worker disables the inherited image healthcheck in compose.
 - `check-compose` and `test:ci` pass. Docker is not available here, so the human must run `docker compose build` and `up` (not tested: the server image's `--workspace` npm ci flags and the nginx proxy).
+
+## Local testing without Docker (after T38)
+- Added `embedded-postgres` (dev dependency, reason: ready-made Postgres 17 binaries from npm, so tests run on a Mac with no Docker; Homebrew no longer ships Intel Mac builds). `scripts/local-services.mjs` starts Postgres (data in `.local/pg`) and Mailpit (binary downloaded once to `.local/bin`), creates `orders` + `orders_test`, `.env`, migrates/seeds on first run. Commands: `npm run services`, `npm run test:local`, `npm run test:local:full`, `npm run setup:local` (Playwright chromium).
+- Fixed the seed.test.ts flake: it counted all customers in the shared test DB (other files add customers); now it counts the 3 seed customers by email.
+- npm 11.5 on the Mac dropped the `lightningcss-*` and Linux `libc` entries from package-lock.json; they were restored by hand. If `npm install` on a Mac shrinks the lockfile again, restore it with git and use `npm ci`.
+- `test:local` and `test:local:full` both green on an Intel Mac.

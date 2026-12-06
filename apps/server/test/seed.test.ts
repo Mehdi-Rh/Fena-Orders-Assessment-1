@@ -3,6 +3,8 @@ import { loadDbConfig } from "../src/config.js";
 import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 
+const SEED_EMAILS = ["alice.gb@example.com", "brian.ie@example.com", "ciara.ie-gbp@example.com"];
+
 const db = createPool(loadDbConfig().DATABASE_URL_TEST ?? "");
 afterAll(() => db.end());
 
@@ -20,7 +22,12 @@ describe("T03 seed", () => {
     const first = await counts();
     await seed(db);
     expect(await counts()).toEqual(first);
-    expect(first?.c).toBe(3);
+    // Count only the 3 seed customers: other test files share this DB and add their own customers.
+    const seeded = await db.query<{ n: number }>(
+      "SELECT count(*)::int AS n FROM customers WHERE email = ANY($1)",
+      [SEED_EMAILS],
+    );
+    expect(seeded.rows[0]?.n).toBe(3);
     expect(first?.p).toBeGreaterThanOrEqual(8);
   });
 

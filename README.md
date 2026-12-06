@@ -36,6 +36,8 @@ Try the shop with `alice.gb@example.com` (GB, GBP) or `brian.ie@example.com` (IE
 
 `npm run db:reset` drops and recreates the **test** database.
 
+**Without Docker (easy way):** run `npm ci && npm run setup:local` once (installs the test browser). Then `npm run test:local` starts Postgres and Mailpit inside the project (folder `.local/`, no Docker, no Homebrew), runs `npm run test:ci` and stops them again. `npm run test:local:full` does the same for `test:full`. For `npm run dev`, keep `npm run services` running in a second terminal (Ctrl+C stops it).
+
 ## Tests
 
 | Command                  | What it runs                                                        |

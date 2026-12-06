@@ -10,3 +10,4 @@ playwright-report/
 coverage/
 .DS_Store
 *.log
+.local/

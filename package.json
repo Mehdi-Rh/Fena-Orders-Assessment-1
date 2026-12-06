@@ -23,7 +23,11 @@
     "db:migrate": "node --env-file-if-exists=.env --import tsx apps/server/src/db/migrate.ts",
     "db:reset": "node --env-file-if-exists=.env --import tsx apps/server/src/db/migrate.ts --reset",
     "db:seed": "node --env-file-if-exists=.env --import tsx apps/server/src/db/seed.ts",
-    "test:int": "node --env-file-if-exists=.env node_modules/.bin/vitest run --config vitest.int.config.ts"
+    "test:int": "node --env-file-if-exists=.env node_modules/.bin/vitest run --config vitest.int.config.ts",
+    "setup:local": "playwright install chromium",
+    "services": "node scripts/local-services.mjs",
+    "test:local": "node scripts/local-services.mjs npm run test:ci",
+    "test:local:full": "node scripts/local-services.mjs npm run test:full"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
@@ -31,6 +35,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^24.0.0",
     "@types/supertest": "^7.2.1",
+    "embedded-postgres": "17.12.0-beta.19",
     "eslint": "^9.0.0",
     "eslint-config-prettier": "^10.0.0",
     "prettier": "^3.0.0",
