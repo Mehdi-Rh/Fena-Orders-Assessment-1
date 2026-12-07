@@ -211,9 +211,12 @@ function StatusCard({ order }: { order: Order }) {
   }
   return (
     <div className="flex flex-col gap-3">
-      <InfoBox tone={MESSAGE_TONES[order.label.colour] ?? "grey"} role="status">
-        {order.label.message}
-      </InfoBox>
+      {/* "Paid, but no email" (08) replaces the paid message, which says an email is on its way. */}
+      {!order.emailNote && (
+        <InfoBox tone={MESSAGE_TONES[order.label.colour] ?? "grey"} role="status">
+          {order.label.message}
+        </InfoBox>
+      )}
       {order.emailNote && (
         <Card className="flex flex-col gap-2 p-5">
           <h2 className="m-0 text-[17px] font-bold">{EMAIL_NOT_SENT_TITLE}</h2>

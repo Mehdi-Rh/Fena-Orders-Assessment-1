@@ -70,7 +70,7 @@ export function RefundProgress({
         />
         <Step fill={two} title="Processing" text="Sending to your bank" />
         {failed ? (
-          <Step fill={0} title="Refund failed" text="Our support team will email you" failed />
+          <Step fill={0} title="Refund failed" text="Not sent" failed />
         ) : (
           <Step fill={three} title="Refunded" text="Money back in your account" />
         )}
