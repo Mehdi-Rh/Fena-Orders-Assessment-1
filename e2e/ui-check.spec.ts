@@ -28,10 +28,7 @@ async function shot(page: Page, name: string, path: string) {
 
 async function signIn(page: Page, email: string) {
   await page.goto("/");
-  await page.evaluate(
-    ([key, value]) => localStorage.setItem(key, value),
-    ["orders-demo-email", email],
-  );
+  await page.evaluate((value) => localStorage.setItem("orders-demo-email", value), email);
   const res = await page.request.post("/api/session", { data: { email } });
   const customer = (await res.json()) as { deliveryCountry: string; currency: string };
   await page.evaluate(
