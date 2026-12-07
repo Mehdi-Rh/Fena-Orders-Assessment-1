@@ -32,6 +32,7 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | U-08 | Quantity 0, 100, negative, not a number -> refused | N11, D-07 #9 |
 | U-09 | Webhook check: wrong secret, wrong order, wrong amount -> refused | N14, D-06 |
 | U-10 | Given a basket and a route / When the header is built / Then the count = sum of quantities, and the mobile title and back link match the page (T39a) | UI, docs/ui-spec.md §2 |
+| U-11 | Given a priced line with a coupon / When the discount is shown incl. VAT / Then price incl. VAT x qty - shown discount = line total; a line without a coupon shows 0 (T39d) | D-07, docs/ui-spec.md rule 2c |
 
 ### Integration (API + real Postgres): money risks only
 | ID | Story / Given / When / Then | Links |
@@ -51,6 +52,7 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | I-13 | **Two workers.** 2 workers run the same sweep / Then each order is expired once, each email sent once | N1, D-08 |
 | I-14 | **Never trust the client.** Request sends its own price or status / Then server ignores it and uses its own | N10 |
 | I-21 | **Cancel while the bank is slow.** Processing order / customer cancels / Then refused before BANK_SLOW_NOTICE_SECONDS, allowed after (stock and coupon back); a later "completed" webhook makes an automatic late-payment refund | A08, F15 |
+| I-23 | **Quote display amounts (T39d).** Quote with a category coupon / Then each line has its price incl. VAT and the discount as shown incl. VAT (0 for lines the coupon skips), items - discount = total, and the coupon category is sent | docs/ui-spec.md 03 |
 | I-22 | **Pay-before time zone.** Order in winter and in summer / Then "Pay before" shows London time (UTC in winter, UTC+1 in summer) | A06 |
 
 ### E2E smoke (1 test)

@@ -206,3 +206,7 @@
 ## T39c 02 Products (2026-12-07)
 - New components/ProductIcon.tsx (tile colour by category, icon by product id). Cards: tile + name + price + Add/stepper + stock line; mint 2px border when in basket. Navy bar sticks to the bottom on mobile. Decisions in A14.
 - products/mobile/review E2E green on desktop + phone; no selector had to change.
+
+## T39d 03 Review (2026-12-07)
+- The quote already sent discountMinor per line (data gap was smaller): but it is ex-VAT, so display fields incl. VAT were added (A15, U-11, I-23). Coupon category added to quote.coupon (T08 test now also checks it).
+- Page: 2 columns (1.45fr / 1fr), line rows with icon + "Ships later", coupon card with Apply/Remove + tick, summary card, sticky Total + Create order bar on mobile. E-05 discount check and E-07 "× 3" selectors updated (same behaviour).

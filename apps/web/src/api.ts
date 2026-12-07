@@ -71,9 +71,12 @@ export const fetchProducts = (email: string) =>
 export type QuoteLine = {
   productId: string;
   productName: string;
+  category: string | null;
   unitPriceMinor: number;
   quantity: number;
   lineTotalMinor: number;
+  unitDisplayMinor: number; // incl. VAT, as on the shop page
+  discountDisplayMinor: number; // incl. VAT, as shown on the review page
 };
 
 export type Quote = {
@@ -85,7 +88,9 @@ export type Quote = {
   discountMinor: number;
   vatMinor: number;
   totalMinor: number;
-  coupon: { code: string; applied: boolean; message: string } | null;
+  itemsDisplayMinor: number;
+  discountDisplayMinor: number;
+  coupon: { code: string; applied: boolean; message: string; category: string | null } | null;
 };
 
 export type BasketItems = { productId: string; quantity: number }[];

@@ -68,7 +68,10 @@ export function InfoBox({
   role?: "alert" | "status";
 }) {
   return (
-    <div role={role} className={`rounded-input px-4 py-3 text-sm leading-relaxed ${INFO_COLOURS[tone]}`}>
+    <div
+      role={role}
+      className={`rounded-input px-4 py-3 text-sm leading-relaxed ${INFO_COLOURS[tone]}`}
+    >
       {children}
     </div>
   );
@@ -81,5 +84,22 @@ export function Spinner() {
       aria-hidden="true"
       className="inline-block size-4 animate-spin rounded-full border-2 border-current border-t-transparent"
     />
+  );
+}
+
+// Small clock for timer notes ("Then you have 10 minutes to pay", "Pay before 14:52").
+export function ClockIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      className="mt-0.5 size-[18px] flex-none"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3 2" />
+    </svg>
   );
 }

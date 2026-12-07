@@ -59,7 +59,10 @@ export function PaymentReturnPage() {
       <h1 className="m-0 text-3xl font-bold">{order.label.text}</h1>
       <p className="m-0">{order.label.message}</p>
       {showSlow && (
-        <div role="status" className="flex flex-col gap-3 rounded-card bg-amber-bg px-5 py-4 text-amber-fg">
+        <div
+          role="status"
+          className="flex flex-col gap-3 rounded-card bg-amber-bg px-5 py-4 text-amber-fg"
+        >
           <p className="m-0">{SLOW_TEXT}</p>
           {canCancel && (
             <>
@@ -99,7 +102,10 @@ export function PaymentReturnPage() {
           Start a new order
         </Link>
       )}
-      <Link to={`/orders/${order.id}`} className="flex min-h-11 items-center font-semibold text-navy">
+      <Link
+        to={`/orders/${order.id}`}
+        className="flex min-h-11 items-center font-semibold text-navy"
+      >
         View order {order.reference}
       </Link>
     </div>

@@ -20,7 +20,15 @@ function LogoMark() {
 
 function PersonIcon() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <circle cx="12" cy="8" r="4" />
       <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
     </svg>
@@ -29,7 +37,15 @@ function PersonIcon() {
 
 function BagIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <path d="M5 7h14l-1.5 11h-11z" />
       <path d="M9 7a3 3 0 0 1 6 0" />
     </svg>
@@ -38,7 +54,15 @@ function BagIcon() {
 
 function ReceiptIcon() {
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
       <path d="M6 3h12v18l-3-2-3 2-3-2-3 2z" />
       <path d="M9 8h6M9 12h6" />
     </svg>
@@ -80,7 +104,10 @@ export function Layout() {
       <header className="border-b border-line bg-white">
         {/* Desktop (Desktop-02 header): logo left; links, email chip and basket right. */}
         <div className="mx-auto hidden h-[72px] max-w-[1280px] items-center justify-between px-12 md:flex">
-          <Link to={email ? "/shop" : "/"} className="flex items-center gap-2.5 text-lg font-bold text-navy no-underline">
+          <Link
+            to={email ? "/shop" : "/"}
+            className="flex items-center gap-2.5 text-lg font-bold text-navy no-underline"
+          >
             <LogoMark />
             Orders demo
           </Link>

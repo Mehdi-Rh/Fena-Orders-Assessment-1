@@ -48,6 +48,7 @@ describe("T08 quote", () => {
       code: "furn20",
       applied: true,
       message: "FURN20 applied: 20% off furniture items.",
+      category: "furniture",
     });
     expect(res.body.couponRow).toBeUndefined();
   });
@@ -96,5 +97,26 @@ describe("T08 quote", () => {
       .post("/api/quote")
       .send({ email: "x@example.com", items: [{ productId: "a", quantity: 1 }] });
     expect(unknown.status).toBe(404);
+  });
+
+  it("I-23 quote sends display amounts incl. VAT and the coupon category [T39d]", async () => {
+    const res = await request(app)
+      .post("/api/quote")
+      .send({
+        email: ALICE,
+        items: [
+          { productId: "desk-oak", quantity: 1 },
+          { productId: "lamp-led", quantity: 2 },
+        ],
+        couponCode: "FURN20",
+      });
+    expect(res.status).toBe(200);
+    const q = res.body;
+    const [desk, lamp] = q.lines;
+    expect(desk.unitDisplayMinor).toBe(29999); // as on the shop page
+    expect(desk.discountDisplayMinor).toBe(desk.unitDisplayMinor - desk.lineTotalMinor);
+    expect(lamp.discountDisplayMinor).toBe(0); // FURN20 is for furniture only
+    expect(q.itemsDisplayMinor - q.discountDisplayMinor).toBe(q.totalMinor);
+    expect(q.coupon).toMatchObject({ code: "FURN20", applied: true, category: "furniture" });
   });
 });

@@ -308,7 +308,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 - [x] T39b: 01 Email. Design: Desktop-01-Email.png, M1. Spec: section 3/01. Depends on: T39a
 - [x] T39c: 02 Products. Design: Desktop-02-Products.png, M2. Spec: section 3/02. Depends on: T39a
-- [ ] T39d: 03 Review. Design: Desktop-03-Review.png, M3. Spec: section 3/03. Data gap: add discountMinor per line to the quote. Depends on: T39a
+- [x] T39d: 03 Review. Design: Desktop-03-Review.png, M3. Spec: section 3/03. Data gap: add discountMinor per line to the quote. Depends on: T39a
 - [ ] T39e: 04 Countdown. Design: Desktop-04-Countdown.png, M4. Spec: section 3/04. Depends on: T39a
 - [ ] T39f: 05 Choose bank + fake bank page. Design: Desktop-05-Bank.png, M5, M6. Spec: section 3/05. Depends on: T39a
 - [ ] T39g: 05b Back from bank. Design: Desktop-05b-Processing.png, M7. Spec: section 3/05b. Depends on: T39a

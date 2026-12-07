@@ -12,7 +12,11 @@ describe("header", () => {
     expect(headerFor("/shop")).toEqual({ title: "Products", backTo: null, showNav: true });
     expect(headerFor("/review").backTo).toBe("/shop");
     expect(headerFor("/orders").title).toBe("My orders");
-    expect(headerFor("/orders/abc")).toEqual({ title: "Your order", backTo: "/orders", showNav: true });
+    expect(headerFor("/orders/abc")).toEqual({
+      title: "Your order",
+      backTo: "/orders",
+      showNav: true,
+    });
     expect(headerFor("/orders/abc/bank")).toEqual({
       title: "Choose your bank",
       backTo: "/orders/abc",

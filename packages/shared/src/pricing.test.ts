@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { displayPriceMinor, priceOrder } from "./pricing.js";
+import { displayDiscountMinor, displayPriceMinor, priceOrder } from "./pricing.js";
 
 const desk = { productId: "desk", category: "furniture", unitPriceMinor: 10000, quantity: 2 };
 const cable = { productId: "cable", category: "electronics", unitPriceMinor: 999, quantity: 1 };
@@ -63,5 +63,25 @@ describe("pricing", () => {
   it("shows display price including VAT [F1]", () => {
     expect(displayPriceMinor(1000, 2000)).toBe(1200);
     expect(displayPriceMinor(999, 2300)).toBe(1229); // 229.77 -> 230
+  });
+
+  it("U-11 shown discount incl. VAT makes items - discount = total; no coupon = 0 [T39d]", () => {
+    const table = { productId: "t", category: "furniture", unitPriceMinor: 8900, quantity: 2 };
+    const speaker = { productId: "s", category: "electronics", unitPriceMinor: 5900, quantity: 1 };
+    const order = priceOrder(
+      [table, speaker],
+      { discountPercentage: 10, category: "furniture" },
+      2000,
+    );
+    const [tableLine, speakerLine] = order.lines;
+    // 2 x £106.80 = £213.60 shown; pays £192.24 -> discount shown £21.36 (design 03)
+    expect(displayDiscountMinor(tableLine!, 2000)).toBe(2136);
+    expect(displayDiscountMinor(speakerLine!, 2000)).toBe(0);
+    const mug = priceOrder(
+      [{ productId: "m", category: null, unitPriceMinor: 899, quantity: 3 }],
+      null,
+      2000,
+    );
+    expect(displayDiscountMinor(mug.lines[0]!, 2000)).toBe(0); // 1p rounding gap is not a discount
   });
 });

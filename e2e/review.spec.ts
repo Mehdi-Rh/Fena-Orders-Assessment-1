@@ -87,14 +87,15 @@ test("E-06 review shows the same numbers as the API [F5]", async ({ page, reques
   const quote = (await response.json()) as {
     totalMinor: number;
     vatMinor: number;
-    discountMinor: number;
+    discountDisplayMinor: number;
   };
   const pounds = (minor: number) =>
     `£${(minor / 100).toLocaleString("en-GB", { minimumFractionDigits: 2 })}`;
   await expect(page.getByText("Includes VAT 20% (GB)")).toBeVisible();
   await expect(page.getByText(pounds(quote.vatMinor), { exact: true })).toBeVisible();
   await expect(page.getByText(pounds(quote.totalMinor), { exact: true }).last()).toBeVisible();
-  await expect(page.getByText(`−${pounds(quote.discountMinor)}`)).toBeVisible();
+  // Design 03: the discount is shown incl. VAT, so Items - Discount = Total on screen (A15).
+  await expect(page.getByText(`−${pounds(quote.discountDisplayMinor)}`)).toBeVisible();
 });
 
 test("E-06 Create order makes one order and goes to it", async ({ page }) => {
@@ -117,7 +118,7 @@ test("E-07 stock changed: message shown and basket updated [N23, D-10 #9]", asyn
   request,
 }) => {
   await startReview(page, "alice.gb@example.com", [{ name: "Pine bookshelf", times: 3 }]);
-  await expect(page.getByText("Pine bookshelf × 3")).toBeVisible();
+  await expect(card(page, "Pine bookshelf")).toContainText("3 ×");
   const otherOrder = await drainStock(request);
   await page.getByRole("button", { name: "Create order" }).click();
   await expect(
@@ -125,6 +126,6 @@ test("E-07 stock changed: message shown and basket updated [N23, D-10 #9]", asyn
       "Sorry, only 1 Pine bookshelf are left. We updated your basket. Please check the new total.",
     ),
   ).toBeVisible();
-  await expect(page.getByText("Pine bookshelf × 1")).toBeVisible();
+  await expect(card(page, "Pine bookshelf")).toContainText("1 ×");
   await request.post(`/api/orders/${otherOrder}/cancel`);
 });

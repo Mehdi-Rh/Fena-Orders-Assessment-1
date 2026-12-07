@@ -1,4 +1,6 @@
 import {
+  displayDiscountMinor,
+  displayPriceMinor,
   assertMove,
   buildLabel,
   checkCoupon,
@@ -50,6 +52,9 @@ export interface QuoteLine {
   netMinor: number;
   vatMinor: number;
   lineTotalMinor: number;
+  // Display only, incl. VAT (design 03, T39d): unit price as on the shop, discount as shown.
+  unitDisplayMinor: number;
+  discountDisplayMinor: number;
 }
 
 export interface Quote {
@@ -61,7 +66,10 @@ export interface Quote {
   discountMinor: number;
   vatMinor: number;
   totalMinor: number;
-  coupon: { code: string; applied: boolean; message: string } | null;
+  // Display only, incl. VAT: itemsDisplayMinor - discountDisplayMinor = totalMinor.
+  itemsDisplayMinor: number;
+  discountDisplayMinor: number;
+  coupon: { code: string; applied: boolean; message: string; category: string | null } | null;
 }
 
 function notAvailable(): HttpError {
@@ -116,7 +124,10 @@ export async function buildQuote(
     ...line,
     productName: byId.get(line.productId)!.name,
     category: pricingLines[index]!.category,
+    unitDisplayMinor: displayPriceMinor(line.unitPriceMinor, vatRateBp),
+    discountDisplayMinor: displayDiscountMinor(line, vatRateBp),
   }));
+  const discountDisplayMinor = lines.reduce((sum, line) => sum + line.discountDisplayMinor, 0);
 
   const quote: Quote = {
     currency: customer.currency,
@@ -127,8 +138,17 @@ export async function buildQuote(
     discountMinor: priced.discountMinor,
     vatMinor: priced.vatMinor,
     totalMinor: priced.totalMinor,
+    itemsDisplayMinor: priced.totalMinor + discountDisplayMinor,
+    discountDisplayMinor,
     coupon:
-      check && couponCode ? { code: couponCode, applied: check.ok, message: check.message } : null,
+      check && couponCode
+        ? {
+            code: couponCode,
+            applied: check.ok,
+            message: check.message,
+            category: couponRow?.category ?? null,
+          }
+        : null,
   };
   // T09 holds couponRow when it creates the order.
   return { quote, couponRow: usableCoupon };
