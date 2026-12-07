@@ -69,6 +69,12 @@ Read this first in a new session. It says where the project is, what was done af
 2. docs/ai-log.md: facts are filled; the personal "I asked / I decided" entries (L01...) are still to write.
 3. **T39 UI match (7 Dec): built, T39a-k done.** Review the 7 decisions taken during the build (context.md A13-A19, list in docs/ui-spec.md section 7), and look at the pictures: `npm run ui:check` saves every screen at 1280 and 375 to test-results/ui-check/ (Docker app stopped first). The Docker images show the new UI only after `docker compose up --build`.
 4. Interview prep: be ready to explain each module (see CLAUDE.md folders) and the A06/A08 decisions.
+5. **Test review (7 Dec, commit 379d502): done.** Still to do:
+   - Approve or change context.md **A20** (5-minute job lock timeout, a stopped try counts as a failed try, one extra email possible after a crash).
+   - Check the **Required** column in docs/strategy/test-plan.md (the brief text is not in the repo; it is based on requirements.md).
+   - README.md: your rewrite is not committed yet. It already has the new `JOB_LOCK_TIMEOUT_SECONDS` row in the config table.
+   - `git push` (main is ahead of GitHub). `docs/screenshots/` is not committed.
+   - Interview: be ready to explain at-least-once jobs + idempotent handlers, and the race helper (apps/server/test/helpers/race.ts).
 
 ## 7. Quick commands
 
