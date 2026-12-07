@@ -47,7 +47,7 @@ test("E-13 bank silent, status check finds no payment, order Expired [D-01]", as
 }) => {
   const id = await makeOrder(request);
   await payAndLeavePending(page, id);
-  await expect(page.getByRole("heading", { name: "Payment processing" })).toBeVisible();
+  await expect(page.getByText("Payment processing", { exact: true })).toBeVisible();
   // BANK_WINDOW_SECONDS is 15: the worker asks the bank, which says "pending" -> expired.
   await expect(page.getByRole("heading", { name: "Expired" })).toBeVisible({ timeout: 40_000 });
 });

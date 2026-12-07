@@ -2,13 +2,28 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { CANCEL_WHILE_PROCESSING_NOTE } from "@orders/shared/src/labels.ts";
+import { formatMoney } from "@orders/shared/src/money.ts";
 import { cancelOrder, fetchOrder, tryAgain } from "../api.ts";
+import { LabelBadge } from "../components/LabelBadge.tsx";
+import { buttonClass, InfoBox, Spinner, type InfoTone } from "../components/ui.tsx";
+
+// T39g: design 05b (Desktop-05b-Processing.png, M7). The right column of the PNG is a design note:
+// its two states (slow bank, bank answered) are built here, the note box is not.
+const OUTCOME_TONES: Record<string, InfoTone> = {
+  green: "green",
+  red: "red",
+  blue: "blue",
+  amber: "amber",
+  grey: "grey",
+};
 
 // How long we wait before showing the "taking longer" text (status-labels.md, "Bank slow").
 // Vite env so the E2E run can use a few seconds instead of 2 minutes.
 const SLOW_AFTER_SECONDS = Number(import.meta.env.VITE_BANK_SLOW_NOTICE_SECONDS ?? 120);
+// status-labels.md "Bank slow": the first sentence is the title, the rest the text (design 05b).
+const SLOW_TITLE = "Your bank is taking longer than usual";
 const SLOW_TEXT =
-  "Your bank is taking longer than usual. You don't need to do anything. If your bank has not answered within 15 minutes, we ask it for the result and update your order. You will never be charged twice.";
+  "You don't need to do anything. If your bank has not answered within 15 minutes, we ask it for the result and update your order. You will never be charged twice.";
 
 export function PaymentReturnPage() {
   const { id = "" } = useParams();
@@ -47,66 +62,123 @@ export function PaymentReturnPage() {
     );
   }
   const order = orderQuery.data;
-  if (!order) return <p className="text-slate">Checking your payment…</p>;
+  if (!order) {
+    return (
+      <p className="flex items-center gap-2 text-slate">
+        <Spinner />
+        Checking your payment…
+      </p>
+    );
+  }
 
-  const isProcessing = order.label.text === "Payment processing";
+  const isProcessing = order.paymentStatus === "processing";
   const canCancel = order.actions.includes("cancel");
   // The server's slow rule counts from Pay; the page counts from when it opened. Either one shows it.
   const showSlow = isProcessing && (secondsWaiting >= SLOW_AFTER_SECONDS || canCancel);
+  const total = formatMoney(order.totalMinor, order.currency);
 
   return (
-    <div className="flex w-full max-w-xl flex-col gap-5">
-      <h1 className="m-0 text-3xl font-bold">{order.label.text}</h1>
-      <p className="m-0">{order.label.message}</p>
-      {showSlow && (
+    <div className="flex w-full max-w-125 flex-col items-center gap-4.5 rounded-card border border-line bg-white p-5 text-center md:my-auto md:p-10">
+      {isProcessing && (
         <div
-          role="status"
-          className="flex flex-col gap-3 rounded-card bg-amber-bg px-5 py-4 text-amber-fg"
-        >
-          <p className="m-0">{SLOW_TEXT}</p>
-          {canCancel && (
-            <>
-              <button
-                type="button"
-                onClick={() => cancel.mutate()}
-                className="min-h-11 cursor-pointer self-start rounded-full border-[1.5px] border-navy bg-white px-5 font-semibold text-navy"
-              >
-                {cancel.isPending ? "Cancelling…" : "Cancel order"}
-              </button>
-              <p className="m-0 text-sm">{CANCEL_WHILE_PROCESSING_NOTE}</p>
-            </>
-          )}
+          aria-hidden="true"
+          className="size-16 animate-spin rounded-full border-6 border-blue-bg border-t-blue-fg"
+        />
+      )}
+      <LabelBadge label={order.label} />
+
+      {isProcessing && !showSlow && (
+        <>
+          <h1 className="m-0 text-[26px] leading-tight font-bold">
+            Welcome back. Waiting for your bank
+          </h1>
+          <p className="m-0 text-[15px] leading-relaxed text-slate">
+            Your bank is confirming <b className="text-navy">{total}</b> for order{" "}
+            <b className="text-navy">{order.reference}</b>. This usually takes a few seconds.
+          </p>
+        </>
+      )}
+      {showSlow && (
+        <>
+          <h1 className="m-0 text-[26px] leading-tight font-bold">{SLOW_TITLE}</h1>
+          <p role="status" className="m-0 text-[15px] leading-relaxed text-slate">
+            {SLOW_TEXT}
+          </p>
+        </>
+      )}
+      {isProcessing && (
+        <div className="w-full text-left">
+          <InfoBox tone="grey">
+            You can close this page. We will update your order and email you when the bank answers.
+            Please don't pay again.
+          </InfoBox>
         </div>
       )}
+      {canCancel && (
+        <div className="flex w-full flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => cancel.mutate()}
+            className={buttonClass("ghost") + " w-full"}
+          >
+            {cancel.isPending ? (
+              <>
+                <Spinner />
+                Cancelling…
+              </>
+            ) : (
+              "Cancel order"
+            )}
+          </button>
+          <p className="m-0 text-sm text-slate">{CANCEL_WHILE_PROCESSING_NOTE}</p>
+        </div>
+      )}
+
+      {/* The bank answered (or the order closed): the status word is the heading. */}
+      {!isProcessing && (
+        <>
+          <h1 className="m-0 text-[26px] leading-tight font-bold">{order.label.text}</h1>
+          <div className="w-full text-left">
+            <InfoBox tone={OUTCOME_TONES[order.label.colour] ?? "grey"} role="status">
+              <b>{order.label.text}.</b> {order.label.message}
+            </InfoBox>
+          </div>
+        </>
+      )}
+
       {cancel.isError && (
-        <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
+        <InfoBox tone="red" role="alert">
           {cancel.error.message}
-        </p>
+        </InfoBox>
       )}
       {retry.isError && (
-        <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
+        <InfoBox tone="red" role="alert">
           {retry.error.message}
-        </p>
+        </InfoBox>
       )}
       {order.actions.includes("try_again") && (
         <button
           type="button"
           onClick={() => retry.mutate()}
-          className="min-h-14 cursor-pointer self-start rounded-full bg-mint px-6 text-base font-semibold text-navy"
+          className={buttonClass("primary") + " w-full"}
         >
-          {retry.isPending ? "Creating a new order…" : "Try again"}
+          {retry.isPending ? (
+            <>
+              <Spinner />
+              Creating a new order…
+            </>
+          ) : (
+            "Try again"
+          )}
         </button>
       )}
       {order.actions.includes("new_order") && (
-        <Link to="/shop" className="font-semibold text-navy">
+        <Link to="/shop" className={buttonClass("primary") + " w-full"}>
           Start a new order
         </Link>
       )}
-      <Link
-        to={`/orders/${order.id}`}
-        className="flex min-h-11 items-center font-semibold text-navy"
-      >
-        View order {order.reference}
+      <Link to={`/orders/${order.id}`} className={buttonClass("ghost") + " w-full"}>
+        View order
       </Link>
     </div>
   );

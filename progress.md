@@ -218,3 +218,6 @@
 ## T39f 05 Choose bank + fake bank (2026-12-07)
 - Choose bank: eyebrow, 560px column, bank card with chevron/spinner, header shows "Order REF · amount" (Layout BankOrderTag). "Already in progress" is a blue box (08).
 - Fake bank /authorise page: dark design with yellow test strip, payment box (amount, reference, DEMO_PAYER_ACCOUNT), 3 form buttons. Decisions in A16.
+
+## T39g 05b Back from bank (2026-12-07)
+- Centred 500px card: blue spinner, badge, "Welcome back. Waiting for your bank" with amount + ref, grey "You can close this page" box, View order. Slow: title + text from status-labels, A08 Cancel + note. Bank answered: status heading + coloured box + action. Decisions in A17.
