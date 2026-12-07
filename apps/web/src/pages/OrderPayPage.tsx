@@ -1,21 +1,14 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link, useLocation, useParams } from "react-router-dom";
-import { formatMoney } from "@orders/shared/src/money.ts";
-import { LabelBadge } from "../components/LabelBadge.tsx";
-import { RefundSection } from "../components/RefundSection.tsx";
-import { CANCEL_WHILE_PROCESSING_NOTE } from "@orders/shared/src/labels.ts";
-import { cancelOrder, fetchOrder } from "../api.ts";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation, useParams } from "react-router-dom";
+import { fetchOrder } from "../api.ts";
+import { InfoBox, Spinner } from "../components/ui.tsx";
 import { AwaitingPayment } from "./AwaitingPayment.tsx";
+import { OrderDetail } from "./OrderDetail.tsx";
 
-// Plain words for the history list. Unknown types fall back to the raw name with spaces.
-function eventText(type: string): string {
-  const text = type.replace(/_/g, " ");
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
+// /orders/:id. While the order can be paid it is design 04 (AwaitingPayment);
+// in every other status it is design 07 (OrderDetail). The server decides which (actions list).
 export function OrderPayPage() {
   const { id = "" } = useParams();
-  const queryClient = useQueryClient();
   // Set by "Try again": price changes the customer must see before paying.
   const changes = (useLocation().state as { changes?: string[] } | null)?.changes ?? [];
   const orderQuery = useQuery({
@@ -25,120 +18,21 @@ export function OrderPayPage() {
   });
   const order = orderQuery.data;
 
-  const cancel = useMutation({
-    mutationFn: () => cancelOrder(id),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["order", id] }),
-  });
-
   if (orderQuery.isError) {
     return (
-      <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
+      <InfoBox tone="red" role="alert">
         {orderQuery.error.message}
+      </InfoBox>
+    );
+  }
+  if (!order) {
+    return (
+      <p className="flex items-center gap-2 text-slate">
+        <Spinner />
+        Loading your order…
       </p>
     );
   }
-  if (!order) return <p className="text-slate">Loading your order…</p>;
-  // Design 04: the order can still be paid. Every other status is the detail page (design 07).
   if (order.actions.includes("pay")) return <AwaitingPayment order={order} changes={changes} />;
-
-  const canCancel = order.actions.includes("cancel");
-
-  return (
-    <div className="flex w-full max-w-2xl flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <h1 className="m-0 text-3xl font-bold">Order {order.reference}</h1>
-        <LabelBadge label={order.label} />
-      </div>
-
-      {changes.map((message) => (
-        <p
-          key={message}
-          role="status"
-          className="m-0 rounded-card bg-amber-bg px-5 py-4 text-amber-fg"
-        >
-          {message}
-        </p>
-      ))}
-
-      <p className="m-0">{order.label.message}</p>
-
-      <ul className="m-0 flex list-none flex-col gap-3 rounded-card border border-line bg-white p-5">
-        {order.lines.map((line) => (
-          <li key={line.productId} className="flex justify-between gap-4">
-            <span>
-              {line.productName} × {line.quantity}
-            </span>
-            <span className="font-semibold">
-              {formatMoney(line.lineTotalMinor, order.currency)}
-            </span>
-          </li>
-        ))}
-        {order.discountMinor > 0 && (
-          <li className="flex justify-between text-slate">
-            <span>Discount{order.couponCode ? ` (${order.couponCode})` : ""}</span>
-            <span>−{formatMoney(order.discountMinor, order.currency)}</span>
-          </li>
-        )}
-        <li className="flex justify-between text-sm text-slate">
-          <span>
-            Includes VAT {order.vatRateBp / 100}% ({order.deliveryCountry})
-          </span>
-          <span>{formatMoney(order.vatMinor, order.currency)}</span>
-        </li>
-        <li className="flex justify-between text-xl font-bold">
-          <span>Total</span>
-          <span>{formatMoney(order.totalMinor, order.currency)}</span>
-        </li>
-      </ul>
-
-      {order.emailNote && (
-        <p role="status" className="m-0 text-sm text-slate">
-          {order.emailNote}
-        </p>
-      )}
-
-      <RefundSection
-        orderId={order.id}
-        canRefund={order.actions.includes("refund")}
-        refundStatus={order.refundStatus}
-        totalMinor={order.totalMinor}
-        currency={order.currency}
-      />
-
-      <section aria-label="Order history" className="flex flex-col gap-2">
-        <h2 className="m-0 text-xl font-bold">History</h2>
-        <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-slate">
-          {order.events.map((event, index) => (
-            <li key={index} data-testid="order-event">
-              {eventText(event.type)} · {new Date(event.createdAt).toLocaleString("en-GB")}
-            </li>
-          ))}
-        </ul>
-      </section>
-
-      {cancel.isError && (
-        <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
-          {cancel.error.message}
-        </p>
-      )}
-
-      {canCancel && (
-        <button
-          type="button"
-          onClick={() => cancel.mutate()}
-          className="min-h-11 cursor-pointer self-start rounded-full border-[1.5px] border-navy bg-white px-5 font-semibold text-navy"
-        >
-          {cancel.isPending ? "Cancelling…" : "Cancel order"}
-        </button>
-      )}
-      {canCancel && order.paymentStatus === "processing" && (
-        <p className="m-0 text-sm text-slate">{CANCEL_WHILE_PROCESSING_NOTE}</p>
-      )}
-      {order.actions.includes("new_order") && (
-        <Link to="/shop" className="font-semibold text-navy">
-          Start a new order
-        </Link>
-      )}
-    </div>
-  );
+  return <OrderDetail order={order} />;
 }

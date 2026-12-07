@@ -224,3 +224,7 @@
 
 ## T39h 06 My orders (2026-12-07)
 - One responsive list (grid areas): 6-column table in a card on desktop, one card per order on mobile (M8). Header row hidden from screen readers (aria-hidden), each cell still has its text. Decisions in A18.
+
+## T39i 07 Order detail + refund (2026-12-07)
+- New pages/OrderDetail.tsx (design 07): title + badge + "Created … · Delivery to GB", refund card with 3-step bar (RefundSection.tsx rewritten: RefundProgress + RefundRequest with the 08 confirm card), status card with 08 outcome title + next step, lines card, payment/email facts, history timeline (newest first, coloured dots). OrderPayPage is now only a switch: 04 while payable, 07 otherwise.
+- New texts in labels.ts + status-labels.md (A19, U-14). ui:check failed once at the slow "paid late" step (timing), passed on rerun.

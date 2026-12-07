@@ -38,6 +38,6 @@ test("E-01 happy path: shop, coupon, pay, paid, email in Mailpit, refund, Refund
   await page.goto(page.url().replace(/\/return$/, ""));
   await page.getByRole("button", { name: "Request refund" }).click();
   await expect(page.getByText(/You can only refund an order once\./)).toBeVisible();
-  await page.getByRole("button", { name: "Confirm refund" }).click();
+  await page.getByRole("button", { name: "Yes, refund" }).click();
   await expect(page.getByText("Refunded", { exact: true }).first()).toBeVisible();
 });

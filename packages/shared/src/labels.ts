@@ -144,3 +144,45 @@ export function emailNote(emailStatus: string | null): string | null {
 // A08: shown under the Cancel button while the bank is slow (status-labels.md, "Bank slow").
 export const CANCEL_WHILE_PROCESSING_NOTE =
   "If your bank takes the money after you cancel, we send it back automatically.";
+
+// T39i, design 07 "Order history": one line per order event, newest first.
+// Unknown event types are not shown. Dot colour: blue = refund, mint = money/email OK,
+// red = something failed, grey = a plain step.
+export type HistoryDot = "blue" | "mint" | "red" | "grey";
+
+const HISTORY: Record<string, { text: string; dot: HistoryDot }> = {
+  created: { text: "Order created", dot: "grey" },
+  payment_started: { text: "Payment started", dot: "grey" },
+  paid: { text: "Payment confirmed by bank", dot: "mint" },
+  paid_late: { text: "Payment arrived after the order closed", dot: "blue" },
+  failed: { text: "Payment failed", dot: "red" },
+  cancelled: { text: "Order cancelled", dot: "grey" },
+  expired: { text: "Time to pay ran out", dot: "grey" },
+  email_sent: { text: "Confirmation email sent", dot: "mint" },
+  email_failed: { text: "Confirmation email not sent", dot: "red" },
+  refund_requested: { text: "Refund requested", dot: "blue" },
+  refunded: { text: "Refunded", dot: "blue" },
+  refund_failed: { text: "Refund failed", dot: "red" },
+};
+
+export function historyLine(eventType: string): { text: string; dot: HistoryDot } | null {
+  return HISTORY[eventType] ?? null;
+}
+
+// T39i, design 08 (decision 3): a short title above the message of a closed or special order.
+// Keyed by the label text from buildLabel. null = no title card (e.g. Awaiting payment, Paid).
+const OUTCOME_TITLES: Record<string, string> = {
+  Expired: "Time to pay ran out",
+  "Payment failed": "Your bank didn't approve it",
+  Cancelled: "Order cancelled",
+  "Paid late, refunding": "Your payment came too late",
+  Refunded: "Refund complete",
+  "Refund failed": "We couldn't send your refund",
+};
+
+export function outcomeTitle(labelText: string): string | null {
+  return OUTCOME_TITLES[labelText] ?? null;
+}
+
+// Design 08 "Paid, but no email": title above emailNote().
+export const EMAIL_NOT_SENT_TITLE = "Paid, but no email";

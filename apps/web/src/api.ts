@@ -110,6 +110,7 @@ export const createOrder = (email: string, items: BasketItems, couponCode: strin
 export type OrderDetail = {
   id: string;
   reference: string;
+  createdAt: string;
   currency: string;
   totalMinor: number;
   discountMinor: number;

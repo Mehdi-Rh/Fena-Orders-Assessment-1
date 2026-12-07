@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildLabel, emailNote, type LabelInput } from "./labels.js";
+import { buildLabel, emailNote, historyLine, outcomeTitle, type LabelInput } from "./labels.js";
 
 const base: LabelInput = {
   paymentStatus: "pending",
@@ -118,5 +118,36 @@ describe("U-07 labels [F21, D-10]", () => {
     expect(emailNote("failed")).toContain("could not send the confirmation email");
     expect(emailNote("sent")).toBeNull();
     expect(emailNote(null)).toBeNull();
+  });
+});
+
+describe("U-14 history lines and outcome titles [T39i, design 07/08]", () => {
+  it("U-14 every event the server writes has a history line; internal ones are hidden", () => {
+    const written = [
+      "created",
+      "payment_started",
+      "paid",
+      "paid_late",
+      "failed",
+      "cancelled",
+      "expired",
+      "email_sent",
+      "email_failed",
+      "refund_requested",
+      "refunded",
+      "refund_failed",
+    ];
+    for (const type of written) expect(historyLine(type)).not.toBeNull();
+    expect(historyLine("paid")).toEqual({ text: "Payment confirmed by bank", dot: "mint" });
+    expect(historyLine("refund_requested")?.dot).toBe("blue");
+    expect(historyLine("payment_flagged")).toBeNull();
+  });
+
+  it("U-14 closed orders get a title; open and paid orders do not", () => {
+    expect(outcomeTitle("Expired")).toBe("Time to pay ran out");
+    expect(outcomeTitle("Payment failed")).toBe("Your bank didn't approve it");
+    expect(outcomeTitle("Refund failed")).toBe("We couldn't send your refund");
+    expect(outcomeTitle("Awaiting payment")).toBeNull();
+    expect(outcomeTitle("Paid")).toBeNull();
   });
 });

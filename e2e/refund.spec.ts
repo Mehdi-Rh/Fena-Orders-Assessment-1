@@ -28,7 +28,7 @@ test("E-15 refund: confirm text, requested, then Refunded [F17, F18]", async ({
   await expect(
     page.getByText(/We will send £\d+\.\d\d back to the account you paid from\./),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Confirm refund" }).click();
+  await page.getByRole("button", { name: "Yes, refund" }).click();
   await expect(page.getByRole("list", { name: "Refund progress" })).toBeVisible();
   await expect(page.getByText("Refunded", { exact: true }).first()).toBeVisible();
 });
@@ -41,7 +41,7 @@ test("E-16 refund fails after retries: Refund failed, support text, never Refund
   await request.put("/api/dev/settings", { data: { refundsFail: true } });
   try {
     await page.getByRole("button", { name: "Request refund" }).click();
-    await page.getByRole("button", { name: "Confirm refund" }).click();
+    await page.getByRole("button", { name: "Yes, refund" }).click();
     await expect(page.getByText("Refund failed", { exact: true }).first()).toBeVisible({
       timeout: 30_000,
     });

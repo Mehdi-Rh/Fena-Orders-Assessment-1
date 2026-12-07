@@ -13,8 +13,15 @@ export { quantitySchema, basketItemSchema, itemsSchema } from "./schemas.js";
 export type { BasketItem } from "./schemas.js";
 export { assertMove, canMove, isFinalStatus } from "./states.js";
 export type { Entity } from "./states.js";
-export { buildLabel, emailNote, DEMO_PAYER_ACCOUNT } from "./labels.js";
-export type { LabelInput, OrderLabel, LabelColour, Action } from "./labels.js";
+export {
+  buildLabel,
+  emailNote,
+  DEMO_PAYER_ACCOUNT,
+  historyLine,
+  outcomeTitle,
+  EMAIL_NOT_SENT_TITLE,
+} from "./labels.js";
+export type { LabelInput, OrderLabel, LabelColour, Action, HistoryDot } from "./labels.js";
 export { signWebhook, verifyWebhook, MAX_WEBHOOK_AGE_SECONDS } from "./webhook-signature.js";
 export type { VerifyResult } from "./webhook-signature.js";
 export { checkWebhookMatch } from "./webhook-check.js";

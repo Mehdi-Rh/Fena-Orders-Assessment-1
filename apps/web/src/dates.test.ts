@@ -8,6 +8,8 @@ describe("created date text", () => {
     expect(createdText("2026-12-06T23:59:00Z", now)).toBe("Yesterday");
     expect(createdText("2026-12-02T10:00:00Z", now)).toBe("2 Dec");
     expect(createdText("2025-12-02T10:00:00Z", now)).toBe("2 Dec 2025");
+    expect(createdText("2026-12-01T10:14:00Z", now, true)).toBe("1 Dec, 10:14");
+    expect(createdText("2026-12-06T09:00:00Z", now, true)).toBe("Yesterday, 09:00");
     // Summer: London is UTC+1, so 23:30 UTC on 1 Jul is already 2 Jul in London.
     expect(createdText("2026-07-01T23:30:00Z", "2026-07-02T08:00:00Z")).toBe("Today, 00:30");
   });

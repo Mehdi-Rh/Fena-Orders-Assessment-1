@@ -30,3 +30,10 @@ Colour rule: amber = waiting on customer, blue = waiting on bank/us, green = don
 - Coupon held by another order: "This coupon is already used in another open order. Cancel that order to use it here."
 - Bank slow (after 2 min): "Your bank is taking longer than usual. You don't need to do anything. If your bank has not answered within 15 minutes, we ask it for the result and update your order. You will never be charged twice." With it: button "Cancel order" and the note "If your bank takes the money after you cancel, we send it back automatically." (A08)
 - Create failed (stock changed): "Sorry, only 2 Wireless speakers are left. We updated your basket. Please check the new total."
+
+## Outcome titles (decision 3, T39i; shown above the message on the order page)
+- Expired: "Time to pay ran out" · Payment failed: "Your bank didn't approve it" · Cancelled: "Order cancelled" · Paid late, refunding: "Your payment came too late" · Refunded: "Refund complete" · Refund failed: "We couldn't send your refund" · Email not sent: "Paid, but no email".
+
+## Order history lines (T39i, newest first; other event types are not shown)
+- created "Order created" · payment_started "Payment started" · paid "Payment confirmed by bank" · paid_late "Payment arrived after the order closed" · failed "Payment failed" · cancelled "Order cancelled" · expired "Time to pay ran out" · email_sent "Confirmation email sent" · email_failed "Confirmation email not sent" · refund_requested "Refund requested" · refunded "Refunded" · refund_failed "Refund failed".
+

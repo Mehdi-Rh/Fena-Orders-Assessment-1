@@ -34,6 +34,7 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | U-10 | Given a basket and a route / When the header is built / Then the count = sum of quantities, and the mobile title and back link match the page (T39a) | UI, docs/ui-spec.md §2 |
 | U-11 | Given a priced line with a coupon / When the discount is shown incl. VAT / Then price incl. VAT x qty - shown discount = line total; a line without a coupon shows 0 (T39d) | D-07, docs/ui-spec.md rule 2c |
 | U-12 | Given order lines / When summarised / Then itemCount = sum of quantities and itemsSummary = "first name ×qty, +n more" (T39h) | docs/ui-spec.md 06 |
+| U-14 | Given every event type the server writes and every label / When the order page builds history and titles / Then each event has a text (internal ones hidden) and closed orders get the design 08 title (T39i) | docs/ui-spec.md 07/08, decision 3 |
 | U-13 | Given an order time and the server time / When shown in My orders / Then "Today, HH:MM" (London time), "Yesterday" or "2 Dec" (year added if not this year) (T39h) | docs/ui-spec.md 06, A06 |
 
 ### Integration (API + real Postgres): money risks only

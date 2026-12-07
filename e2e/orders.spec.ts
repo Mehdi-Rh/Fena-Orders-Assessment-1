@@ -34,5 +34,6 @@ test("E-18 my orders: empty state, this email only, detail with history [F20, F2
   // Design 04 (awaiting payment) has no history; the detail page (07) shows it once the order
   // is closed, so cancel first. The page refreshes by itself.
   await request.post(`/api/orders/${id}/cancel`);
-  await expect(page.getByTestId("order-event").first()).toContainText("Created");
+  // History is newest first (design 07): the oldest line is the creation.
+  await expect(page.getByTestId("order-event").last()).toContainText("Order created");
 });
