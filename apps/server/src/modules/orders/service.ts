@@ -372,6 +372,11 @@ export async function getOrderDetail(db: Db, config: Config, clock: Clock, order
     couponCode: order.couponCode,
     subtotalMinor: order.subtotalMinor,
     discountMinor: order.discountMinor,
+    // Display only, incl. VAT (A15): "FURN20 saved you £60.00" on the order page.
+    discountDisplayMinor: lines.reduce(
+      (sum, line) => sum + displayDiscountMinor(line, order.vatRateBp),
+      0,
+    ),
     vatMinor: order.vatMinor,
     lines,
     attemptStatus: order.attemptStatus,

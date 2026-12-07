@@ -1,36 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
 import { RefundSection } from "../components/RefundSection.tsx";
 import { CANCEL_WHILE_PROCESSING_NOTE } from "@orders/shared/src/labels.ts";
 import { cancelOrder, fetchOrder } from "../api.ts";
-
-// Seconds left from the SERVER deadline. The offset (server time - browser time) is measured
-// when the order is fetched, so a wrong browser clock does not change the countdown.
-function useSecondsLeft(deadlineIso: string | undefined, serverNowIso: string | undefined) {
-  const [offsetMs, setOffsetMs] = useState(0);
-  const [nowMs, setNowMs] = useState(Date.now());
-
-  useEffect(() => {
-    if (serverNowIso) setOffsetMs(new Date(serverNowIso).getTime() - Date.now());
-  }, [serverNowIso]);
-
-  useEffect(() => {
-    const timer = setInterval(() => setNowMs(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-
-  if (!deadlineIso) return 0;
-  return Math.max(0, Math.ceil((new Date(deadlineIso).getTime() - (nowMs + offsetMs)) / 1000));
-}
-
-function clockText(seconds: number) {
-  const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
-  const ss = String(seconds % 60).padStart(2, "0");
-  return `${mm}:${ss}`;
-}
+import { AwaitingPayment } from "./AwaitingPayment.tsx";
 
 // Plain words for the history list. Unknown types fall back to the raw name with spaces.
 function eventText(type: string): string {
@@ -49,7 +24,6 @@ export function OrderPayPage() {
     refetchInterval: 2000, // the server decides when an order expires or is paid
   });
   const order = orderQuery.data;
-  const secondsLeft = useSecondsLeft(order?.paymentDeadlineAt, order?.serverNow);
 
   const cancel = useMutation({
     mutationFn: () => cancelOrder(id),
@@ -64,10 +38,10 @@ export function OrderPayPage() {
     );
   }
   if (!order) return <p className="text-slate">Loading your order…</p>;
+  // Design 04: the order can still be paid. Every other status is the detail page (design 07).
+  if (order.actions.includes("pay")) return <AwaitingPayment order={order} changes={changes} />;
 
-  const canPay = order.actions.includes("pay");
   const canCancel = order.actions.includes("cancel");
-  const payBefore = order.label.message.match(/[Pp]ay before (\d\d:\d\d)/)?.[1];
 
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
@@ -86,18 +60,7 @@ export function OrderPayPage() {
         </p>
       ))}
 
-      {canPay ? (
-        <div
-          role="timer"
-          aria-live="polite"
-          className="flex items-baseline gap-3 rounded-card bg-amber-bg px-5 py-4 text-amber-fg"
-        >
-          <b className="text-3xl tabular-nums">{clockText(secondsLeft)} left</b>
-          {payBefore && <span className="font-semibold">Pay before {payBefore}</span>}
-        </div>
-      ) : (
-        <p className="m-0">{order.label.message}</p>
-      )}
+      <p className="m-0">{order.label.message}</p>
 
       <ul className="m-0 flex list-none flex-col gap-3 rounded-card border border-line bg-white p-5">
         {order.lines.map((line) => (
@@ -159,14 +122,6 @@ export function OrderPayPage() {
         </p>
       )}
 
-      {canPay && (
-        <Link
-          to={`/orders/${order.id}/bank`}
-          className="flex min-h-14 items-center justify-center rounded-full bg-mint px-6 text-base font-semibold text-navy no-underline"
-        >
-          Pay {formatMoney(order.totalMinor, order.currency)} with your bank
-        </Link>
-      )}
       {canCancel && (
         <button
           type="button"

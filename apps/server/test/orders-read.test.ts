@@ -20,6 +20,9 @@ const PRODUCT = "t10-product";
 async function cleanUp() {
   const own =
     "(SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't10-%'))";
+  await db.query(
+    "DELETE FROM coupons WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't10-%')",
+  );
   await db.query(`DELETE FROM order_events WHERE order_id IN ${own}`);
   await db.query(`DELETE FROM order_lines WHERE order_id IN ${own}`);
   await db.query(
@@ -104,6 +107,25 @@ describe("T10 list and detail", () => {
       const res = await request(seasonApp).get(`/api/orders/${created.body.id}`);
       expect(res.body.label.message).toContain(`Pay before ${payBefore} `);
     }
+  });
+
+  it("I-24 detail sends the discount as shown incl. VAT; no coupon = 0 [A15, T39e]", async () => {
+    await db.query(
+      `INSERT INTO coupons (customer_id, code, expired, discount_percentage, category)
+       SELECT id, 'T10OFF', false, 10, NULL FROM customers WHERE email = $1`,
+      [EMAIL_A],
+    );
+    const withCoupon = await request(app)
+      .post("/api/orders")
+      .send({ email: EMAIL_A, items: [{ productId: PRODUCT, quantity: 2 }], couponCode: "T10OFF" });
+    expect(withCoupon.status).toBe(201);
+    const detail = await request(app).get(`/api/orders/${withCoupon.body.id}`);
+    // 2 x £12.00 shown = £24.00; 10% off £20.00 net = £18.00 + 20% VAT = £21.60 -> saved £2.40
+    expect(detail.body.totalMinor).toBe(2160);
+    expect(detail.body.discountDisplayMinor).toBe(240);
+    const plain = await create(EMAIL_B);
+    const plainDetail = await request(app).get(`/api/orders/${plain.body.id}`);
+    expect(plainDetail.body.discountDisplayMinor).toBe(0);
   });
 
   it("unknown or malformed order id -> 404 [F20]", async () => {

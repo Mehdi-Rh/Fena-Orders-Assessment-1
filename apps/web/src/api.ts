@@ -113,6 +113,7 @@ export type OrderDetail = {
   currency: string;
   totalMinor: number;
   discountMinor: number;
+  discountDisplayMinor: number; // incl. VAT, as shown ("FURN20 saved you")
   vatMinor: number;
   vatRateBp: number;
   deliveryCountry: string;
@@ -120,7 +121,13 @@ export type OrderDetail = {
   paymentStatus: string;
   label: { text: string; colour: string; message: string };
   actions: string[];
-  lines: { productId: string; productName: string; quantity: number; lineTotalMinor: number }[];
+  lines: {
+    productId: string;
+    productName: string;
+    category: string | null;
+    quantity: number;
+    lineTotalMinor: number;
+  }[];
   paymentDeadlineAt: string;
   serverNow: string;
   subtotalMinor: number;
