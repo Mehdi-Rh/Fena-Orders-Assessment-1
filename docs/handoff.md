@@ -67,7 +67,7 @@ Read this first in a new session. It says where the project is, what was done af
 
 1. GitHub billing lock: contact https://support.github.com (Billing). Then `gh run rerun 47674373565` and check CI.
 2. docs/ai-log.md: facts are filled; the personal "I asked / I decided" entries (L01...) are still to write.
-3. **Next task: T39 (tasks.md, split into T39a-k), spec in docs/ui-spec.md.** Not started. Found on 7 Dec: colours/font match, page layouts do not.
+3. **T39 UI match (7 Dec): built, T39a-k done.** Review the 7 decisions taken during the build (context.md A13-A19, list in docs/ui-spec.md section 7), and look at the pictures: `npm run ui:check` saves every screen at 1280 and 375 to test-results/ui-check/ (Docker app stopped first). The Docker images show the new UI only after `docker compose up --build`.
 4. Interview prep: be ready to explain each module (see CLAUDE.md folders) and the A06/A08 decisions.
 
 ## 7. Quick commands
@@ -76,6 +76,7 @@ Read this first in a new session. It says where the project is, what was done af
 npm ci && npm run setup:local   # once on a new machine
 npm run test:local              # fast tests (needs Docker app stopped)
 npm run test:local:full         # all tests (~6 min)
+npm run ui:check                # screenshots of every screen (~2 min), test-results/ui-check/
 docker compose up --build       # whole app: http://localhost:5173, Mailpit :8025, Demo Bank :4000
 docker compose down             # stop it
 ```

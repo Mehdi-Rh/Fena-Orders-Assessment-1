@@ -186,3 +186,6 @@ export function outcomeTitle(labelText: string): string | null {
 
 // Design 08 "Paid, but no email": title above emailNote().
 export const EMAIL_NOT_SENT_TITLE = "Paid, but no email";
+
+// Design 08 "Something changed": title above the create-order error (stock or coupon changed).
+export const CREATE_FAILED_TITLE = "Something changed";

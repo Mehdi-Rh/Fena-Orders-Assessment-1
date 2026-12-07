@@ -20,6 +20,7 @@ export {
   historyLine,
   outcomeTitle,
   EMAIL_NOT_SENT_TITLE,
+  CREATE_FAILED_TITLE,
 } from "./labels.js";
 export type { LabelInput, OrderLabel, LabelColour, Action, HistoryDot } from "./labels.js";
 export { signWebhook, verifyWebhook, MAX_WEBHOOK_AGE_SECONDS } from "./webhook-signature.js";

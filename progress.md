@@ -228,3 +228,7 @@
 ## T39i 07 Order detail + refund (2026-12-07)
 - New pages/OrderDetail.tsx (design 07): title + badge + "Created … · Delivery to GB", refund card with 3-step bar (RefundSection.tsx rewritten: RefundProgress + RefundRequest with the 08 confirm card), status card with 08 outcome title + next step, lines card, payment/email facts, history timeline (newest first, coloured dots). OrderPayPage is now only a switch: 04 while payable, 07 otherwise.
 - New texts in labels.ts + status-labels.md (A19, U-14). ui:check failed once at the slow "paid late" step (timing), passed on rerun.
+
+## T39j 08 states check + T39 done (2026-12-07)
+- Checked all 13 states of design 08: 12 were built inside the screen tasks; added the "Something changed" card (badge Error, title from labels.ts CREATE_FAILED_TITLE, navy "Review again") on Review. Loading uses spinner + text, no skeleton lines (noted gap in ui-spec section 7).
+- `npm run test:local:full` green: unit 65, integration 71, smoke 1, E2E 29 desktop + 29 phone. Decisions to discuss: ui-spec.md section 7 (A13-A19).

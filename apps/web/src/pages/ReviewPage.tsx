@@ -24,6 +24,7 @@ import {
   Spinner,
 } from "../components/ui.tsx";
 import { getSavedEmail } from "../session.ts";
+import { CREATE_FAILED_TITLE } from "@orders/shared/src/labels.ts";
 
 // T39d: design 03 (Desktop-03-Review.png, M3). All amounts come from the server quote.
 const COUNTRY_NAMES: Record<string, string> = { GB: "Great Britain", IE: "Ireland" };
@@ -330,9 +331,24 @@ export function ReviewPage() {
         />
 
         {createError && (
-          <InfoBox tone="red" role="alert">
-            {createError}
-          </InfoBox>
+          // Design 08 "Something changed": the order was not made; the basket is already updated.
+          <Card className="flex flex-col items-start gap-2.5 p-5">
+            <LabelBadge label={{ text: "Error", colour: "red" }} />
+            <h2 className="m-0 text-[17px] font-bold">{CREATE_FAILED_TITLE}</h2>
+            <p role="alert" className="m-0 text-sm leading-normal text-slate">
+              {createError}
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setCreateError("");
+                void quoteQuery.refetch();
+              }}
+              className={buttonClass("dark", "small")}
+            >
+              Review again
+            </button>
+          </Card>
         )}
       </section>
 

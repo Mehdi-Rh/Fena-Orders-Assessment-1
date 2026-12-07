@@ -32,7 +32,7 @@ Colour rule: amber = waiting on customer, blue = waiting on bank/us, green = don
 - Create failed (stock changed): "Sorry, only 2 Wireless speakers are left. We updated your basket. Please check the new total."
 
 ## Outcome titles (decision 3, T39i; shown above the message on the order page)
-- Expired: "Time to pay ran out" · Payment failed: "Your bank didn't approve it" · Cancelled: "Order cancelled" · Paid late, refunding: "Your payment came too late" · Refunded: "Refund complete" · Refund failed: "We couldn't send your refund" · Email not sent: "Paid, but no email".
+- Expired: "Time to pay ran out" · Payment failed: "Your bank didn't approve it" · Cancelled: "Order cancelled" · Paid late, refunding: "Your payment came too late" · Refunded: "Refund complete" · Refund failed: "We couldn't send your refund" · Email not sent: "Paid, but no email" · Create failed (Review page): "Something changed", button "Review again".
 
 ## Order history lines (T39i, newest first; other event types are not shown)
 - created "Order created" · payment_started "Payment started" · paid "Payment confirmed by bank" · paid_late "Payment arrived after the order closed" · failed "Payment failed" · cancelled "Order cancelled" · expired "Time to pay ran out" · email_sent "Confirmation email sent" · email_failed "Confirmation email not sent" · refund_requested "Refund requested" · refunded "Refunded" · refund_failed "Refund failed".

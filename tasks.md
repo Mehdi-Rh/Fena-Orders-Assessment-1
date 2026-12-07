@@ -288,7 +288,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 8: After the loop (human review)
 
-- [ ] T39: Make the web UI match the design (parent; full spec: docs/ui-spec.md)
+- [x] T39: Make the web UI match the design (parent; full spec: docs/ui-spec.md)
   - Decisions (7 Dec, ui-spec.md section 5): plain logo mark, fake bank in scope, add outcome titles, no refund-processing history line.
   - Why: on 7 Dec the running app was compared with docs/design/png. Colours, font, status words and colours match (tokens.css). The page layouts do not: the loop built screens from the task text, not from the pictures.
   - Rules: docs/ui-spec.md section 0 (PNG wins, 1280px desktop / 375px mobile, texts from labels.ts, keep disclaimer + Demo tools, no logic changes).
@@ -314,5 +314,5 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 - [x] T39g: 05b Back from bank. Design: Desktop-05b-Processing.png, M7. Spec: section 3/05b. Depends on: T39a
 - [x] T39h: 06 My orders table. Design: Desktop-06-Orders.png, M8. Spec: section 3/06. Data gap: itemCount + itemsSummary in GET /api/orders (pure function in shared). Depends on: T39a
 - [x] T39i: 07 Order detail + refund. Design: Desktop-07-Detail.png, M9. Spec: section 3/07. Data: history texts in labels.ts; refund-processing event per decision 4. Depends on: T39a
-- [ ] T39j: 08 States check. Design: Desktop-08-Messages.png. Spec: section 3/08 (13 states). Depends on: T39b to T39i
+- [x] T39j: 08 States check. Design: Desktop-08-Messages.png. Spec: section 3/08 (13 states). Depends on: T39b to T39i
   - Each screen task: "Done when" = screenshots side by side at 1280 and 375 checked by the human, 44px targets, E2E selectors updated (not weakened), `npm run test:local` green.

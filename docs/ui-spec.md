@@ -158,3 +158,18 @@ Task: **T39j** (build these inside the screen tasks; T39j is the final check of 
 ## 6. Task order
 T39a shared parts → T39k screenshot script → screens in flow order (T39b 01, T39c 02, T39d 03, T39e 04, T39f 05, T39g 05b, T39h 06, T39i 07) → T39j final check of the 08 states. One commit per task. Screens with a data gap (03, 06, 07) do the server part first, with its test, then the page.
 - Accessibility: buttons have names, the timer uses role="timer" and announces once a minute (Main.png note), colour is never the only signal (badge has text).
+
+## 7. Decisions taken during the build (7 Dec, to discuss)
+Mehdi asked to take the best option and note it. Each one is in context.md "Assumptions (open)" with REVIEW.
+
+| ID | Task | Decision in one line |
+|---|---|---|
+| A13 | T39b | Demo tip shows only after an unknown email (as in PNG 01); no card around the form on mobile. |
+| A14 | T39c | Product helper texts stay in ProductsPage (not status words); "Sold in X only" = the other currency; icons by product id; "+" becomes "Max N" at the limit. |
+| A15 | T39d/e | Discount shown incl. VAT so Items - Discount = Total on screen; new display-only fields in quote and order detail; E-05 checks the shown discount. |
+| A16 | T39f | Fake bank buttons use the design words; "Current ····4821" is one constant; on mobile the page h1 is for screen readers only. |
+| A17 | T39g | "15 minutes" stays as typed in status-labels.md; after the bank answers, the status word is the heading. |
+| A18 | T39h | My orders row actions (Pay, Waiting for bank, Try again, Start a new order, View); dates from serverNow in London time; empty state from 08. |
+| A19 | T39i | New words for history lines and outcome titles (labels.ts + status-labels.md); refund confirm says "Yes, refund" / "Keep order"; history newest first. |
+
+Known small gaps (left on purpose): mobile header says "Your order" where M4/M7/M9 show the order ref; no grey skeleton lines while loading (spinner + text instead); the Demo tools link in the footer is under the sticky bar on the mobile Products page (it is reachable on every other page).
