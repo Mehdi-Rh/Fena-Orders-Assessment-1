@@ -1,5 +1,6 @@
 // E2E runs against the TEST database with short timers, so nothing waits real minutes.
-const testDb = process.env.DATABASE_URL_TEST ?? "postgres://postgres:postgres@localhost:5432/orders_test";
+const testDb =
+  process.env.DATABASE_URL_TEST ?? "postgres://postgres:postgres@localhost:5432/orders_test";
 export const e2eEnv = {
   DATABASE_URL: testDb,
   DATABASE_URL_TEST: testDb,

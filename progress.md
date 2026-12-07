@@ -214,3 +214,7 @@
 ## T39e 04 Countdown (2026-12-07)
 - New pages/AwaitingPayment.tsx: OrderPayPage shows it while the order has the "pay" action; other statuses keep the old detail view until T39i. Order detail sends discountDisplayMinor (I-24) for "FURN20 saved you".
 - Timer: role="timer" with aria-live off + a hidden line that screen readers hear once a minute (Main.png note). "Ships later" badge comes from the product list. Mobile header title stays "Your order" (M4 shows the order ref: small gap, left as is).
+
+## T39f 05 Choose bank + fake bank (2026-12-07)
+- Choose bank: eyebrow, 560px column, bank card with chevron/spinner, header shows "Order REF · amount" (Layout BankOrderTag). "Already in progress" is a blue box (08).
+- Fake bank /authorise page: dark design with yellow test strip, payment box (amount, reference, DEMO_PAYER_ACCOUNT), 3 form buttons. Decisions in A16.

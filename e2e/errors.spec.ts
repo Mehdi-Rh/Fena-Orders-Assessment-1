@@ -1,8 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-const LEAKS = /stack|at .*\(.*:\d+|select |insert |postgres|syntax error|ECONN|node_modules|secret|password/i;
+const LEAKS =
+  /stack|at .*\(.*:\d+|select |insert |postgres|syntax error|ECONN|node_modules|secret|password/i;
 
-test("E-19 errors never show internals (no stack trace, no SQL) [N15, N23]", async ({ page, request }) => {
+test("E-19 errors never show internals (no stack trace, no SQL) [N15, N23]", async ({
+  page,
+  request,
+}) => {
   const bad = [
     await request.get("/api/orders/not-a-uuid"),
     await request.get("/api/orders/00000000-0000-4000-8000-000000000000"),

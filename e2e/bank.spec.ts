@@ -28,7 +28,7 @@ test("E-10 choose bank, leave pending, back shows Payment processing then slow t
 }) => {
   const id = await makeOrder(request);
   await goToBank(page, id);
-  await page.getByRole("button", { name: "Leave pending (no answer)" }).click();
+  await page.getByRole("button", { name: /^Leave pending/ }).click();
   await expect(page).toHaveURL(new RegExp(`/orders/${id}/return$`));
   await expect(page.getByRole("heading", { name: "Payment processing" })).toBeVisible();
   await expect(page.getByText("Your bank is taking longer than usual.")).toBeVisible();
@@ -40,7 +40,7 @@ test("E-23 bank slow: Cancel order closes the order, with the refund note [A08]"
 }) => {
   const id = await makeOrder(request);
   await goToBank(page, id);
-  await page.getByRole("button", { name: "Leave pending (no answer)" }).click();
+  await page.getByRole("button", { name: /^Leave pending/ }).click();
   await expect(page.getByText("Your bank is taking longer than usual.")).toBeVisible();
   await expect(
     page.getByText("If your bank takes the money after you cancel, we send it back automatically."),

@@ -168,8 +168,8 @@ export function ProductsPage() {
   return (
     <div className="flex w-full flex-col gap-4 pb-24 md:gap-6 md:pb-0">
       <div className="flex flex-wrap items-end justify-between gap-2">
-        {/* On mobile the header already says "Products" (M2), so only the VAT line shows. */}
-        <div className="hidden flex-col gap-2 md:flex">
+        {/* On mobile the header already says "Products" (M2): the title stays for screen readers only. */}
+        <div className="flex flex-col gap-2 max-md:sr-only">
           <Eyebrow>Shop</Eyebrow>
           <PageTitle>Products</PageTitle>
         </div>

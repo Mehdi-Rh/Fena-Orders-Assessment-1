@@ -15,7 +15,8 @@ async function checkScreen(page: Page) {
       if (box.width === 0 || box.height === 0) continue;
       // Links inside a sentence are exempt; nav and buttons must be big.
       if (el.tagName === "A" && getComputedStyle(el).display === "inline") continue;
-      if (box.height < 43.5) found.push(`${el.tagName} "${(el.textContent ?? "").trim().slice(0, 30)}" ${box.height}px`);
+      if (box.height < 43.5)
+        found.push(`${el.tagName} "${(el.textContent ?? "").trim().slice(0, 30)}" ${box.height}px`);
     }
     return found;
   });

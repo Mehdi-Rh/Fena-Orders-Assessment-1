@@ -30,7 +30,12 @@ describe("U-07 labels [F21, D-10]", () => {
   });
 
   it("U-07 processing with a slow bank offers cancel [A08]", () => {
-    const l = buildLabel({ ...base, paymentStatus: "processing", attemptStatus: "pending", bankSlow: true });
+    const l = buildLabel({
+      ...base,
+      paymentStatus: "processing",
+      attemptStatus: "pending",
+      bankSlow: true,
+    });
     expect(l.text).toBe("Payment processing");
     expect(l.actions).toEqual(["cancel"]);
   });

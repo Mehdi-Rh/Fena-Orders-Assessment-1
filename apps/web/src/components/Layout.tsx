@@ -1,6 +1,9 @@
 // Page frame: header, page, footer (docs/ui-spec.md section 2, design: header of every Desktop PNG,
 // Mobile.png M1-M9). Desktop and mobile headers are two blocks; CSS shows one of them.
+import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "react-router-dom";
+import { formatMoney } from "@orders/shared/src/money.ts";
+import { fetchOrder } from "../api.ts";
 import { useBasket } from "../basket.tsx";
 import { basketCount, headerFor } from "../header.ts";
 import { getSavedCustomer, getSavedEmail } from "../session.ts";
@@ -88,6 +91,22 @@ function BasketButton({ count }: { count: number }) {
   );
 }
 
+// Design 05: on the bank page the header shows only "Order K7Q2-9XFD · £402.36" on the right.
+function BankOrderTag({ pathname }: { pathname: string }) {
+  const id = pathname.match(/^\/orders\/([^/]+)\/bank$/)?.[1] ?? "";
+  const order = useQuery({
+    queryKey: ["order", id],
+    queryFn: () => fetchOrder(id),
+    enabled: id !== "",
+  }).data;
+  if (!order) return null;
+  return (
+    <span className="text-sm font-semibold text-slate">
+      Order {order.reference} · {formatMoney(order.totalMinor, order.currency)}
+    </span>
+  );
+}
+
 const navLinkClass = "flex min-h-11 items-center text-navy no-underline";
 
 export function Layout() {
@@ -126,6 +145,7 @@ export function Layout() {
               <BasketButton count={count} />
             </nav>
           )}
+          <BankOrderTag pathname={pathname} />
         </div>
 
         {/* Mobile (Mobile.png): logo or back arrow, page name, My orders + basket buttons. */}

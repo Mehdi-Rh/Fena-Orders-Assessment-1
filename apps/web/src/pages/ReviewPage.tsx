@@ -291,7 +291,7 @@ export function ReviewPage() {
         <div className="flex items-end justify-between gap-4">
           <div className="flex flex-col gap-2">
             <Eyebrow>Step 1 of 3 · Review</Eyebrow>
-            <div className="hidden md:block">
+            <div className="max-md:sr-only">
               <PageTitle>Review your order</PageTitle>
             </div>
           </div>

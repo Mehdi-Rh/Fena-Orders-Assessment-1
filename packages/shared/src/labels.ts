@@ -24,6 +24,10 @@ export interface OrderLabel {
   actions: Action[];
 }
 
+// The demo payer's bank account. Shown by the fake bank (design 05/M6) and in refund texts.
+// A real integration would get it from the bank; here it is one fixed demo value.
+export const DEMO_PAYER_ACCOUNT = "Current ····4821";
+
 function refundLabel(input: LabelInput): OrderLabel | null {
   const amount = input.refundAmountText;
   switch (input.refundStatus) {
@@ -31,7 +35,7 @@ function refundLabel(input: LabelInput): OrderLabel | null {
       return {
         text: "Refund requested",
         colour: "blue",
-        message: `We have your refund request for ${amount}. It goes to Current ····4821.`,
+        message: `We have your refund request for ${amount}. It goes to ${DEMO_PAYER_ACCOUNT}.`,
         actions: [],
       };
     case "processing":
@@ -65,7 +69,8 @@ function refundLabel(input: LabelInput): OrderLabel | null {
 function lateRefundLabel(input: LabelInput): OrderLabel | null {
   const inProgress = input.refundStatus === "requested" || input.refundStatus === "processing";
   if (input.refundReason !== "late_payment" || !inProgress) return null;
-  const closedBy = input.paymentStatus === "cancelled" ? "you cancelled the order" : "the order expired";
+  const closedBy =
+    input.paymentStatus === "cancelled" ? "you cancelled the order" : "the order expired";
   return {
     text: "Paid late, refunding",
     colour: "blue",

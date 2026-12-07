@@ -26,7 +26,7 @@ async function payAndLeavePending(page: Page, id: string) {
   await page.getByRole("button", { name: /Demo Bank/ }).click();
   await expect(page.getByRole("heading", { name: "Demo Bank" })).toBeVisible();
   const bankPaymentId = page.url().split("/").pop() as string;
-  await page.getByRole("button", { name: "Leave pending (no answer)" }).click();
+  await page.getByRole("button", { name: /^Leave pending/ }).click();
   await expect(page).toHaveURL(new RegExp(`/orders/${id}/return$`));
   return bankPaymentId;
 }

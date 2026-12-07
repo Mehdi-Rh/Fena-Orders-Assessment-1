@@ -21,9 +21,7 @@ async function resetMonitorStock() {
   await db.end();
 }
 
-test("E-03 prices include VAT in the customer currency [F1, D-10 #1]", async ({
-  page,
-}) => {
+test("E-03 prices include VAT in the customer currency [F1, D-10 #1]", async ({ page }) => {
   await openShop(page);
   // 24999 ex VAT + 20% = £299.99 (rounded half up)
   await expect(card(page, "Oak desk")).toContainText("£299.99");

@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import express from "express";
 import { z } from "zod";
-import { formatMoney, signWebhook } from "@orders/shared";
+import { DEMO_PAYER_ACCOUNT, formatMoney, signWebhook } from "@orders/shared";
 
 // Demo Bank: a simulator. State lives in memory and is lost on restart (spec section 9).
 
@@ -61,6 +61,47 @@ function escapeHtml(text: string): string {
 
 function page(title: string, body: string): string {
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(title)}</title></head><body style="font-family: sans-serif; max-width: 480px; margin: 2rem auto; padding: 0 1rem">${body}</body></html>`;
+}
+
+// T39f: design 05 right half / M6. Dark page, yellow "test only" strip, three plain HTML forms
+// (no JavaScript), each button at least 48px high.
+function authorisePage(payment: Payment): string {
+  const amount = escapeHtml(formatMoney(payment.amountMinor, payment.currency));
+  const button = (action: string, label: string, style: string) =>
+    `<form method="post" action="/authorise/${payment.id}/${action}"><button class="btn" style="${style}">${label}</button></form>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Demo Bank</title>
+<style>
+body{margin:0;min-height:100vh;background:#2B2F36;color:#fff;font-family:Montserrat,system-ui,sans-serif}
+.strip{background:#FFC94D;color:#2B2F36;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:8px}
+.top{display:flex;align-items:center;gap:12px;padding:24px;border-bottom:1px solid rgba(255,255,255,.1)}
+.logo{width:36px;height:36px;border-radius:50%;border:2px solid #fff;display:inline-flex;align-items:center;justify-content:center}
+h1{margin:0;font:700 18px Georgia,serif}
+main{max-width:560px;margin:0 auto;padding:36px 24px;display:flex;flex-direction:column;gap:22px}
+.from{display:flex;flex-direction:column;gap:8px}.soft{color:rgba(255,255,255,.75);font-size:14px}
+.box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+.row{display:flex;justify-content:space-between;gap:12px}
+.actions{display:flex;flex-direction:column;gap:12px}form{margin:0}
+.btn{width:100%;min-height:48px;border-radius:999px;font:600 15px Montserrat,system-ui,sans-serif;cursor:pointer}
+p.note{margin:0;font-size:13px;line-height:1.5;color:rgba(255,255,255,.7)}
+@media (max-width:480px){.strip{letter-spacing:1px;font-size:10.5px}}
+@media (min-width:768px){.top{padding:24px 48px}}
+</style></head><body>
+<div class="strip">Simulated bank · test only · no real money</div>
+<div class="top"><span class="logo" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M3 10h18L12 4z"/><path d="M6 10v8M12 10v8M18 10v8"/></svg></span><h1>Demo Bank</h1></div>
+<main>
+<div class="from"><span class="soft">Payment request from</span><b style="font-size:22px">Orders demo</b></div>
+<div class="box">
+<div class="row"><span class="soft">Amount</span><b style="font-size:20px">${amount}</b></div>
+<div class="row"><span class="soft">Reference</span><span>${escapeHtml(payment.reference)}</span></div>
+<div class="row"><span class="soft">From account</span><span>${escapeHtml(DEMO_PAYER_ACCOUNT)}</span></div>
+</div>
+<div class="actions">
+${button("approve", "Approve payment", "background:#fff;color:#2B2F36;border:0")}
+${button("decline", "Decline payment (fail)", "background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)")}
+${button("pending", "Leave pending (no answer yet)", "background:transparent;color:rgba(255,255,255,.85);border:1.5px dashed rgba(255,255,255,.35)")}
+</div>
+<p class="note">This page stands in for the customer's real bank. It sends a signed notification back to the shop.</p>
+</main></body></html>`;
 }
 
 export function createBank(options: BankOptions) {
@@ -149,18 +190,7 @@ export function createBank(options: BankOptions) {
       res.status(404).send(page("Demo Bank", "<p>Payment not found.</p>"));
       return;
     }
-    const button = (action: string, label: string) =>
-      `<form method="post" action="/authorise/${payment.id}/${action}" style="margin: 0.5rem 0"><button style="width: 100%; min-height: 44px; font-size: 16px">${label}</button></form>`;
-    res.send(
-      page(
-        "Demo Bank",
-        `<h1>Demo Bank</h1>
-<p>Merchant: Orders demo</p>
-<p>Amount: <strong>${escapeHtml(formatMoney(payment.amountMinor, payment.currency))}</strong></p>
-<p>Reference: ${escapeHtml(payment.reference)}</p>
-${button("approve", "Approve")}${button("decline", "Decline")}${button("pending", "Leave pending (no answer)")}`,
-      ),
-    );
+    res.send(authorisePage(payment));
   });
 
   app.post("/authorise/:id/:action", (req, res) => {

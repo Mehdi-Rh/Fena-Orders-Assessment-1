@@ -19,7 +19,10 @@ async function paidOrderPage(page: Page, request: APIRequestContext) {
   await page.goto(`/orders/${id}`);
 }
 
-test("E-15 refund: confirm text, requested, then Refunded [F17, F18]", async ({ page, request }) => {
+test("E-15 refund: confirm text, requested, then Refunded [F17, F18]", async ({
+  page,
+  request,
+}) => {
   await paidOrderPage(page, request);
   await page.getByRole("button", { name: "Request refund" }).click();
   await expect(
@@ -42,7 +45,9 @@ test("E-16 refund fails after retries: Refund failed, support text, never Refund
     await expect(page.getByText("Refund failed", { exact: true }).first()).toBeVisible({
       timeout: 30_000,
     });
-    await expect(page.getByText(/Our support team will email you within 1 working day/).first()).toBeVisible();
+    await expect(
+      page.getByText(/Our support team will email you within 1 working day/).first(),
+    ).toBeVisible();
     await expect(page.getByText("Refunded", { exact: true })).toHaveCount(0);
   } finally {
     await request.put("/api/dev/settings", { data: { refundsFail: false } });
