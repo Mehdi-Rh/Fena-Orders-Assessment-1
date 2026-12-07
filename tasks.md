@@ -285,3 +285,34 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Files: apps/*/Dockerfile, src/{api,worker}.ts
   - Depends on: T33
   - Done when: `node scripts/check-compose.mjs && npm run test:ci` passes (human checks `docker compose build` in the morning)
+
+## Phase 8: After the loop (human review)
+
+- [ ] T39: Make the web UI match the design (parent; full spec: docs/ui-spec.md)
+  - Decisions (7 Dec, ui-spec.md section 5): plain logo mark, fake bank in scope, add outcome titles, no refund-processing history line.
+  - Why: on 7 Dec the running app was compared with docs/design/png. Colours, font, status words and colours match (tokens.css). The page layouts do not: the loop built screens from the task text, not from the pictures.
+  - Rules: docs/ui-spec.md section 0 (PNG wins, 1280px desktop / 375px mobile, texts from labels.ts, keep disclaimer + Demo tools, no logic changes).
+  - Done when: T39a to T39j are done, `npm run test:local` and `npm run test:local:full` green.
+
+- [x] T39a: Shared parts (header, eyebrow, card, buttons, badge with dot, info boxes)
+  - Design: Main.png, header of every Desktop PNG, Mobile.png headers. Spec: ui-spec.md section 2
+  - Files: apps/web/src/components/*, index.css
+  - Includes: page frame (no vertical centring), footer with disclaimer + Demo tools, nav "Products" not "Shop", logo per decision 1
+  - Done when: header shows email chip + basket count; LabelBadge has a dot; screenshots match on 02 header at 1280/375
+
+- [ ] T39k: Screenshot script
+  - Spec: ui-spec.md section 4. Script makes one order per status through the API + Demo tools
+  - Files: e2e/ui-check.spec.ts, package.json (ui:check)
+  - Depends on: T39a
+  - Done when: `npm run ui:check` saves every screen at 1280 and 375 to test-results/ui-check/ (not in test:ci/test:full, no seed change)
+
+- [ ] T39b: 01 Email. Design: Desktop-01-Email.png, M1. Spec: section 3/01. Depends on: T39a
+- [ ] T39c: 02 Products. Design: Desktop-02-Products.png, M2. Spec: section 3/02. Depends on: T39a
+- [ ] T39d: 03 Review. Design: Desktop-03-Review.png, M3. Spec: section 3/03. Data gap: add discountMinor per line to the quote. Depends on: T39a
+- [ ] T39e: 04 Countdown. Design: Desktop-04-Countdown.png, M4. Spec: section 3/04. Depends on: T39a
+- [ ] T39f: 05 Choose bank + fake bank page. Design: Desktop-05-Bank.png, M5, M6. Spec: section 3/05. Depends on: T39a
+- [ ] T39g: 05b Back from bank. Design: Desktop-05b-Processing.png, M7. Spec: section 3/05b. Depends on: T39a
+- [ ] T39h: 06 My orders table. Design: Desktop-06-Orders.png, M8. Spec: section 3/06. Data gap: itemCount + itemsSummary in GET /api/orders (pure function in shared). Depends on: T39a
+- [ ] T39i: 07 Order detail + refund. Design: Desktop-07-Detail.png, M9. Spec: section 3/07. Data: history texts in labels.ts; refund-processing event per decision 4. Depends on: T39a
+- [ ] T39j: 08 States check. Design: Desktop-08-Messages.png. Spec: section 3/08 (13 states). Depends on: T39b to T39i
+  - Each screen task: "Done when" = screenshots side by side at 1280 and 375 checked by the human, 44px targets, E2E selectors updated (not weakened), `npm run test:local` green.

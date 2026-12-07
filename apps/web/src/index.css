@@ -16,12 +16,17 @@
   --color-red-fg: #a8221a;
   --color-blue-bg: #e6eefa;
   --color-blue-fg: #1d4a85;
+  --color-green-bg: #ddf7ee;
+  --color-grey-bg: #edefec;
+  --color-grey-fg: #454d57;
+  --color-danger-line: #edbdb8;
   --radius-card: 20px;
   --radius-input: 12px;
 }
 
 body {
   margin: 0;
+  font-variant-numeric: tabular-nums; /* Main.png: tabular numbers for money and timers */
   background: var(--color-surface);
   color: var(--color-navy);
   font-family: var(--font-sans);

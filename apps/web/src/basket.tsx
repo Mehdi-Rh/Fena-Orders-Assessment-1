@@ -1,6 +1,7 @@
 // The basket is just { productId: quantity }, kept in state and copied to localStorage (spec 10).
 // The server never trusts it: it re-checks prices and stock when the order is created.
-import { useEffect, useState } from "react";
+// One shared copy (React context) so the header badge and the pages always show the same count.
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 export type Basket = Record<string, number>;
 
@@ -15,7 +16,15 @@ function loadBasket(): Basket {
   }
 }
 
-export function useBasket() {
+type BasketApi = {
+  basket: Basket;
+  setQuantity: (productId: string, quantity: number) => void;
+  clearBasket: () => void;
+};
+
+const BasketContext = createContext<BasketApi | null>(null);
+
+export function BasketProvider({ children }: { children: ReactNode }) {
   const [basket, setBasket] = useState<Basket>(loadBasket);
 
   useEffect(() => {
@@ -34,5 +43,15 @@ export function useBasket() {
 
   const clearBasket = () => setBasket({});
 
-  return { basket, setQuantity, clearBasket };
+  return (
+    <BasketContext.Provider value={{ basket, setQuantity, clearBasket }}>
+      {children}
+    </BasketContext.Provider>
+  );
+}
+
+export function useBasket(): BasketApi {
+  const api = useContext(BasketContext);
+  if (!api) throw new Error("useBasket must be used inside <BasketProvider>");
+  return api;
 }

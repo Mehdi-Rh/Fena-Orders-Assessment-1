@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { startSession } from "../api.ts";
-import { getSavedEmail, saveEmail } from "../session.ts";
+import { getSavedEmail, saveCustomer, saveEmail } from "../session.ts";
 
 const looksLikeEmail = (text: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text);
 
@@ -22,8 +22,9 @@ export function EmailPage() {
     setError("");
     setChecking(true);
     try {
-      await startSession(trimmed);
+      const customer = await startSession(trimmed);
       saveEmail(trimmed);
+      saveCustomer(customer);
       navigate("/shop");
     } catch (err) {
       setError((err as Error).message);

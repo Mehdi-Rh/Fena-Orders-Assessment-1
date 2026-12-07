@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App.tsx";
 import { ApiError } from "./api.ts";
+import { BasketProvider } from "./basket.tsx";
 import "./index.css";
 
 // A 4xx answer (e.g. order not found) will not change if we ask again, so show it at once.
@@ -20,9 +21,11 @@ const queryClient = new QueryClient({
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <App />
-      </BrowserRouter>
+      <BasketProvider>
+        <BrowserRouter>
+          <App />
+        </BrowserRouter>
+      </BasketProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

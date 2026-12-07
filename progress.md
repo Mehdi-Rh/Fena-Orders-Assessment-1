@@ -186,3 +186,11 @@
 - `docker compose up --build` on an Intel Mac: all images build. Bug found: the fake-bank image crashed with "Cannot find package '@orders/shared'" (it signs webhooks with it). Fixed apps/fake-bank/Dockerfile like the server one: `npm ci --workspace @orders/shared` + copy packages/shared.
 - After the fix all 6 services are up (5 healthy, worker has no healthcheck by design). Checked by hand: web via nginx serves the app and proxies /api; order -> Pay -> authorise link uses localhost:4000 (A12) -> approve -> webhook to api:3000 -> Paid -> confirmation email in Mailpit.
 - Note: ports 1025/8025/5432 must be free (another project's containers used them).
+
+## T39 plan + T39a shared parts (2026-12-07)
+- UI fix split into T39a-k with a spec per screen: docs/ui-spec.md (screen map, rules, data gaps). Mehdi approved the 4 decisions: plain logo mark (no Fena logo in the app), fake bank page in scope, add outcome titles to status-labels.md, no "refund processing" history line.
+- Spec rule: approved texts (status-labels.md) and decisions win over the PNGs; PNGs decide layout. Frame = mockup: 1280px wide, 48px side padding.
+- T39a: new components/ui.tsx (buttonClass, inputClass, Eyebrow, PageTitle, Card, InfoBox, Spinner). LabelBadge has a dot. Layout: desktop header (Products, My orders, email chip "email · GB · GBP", basket button with count), mobile header (logo or back arrow, page title, My orders + basket icons), content starts at the top, footer keeps the T22 disclaimer + Demo tools.
+- Basket is now one shared React context (basket.tsx), so the header count and pages agree. Country + currency are saved next to the email at login, for the header chip only (server never reads them).
+- Header rules are pure functions in header.ts, unit test U-10 (added to test-plan.md). Root tsconfig now excludes apps/web (checked by its own tsconfig with JSX).
+- apps/web/public/logo.svg removed (no longer used; docs/design/logo.svg stays).

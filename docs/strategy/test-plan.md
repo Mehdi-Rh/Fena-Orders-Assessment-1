@@ -31,6 +31,7 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | U-07 | Given internal states / When mapped / Then the customer label and allowed actions match status-labels.md | F21, D-10 |
 | U-08 | Quantity 0, 100, negative, not a number -> refused | N11, D-07 #9 |
 | U-09 | Webhook check: wrong secret, wrong order, wrong amount -> refused | N14, D-06 |
+| U-10 | Given a basket and a route / When the header is built / Then the count = sum of quantities, and the mobile title and back link match the page (T39a) | UI, docs/ui-spec.md §2 |
 
 ### Integration (API + real Postgres): money risks only
 | ID | Story / Given / When / Then | Links |

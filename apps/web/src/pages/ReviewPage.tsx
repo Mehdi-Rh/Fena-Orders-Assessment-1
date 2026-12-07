@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { ApiError, createOrder, fetchProducts, fetchQuote } from "../api.ts";
-import { useBasket } from "../basket.ts";
+import { useBasket } from "../basket.tsx";
 import { getSavedEmail } from "../session.ts";
 
 export function ReviewPage() {

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { fetchProducts, type Product } from "../api.ts";
-import { useBasket } from "../basket.ts";
+import { useBasket } from "../basket.tsx";
 import { getSavedEmail } from "../session.ts";
 
 const buttonClass =

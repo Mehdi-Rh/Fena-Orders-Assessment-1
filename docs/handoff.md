@@ -67,7 +67,8 @@ Read this first in a new session. It says where the project is, what was done af
 
 1. GitHub billing lock: contact https://support.github.com (Billing). Then `gh run rerun 47674373565` and check CI.
 2. docs/ai-log.md: facts are filled; the personal "I asked / I decided" entries (L01...) are still to write.
-3. Interview prep: be ready to explain each module (see CLAUDE.md folders) and the A06/A08 decisions.
+3. **Next task: T39 (tasks.md, split into T39a-k), spec in docs/ui-spec.md.** Not started. Found on 7 Dec: colours/font match, page layouts do not.
+4. Interview prep: be ready to explain each module (see CLAUDE.md folders) and the A06/A08 decisions.
 
 ## 7. Quick commands
 
