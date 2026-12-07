@@ -221,3 +221,6 @@
 
 ## T39g 05b Back from bank (2026-12-07)
 - Centred 500px card: blue spinner, badge, "Welcome back. Waiting for your bank" with amount + ref, grey "You can close this page" box, View order. Slow: title + text from status-labels, A08 Cancel + note. Bank answered: status heading + coloured box + action. Decisions in A17.
+
+## T39h 06 My orders (2026-12-07)
+- One responsive list (grid areas): 6-column table in a card on desktop, one card per order on mobile (M8). Header row hidden from screen readers (aria-hidden), each cell still has its text. Decisions in A18.

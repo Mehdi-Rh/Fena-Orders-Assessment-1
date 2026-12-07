@@ -33,6 +33,8 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | U-09 | Webhook check: wrong secret, wrong order, wrong amount -> refused | N14, D-06 |
 | U-10 | Given a basket and a route / When the header is built / Then the count = sum of quantities, and the mobile title and back link match the page (T39a) | UI, docs/ui-spec.md §2 |
 | U-11 | Given a priced line with a coupon / When the discount is shown incl. VAT / Then price incl. VAT x qty - shown discount = line total; a line without a coupon shows 0 (T39d) | D-07, docs/ui-spec.md rule 2c |
+| U-12 | Given order lines / When summarised / Then itemCount = sum of quantities and itemsSummary = "first name ×qty, +n more" (T39h) | docs/ui-spec.md 06 |
+| U-13 | Given an order time and the server time / When shown in My orders / Then "Today, HH:MM" (London time), "Yesterday" or "2 Dec" (year added if not this year) (T39h) | docs/ui-spec.md 06, A06 |
 
 ### Integration (API + real Postgres): money risks only
 | ID | Story / Given / When / Then | Links |
@@ -54,6 +56,7 @@ Races: run two requests at the same time with `Promise.all` against the real DB.
 | I-21 | **Cancel while the bank is slow.** Processing order / customer cancels / Then refused before BANK_SLOW_NOTICE_SECONDS, allowed after (stock and coupon back); a later "completed" webhook makes an automatic late-payment refund | A08, F15 |
 | I-23 | **Quote display amounts (T39d).** Quote with a category coupon / Then each line has its price incl. VAT and the discount as shown incl. VAT (0 for lines the coupon skips), items - discount = total, and the coupon category is sent | docs/ui-spec.md 03 |
 | I-24 | **Order detail display discount (T39e).** Order with a 10% coupon / Then detail sends the discount as shown incl. VAT (price incl. VAT x qty - total); without a coupon 0 | A15 |
+| I-25 | **My orders items (T39h).** List of orders / Then each order has itemCount (sum of quantities) and itemsSummary ("name ×qty", ", +n more"), loaded in one query | docs/ui-spec.md 06 |
 | I-22 | **Pay-before time zone.** Order in winter and in summer / Then "Pay before" shows London time (UTC in winter, UTC+1 in summer) | A06 |
 
 ### E2E smoke (1 test)

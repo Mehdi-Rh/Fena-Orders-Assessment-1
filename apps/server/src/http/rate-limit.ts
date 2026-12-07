@@ -22,7 +22,11 @@ export function rateLimit(clock: Clock, maxPerMinute: number): RequestHandler {
     }
     entry.count += 1;
     if (entry.count > maxPerMinute) {
-      throw new HttpError(429, "too_many_requests", "Too many attempts. Please wait a minute and try again.");
+      throw new HttpError(
+        429,
+        "too_many_requests",
+        "Too many attempts. Please wait a minute and try again.",
+      );
     }
     next();
   };

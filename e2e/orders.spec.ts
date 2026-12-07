@@ -14,7 +14,7 @@ test("E-18 my orders: empty state, this email only, detail with history [F20, F2
   // ciara has no orders in the fresh test DB
   await signIn(page, "ciara.ie-gbp@example.com");
   await page.getByRole("link", { name: "My orders" }).click();
-  await expect(page.getByText("You have no orders yet.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
 
   const res = await request.post("/api/orders", {
     data: { email: "alice.gb@example.com", items: [{ productId: "chair-ergo", quantity: 1 }] },
@@ -23,7 +23,7 @@ test("E-18 my orders: empty state, this email only, detail with history [F20, F2
 
   // ciara still sees nothing of alice's order
   await page.reload();
-  await expect(page.getByText("You have no orders yet.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No orders yet" })).toBeVisible();
 
   await signIn(page, "alice.gb@example.com");
   await page.getByRole("link", { name: "My orders" }).click();
@@ -31,6 +31,8 @@ test("E-18 my orders: empty state, this email only, detail with history [F20, F2
   await expect(row).toContainText("Awaiting payment");
   await row.getByRole("link", { name: reference }).click();
   await expect(page).toHaveURL(new RegExp(`/orders/${id}$`));
-  await expect(page.getByTestId("order-event").first()).toContainText("Created");
+  // Design 04 (awaiting payment) has no history; the detail page (07) shows it once the order
+  // is closed, so cancel first. The page refreshes by itself.
   await request.post(`/api/orders/${id}/cancel`);
+  await expect(page.getByTestId("order-event").first()).toContainText("Created");
 });

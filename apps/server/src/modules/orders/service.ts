@@ -7,6 +7,7 @@ import {
   emailNote,
   formatMoney,
   priceOrder,
+  summariseItems,
   type BasketItem,
   type CouponCheck,
   type PricedOrder,
@@ -30,6 +31,7 @@ import {
   findOrderEvents,
   findOrderIdByKey,
   findOrderLines,
+  findLinesForOrders,
   findOrdersByCustomer,
   findProductsForCurrency,
   getStock,
@@ -351,7 +353,18 @@ export async function listOrders(db: Db, config: Config, clock: Clock, email: st
   const customer = await getCustomerOrFail(db, email);
   const now = clock.now();
   const orders = await findOrdersByCustomer(db, customer.id);
-  return { serverNow: now.toISOString(), orders: orders.map((order) => summary(order, config, now)) };
+  const lines = await findLinesForOrders(
+    db,
+    orders.map((order) => order.id),
+  );
+  return {
+    serverNow: now.toISOString(),
+    orders: orders.map((order) => ({
+      ...summary(order, config, now),
+      // T39h, design 06: "Oak desk ×2, +2 more" and "4 items".
+      ...summariseItems(lines.filter((line) => line.orderId === order.id)),
+    })),
+  };
 }
 
 // F20, F21: full detail. serverNow lets the browser show a countdown without trusting its own clock.
@@ -426,7 +439,8 @@ export async function cancelOrder(db: Db, config: Config, clock: Clock, orderId:
     // Re-read after the lock, so the slow-bank check uses the current status.
     const order = await findOrderById(tx, orderId);
     const allowed =
-      order?.paymentStatus === "pending" || (order !== null && isBankSlow(order, config, clock.now()));
+      order?.paymentStatus === "pending" ||
+      (order !== null && isBankSlow(order, config, clock.now()));
     if (!allowed) {
       throw new HttpError(
         409,

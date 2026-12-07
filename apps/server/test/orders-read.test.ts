@@ -109,6 +109,19 @@ describe("T10 list and detail", () => {
     }
   });
 
+  it("I-25 list sends itemCount and itemsSummary for every order [T39h]", async () => {
+    await request(app)
+      .post("/api/orders")
+      .send({ email: EMAIL_B, items: [{ productId: PRODUCT, quantity: 3 }] });
+    const res = await request(app).get(`/api/orders?email=${EMAIL_B}`);
+    expect(res.status).toBe(200);
+    for (const order of res.body.orders) {
+      expect(order.itemsSummary).toMatch(/^T10 Lamp ×\d+$/);
+      expect(order.itemCount).toBeGreaterThan(0);
+    }
+    expect(res.body.orders[0]).toMatchObject({ itemCount: 3, itemsSummary: "T10 Lamp ×3" });
+  });
+
   it("I-24 detail sends the discount as shown incl. VAT; no coupon = 0 [A15, T39e]", async () => {
     await db.query(
       `INSERT INTO coupons (customer_id, code, expired, discount_percentage, category)

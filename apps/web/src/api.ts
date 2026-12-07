@@ -141,13 +141,18 @@ export type OrderSummary = {
   reference: string;
   currency: string;
   totalMinor: number;
+  paymentStatus: string;
   createdAt: string;
+  itemCount: number; // design 06: "4 items"
+  itemsSummary: string; // design 06: "Oak desk ×2, +2 more"
   label: { text: string; colour: string; message: string };
   actions: string[];
 };
 
 export const fetchOrders = (email: string) =>
-  api<{ orders: OrderSummary[] }>(`/api/orders?email=${encodeURIComponent(email)}`);
+  api<{ serverNow: string; orders: OrderSummary[] }>(
+    `/api/orders?email=${encodeURIComponent(email)}`,
+  );
 
 export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
 

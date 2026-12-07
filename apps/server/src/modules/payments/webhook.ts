@@ -99,7 +99,8 @@ async function applyEvent(
     }
     return;
   }
-  const closedWithoutPayment = order.paymentStatus === "expired" || order.paymentStatus === "cancelled";
+  const closedWithoutPayment =
+    order.paymentStatus === "expired" || order.paymentStatus === "cancelled";
   if (closedWithoutPayment && event.type === "payment.completed") {
     if (canMove("attempt", attempt.status, "completed")) {
       await startLateRefund(tx, config, clock, event.orderId, attempt);

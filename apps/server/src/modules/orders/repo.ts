@@ -225,6 +225,20 @@ export async function findOrdersByCustomer(db: Db, customerId: string): Promise<
   return result.rows;
 }
 
+// T39h: the lines of many orders in ONE query (no query per order), for the My orders list.
+export async function findLinesForOrders(
+  db: Db,
+  orderIds: string[],
+): Promise<{ orderId: string; productName: string; quantity: number }[]> {
+  if (orderIds.length === 0) return [];
+  const result = await db.query<{ orderId: string; productName: string; quantity: number }>(
+    `SELECT order_id AS "orderId", product_name AS "productName", quantity
+       FROM order_lines WHERE order_id = ANY($1::uuid[]) ORDER BY product_name, product_id`,
+    [orderIds],
+  );
+  return result.rows;
+}
+
 export async function findOrderById(db: Db | Tx, orderId: string): Promise<OrderRow | null> {
   const result = await db.query<OrderRow>(`${ORDER_SELECT} WHERE o.id = $1`, [orderId]);
   return result.rows[0] ?? null;

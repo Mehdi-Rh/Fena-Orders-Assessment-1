@@ -1,19 +1,111 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link } from "react-router-dom";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import { formatMoney } from "@orders/shared/src/money.ts";
-import { fetchOrders, type OrderSummary } from "../api.ts";
-import { getSavedEmail } from "../session.ts";
+import { fetchOrders, tryAgain, type OrderSummary } from "../api.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
+import { buttonClass, Eyebrow, InfoBox, PageTitle, Spinner } from "../components/ui.tsx";
+import { createdText } from "../dates.ts";
+import { getSavedEmail } from "../session.ts";
 
-// Action shown at the end of each row. The server decides what is allowed (actions list).
-function rowAction(order: OrderSummary): { text: string } {
-  if (order.actions.includes("pay")) return { text: "Pay" };
-  if (order.actions.includes("try_again")) return { text: "Try again" };
-  return { text: "View" };
+// T39h: design 06 (Desktop-06-Orders.png, M8). One list: a table on desktop, cards on mobile.
+
+// Mobile: ref + total / date + items / badge + action. Desktop: 6 columns like the PNG table.
+const ROW_GRID =
+  "grid items-start gap-x-4 gap-y-2 [grid-template-areas:'ref_total'_'created_created'_'status_action'] grid-cols-[1fr_auto] md:grid-cols-[1.1fr_1fr_1.9fr_0.9fr_1.7fr_1.2fr] md:[grid-template-areas:'ref_created_items_total_status_action']";
+
+const itemsText = (count: number) => (count === 1 ? "1 item" : `${count} items`);
+
+function TryAgainButton({ orderId }: { orderId: string }) {
+  const navigate = useNavigate();
+  const retry = useMutation({
+    mutationFn: () => tryAgain(orderId),
+    onSuccess: (created) =>
+      navigate(`/orders/${created.id}`, {
+        state: { changes: created.changes.map((c) => c.message) },
+      }),
+  });
+  return (
+    <div className="flex flex-col items-end gap-1">
+      <button type="button" onClick={() => retry.mutate()} className={buttonClass("dark", "small")}>
+        {retry.isPending && <Spinner />}
+        Try again
+      </button>
+      {retry.isError && (
+        <span role="alert" className="max-w-56 text-right text-xs text-red-fg">
+          {retry.error.message}
+        </span>
+      )}
+    </div>
+  );
 }
 
-function createdText(iso: string): string {
-  return new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" });
+// The action at the end of each row. The server decides what is allowed (actions list).
+function RowAction({ order }: { order: OrderSummary }) {
+  const link = `/orders/${order.id}`;
+  if (order.actions.includes("pay")) {
+    return (
+      <Link to={link} className={buttonClass("primary", "small")}>
+        Pay
+      </Link>
+    );
+  }
+  if (order.paymentStatus === "processing") {
+    return <span className="min-h-11 content-center text-sm text-slate">Waiting for bank</span>;
+  }
+  if (order.actions.includes("try_again")) return <TryAgainButton orderId={order.id} />;
+  // Design 06 + status-labels.md: Expired and Cancelled offer a new order (PNG says "Start again").
+  if (order.label.text === "Expired" || order.label.text === "Cancelled") {
+    return (
+      <Link to="/shop" className={buttonClass("ghost", "small")}>
+        Start a new order
+      </Link>
+    );
+  }
+  return (
+    <Link to={link} className={buttonClass("ghost", "small")}>
+      View
+    </Link>
+  );
+}
+
+function OrderRow({ order, serverNow }: { order: OrderSummary; serverNow: string }) {
+  // "09:42 left" under the badge, from the server label message ("09:42 left. Pay before …").
+  const timeLeft = order.actions.includes("pay")
+    ? order.label.message.match(/^(\d\d:\d\d) left/)?.[1]
+    : undefined;
+  return (
+    <li
+      data-testid="order-row"
+      className={`${ROW_GRID} rounded-card border border-line bg-white p-4 md:rounded-none md:border-0 md:border-b md:px-6 md:py-4 md:last:border-b-0`}
+    >
+      <Link
+        to={`/orders/${order.id}`}
+        className="flex min-h-11 items-start font-bold text-navy no-underline [grid-area:ref] md:min-h-0"
+      >
+        {order.reference}
+      </Link>
+      <span className="text-sm text-slate [grid-area:created] md:text-[15px]">
+        {createdText(order.createdAt, serverNow)}
+        <span className="md:hidden"> · {itemsText(order.itemCount)}</span>
+      </span>
+      <span className="hidden text-[15px] [grid-area:items] md:block">{order.itemsSummary}</span>
+      <b className="text-right [grid-area:total]">
+        {formatMoney(order.totalMinor, order.currency)}
+      </b>
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 self-center [grid-area:status] md:flex-col md:items-start md:self-start">
+        <LabelBadge label={order.label} />
+        {timeLeft && (
+          <span className="text-sm font-semibold text-amber-fg">
+            <span className="md:hidden">· </span>
+            {timeLeft} left
+          </span>
+        )}
+      </span>
+      <span className="flex justify-end [grid-area:action]">
+        <RowAction order={order} />
+      </span>
+    </li>
+  );
 }
 
 export function OrdersPage() {
@@ -25,61 +117,74 @@ export function OrdersPage() {
     refetchInterval: 2000, // statuses change without the customer doing anything
   });
 
-  if (email === "") {
-    return (
-      <p>
-        Enter your email first. <Link to="/">Go to the email screen</Link>
-      </p>
-    );
-  }
+  if (email === "") return <Navigate to="/" replace />;
+
+  const heading = (
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <div className="flex flex-col gap-2 max-md:sr-only">
+        <Eyebrow>Account</Eyebrow>
+        <PageTitle>My orders</PageTitle>
+      </div>
+      <span className="text-[13px] text-slate md:text-sm">Orders for {email}</span>
+    </div>
+  );
+
   if (query.isError) {
     return (
-      <p role="alert" className="rounded-input bg-red-bg px-4 py-3 text-sm text-red-fg">
-        {query.error.message}
-      </p>
+      <div className="flex w-full flex-col gap-6">
+        {heading}
+        <InfoBox tone="red" role="alert">
+          {query.error.message}
+        </InfoBox>
+      </div>
     );
   }
-  if (!query.data) return <p className="text-slate">Loading your orders…</p>;
+  if (!query.data) {
+    return (
+      <div className="flex w-full flex-col gap-6">
+        {heading}
+        <p className="flex items-center gap-2 text-slate">
+          <Spinner />
+          Loading your orders…
+        </p>
+      </div>
+    );
+  }
 
-  const orders = query.data.orders;
+  const { orders, serverNow } = query.data;
   return (
-    <div className="flex w-full max-w-4xl flex-col gap-6">
-      <h1 className="m-0 text-3xl font-bold">My orders</h1>
-      <p className="m-0 text-slate">Orders for {email}</p>
-
+    <div className="flex w-full flex-col gap-4 md:gap-6">
+      {heading}
       {orders.length === 0 ? (
-        <div className="rounded-card border border-line bg-white p-6">
-          <p className="m-0 font-semibold">You have no orders yet.</p>
-          <Link to="/shop" className="font-semibold text-navy">
-            Start shopping
+        // Design 08 "No orders yet".
+        <div className="flex max-w-md flex-col items-start gap-2.5 rounded-card border border-line bg-white p-5">
+          <h2 className="m-0 text-[17px] font-bold">No orders yet</h2>
+          <p className="m-0 text-sm leading-normal text-slate">
+            Orders you create with {email} will appear here.
+          </p>
+          <Link to="/shop" className={buttonClass("primary", "small")}>
+            Browse products
           </Link>
         </div>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
-          {orders.map((order) => (
-            <li
-              key={order.id}
-              data-testid="order-row"
-              className="grid grid-cols-2 items-center gap-3 rounded-card border border-line bg-white p-5 md:grid-cols-[1.2fr_1.2fr_1fr_1.5fr_auto]"
-            >
-              <Link
-                to={`/orders/${order.id}`}
-                className="min-h-11 content-center font-bold text-navy"
-              >
-                {order.reference}
-              </Link>
-              <span className="text-sm text-slate">{createdText(order.createdAt)}</span>
-              <span className="font-semibold">{formatMoney(order.totalMinor, order.currency)}</span>
-              <LabelBadge label={order.label} />
-              <Link
-                to={`/orders/${order.id}`}
-                className="col-span-2 flex min-h-11 items-center justify-center rounded-full border-[1.5px] border-navy px-5 font-semibold text-navy no-underline md:col-span-1"
-              >
-                {rowAction(order).text}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="md:rounded-card md:border md:border-line md:bg-white">
+          <div
+            aria-hidden="true"
+            className={`${ROW_GRID} border-b border-line px-6 py-4 text-xs font-semibold tracking-[1px] text-slate uppercase max-md:hidden`}
+          >
+            <span className="[grid-area:ref]">Order</span>
+            <span className="[grid-area:created]">Created</span>
+            <span className="[grid-area:items]">Items</span>
+            <span className="text-right [grid-area:total]">Total</span>
+            <span className="[grid-area:status]">Status</span>
+            <span className="text-right [grid-area:action]">Action</span>
+          </div>
+          <ul className="m-0 flex list-none flex-col gap-3 p-0 md:gap-0">
+            {orders.map((order) => (
+              <OrderRow key={order.id} order={order} serverNow={serverNow} />
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   );

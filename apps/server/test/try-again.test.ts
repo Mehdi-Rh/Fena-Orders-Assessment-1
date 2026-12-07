@@ -72,9 +72,7 @@ describe("T20 try again", () => {
     expect(res.body.changes[0].message).toBe(
       "The T20 Lamp is now £12.00 (was £10.00). Please check the new total before you pay.",
     );
-    const row = await db.query("SELECT retry_of_order_id FROM orders WHERE id = $1", [
-      res.body.id,
-    ]);
+    const row = await db.query("SELECT retry_of_order_id FROM orders WHERE id = $1", [res.body.id]);
     expect(row.rows[0].retry_of_order_id).toBe(created.body.id);
   });
 
