@@ -12,14 +12,20 @@ function shortError(error: unknown): string {
   return text.slice(0, 500);
 }
 
+// Both come from config: RETRY_BASE_MS and JOB_LOCK_TIMEOUT_SECONDS.
+export interface JobTimings {
+  retryBaseMs: number;
+  lockTimeoutSeconds: number;
+}
+
 // Runs one due job. Returns false when there was nothing to do.
 export async function runNextJob(
   db: Db,
   clock: Clock,
   handlers: JobHandlers,
-  retryBaseMs: number,
+  timings: JobTimings,
 ): Promise<boolean> {
-  const job = await claimNext(db, clock);
+  const job = await claimNext(db, clock, timings.lockTimeoutSeconds);
   if (!job) return false;
 
   try {
@@ -33,7 +39,7 @@ export async function runNextJob(
     if (job.attempts + 1 >= job.maxAttempts) {
       await markFailed(db, job, message);
     } else {
-      await markRetry(db, clock, job, message, retryBaseMs);
+      await markRetry(db, clock, job, message, timings.retryBaseMs);
     }
   }
   return true;

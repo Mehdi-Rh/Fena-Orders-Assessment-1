@@ -9,6 +9,7 @@ import { seed } from "../src/db/seed.js";
 import { runNextJob } from "../src/modules/jobs/runner.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { createRefundHandler } from "../src/modules/refunds/handler.js";
+import { raceOnOrder } from "./helpers/race.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -37,6 +38,7 @@ const bank: BankClient = {
 };
 const app = createApp({ db, config, clock, bank });
 const handlers = { process_refund: createRefundHandler(db, clock, bank) };
+const timings = { retryBaseMs: 1, lockTimeoutSeconds: config.JOB_LOCK_TIMEOUT_SECONDS };
 
 const EMAIL = "t19-a@example.com";
 const PRODUCT = "t19-product";
@@ -112,7 +114,7 @@ describe("T19 refunds", () => {
     );
     expect(jobs.rowCount).toBe(1);
 
-    await runNextJob(db, clock, handlers, 1);
+    await runNextJob(db, clock, handlers, timings);
     const row = await refundRow(id);
     expect(row.status).toBe("refunded");
     expect(row.amount).toBe(1200); // GBP 10.00 + 20% VAT: the full paid total
@@ -122,6 +124,46 @@ describe("T19 refunds", () => {
     expect(stockAfter).toBe(stockBefore);
     const order = await db.query("SELECT payment_status FROM orders WHERE id = $1", [id]);
     expect(order.rows[0].payment_status).toBe("paid");
+  });
+
+  it("I-03 two refund requests at the same time: one refund, one job; the DB refuses a second refund row [F18, N9, D-05]", async () => {
+    const id = await paidOrder();
+    const results = await raceOnOrder(db, id, [
+      () =>
+        request(app)
+          .post(`/api/orders/${id}/refund`)
+          .then((res) => res),
+      () =>
+        request(app)
+          .post(`/api/orders/${id}/refund`)
+          .then((res) => res),
+    ]);
+    const answers = results.map((result) => {
+      if (result.status !== "fulfilled") throw result.reason;
+      return result.value;
+    });
+    expect(answers.map((res) => res.status)).toEqual([200, 200]);
+    expect(answers[1]!.body.refundId).toBe(answers[0]!.body.refundId);
+
+    const refunds = await db.query("SELECT 1 FROM refunds WHERE order_id = $1", [id]);
+    expect(refunds.rowCount).toBe(1);
+    const jobs = await db.query(
+      "SELECT 1 FROM jobs WHERE type = 'process_refund' AND payload->>'orderId' = $1",
+      [id],
+    );
+    expect(jobs.rowCount).toBe(1);
+
+    // Not only app code: the UNIQUE (order_id) constraint refuses a second refund row.
+    await expect(
+      db.query(
+        `INSERT INTO refunds (order_id, payment_attempt_id, amount_minor, currency, reason, status,
+                              created_at, updated_at)
+         SELECT order_id, id, amount_minor, currency, 'customer_request', 'requested', now(), now()
+           FROM payment_attempts WHERE order_id = $1`,
+        [id],
+      ),
+    ).rejects.toMatchObject({ code: "23505" });
+    await runNextJob(db, clock, handlers, timings);
   });
 
   it("I-03 refund of an unpaid order is refused", async () => {
@@ -141,7 +183,7 @@ describe("T19 refunds", () => {
       for (let i = 0; i < config.REFUND_MAX_ATTEMPTS; i += 1) {
         // Move the fake clock so the backed-off retry is due again.
         clock.set(new Date(clock.now().getTime() + 3_600_000));
-        expect(await runNextJob(db, clock, handlers, 1)).toBe(true);
+        expect(await runNextJob(db, clock, handlers, timings)).toBe(true);
         if (i < config.REFUND_MAX_ATTEMPTS - 1) {
           expect((await refundRow(id)).status).toBe("processing");
         }

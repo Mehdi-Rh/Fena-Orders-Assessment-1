@@ -9,7 +9,7 @@ Read this first in a new session. It says where the project is, what was done af
 | Tasks (tasks.md) | 38 / 38 done. M: T01-T33 · S: T34-T35 · C: T36-T38 |
 | Overnight loop | Finished (38 runs, logs/run-01..38.log). Not running. blockers.md is empty. |
 | Assumptions (context.md) | 12 / 12 approved by Mehdi on 6 Dec. None open. A06 and A08 were changed (see 3). |
-| Tests on the Mac | All green on 7 Dec: lint, typecheck, unit 58/58, integration 68/68, smoke 1/1. Full run (6 Dec): Playwright 29/29 desktop + 29/29 phone. |
+| Tests on the Mac | All green on 7 Dec (after the test review): lint, typecheck, unit + component 106, integration 92, smoke 2 (test:ci 35 s); test:full adds 7 desktop + 1 phone journeys (2 min 07 s). See docs/strategy/test-plan.md v2 and progress.md "Test review". New assumption A20 to approve. |
 | Docker | `docker compose up --build` works (6 Dec). Full flow checked by hand: pay -> bank approve -> webhook -> Paid -> email in Mailpit. |
 | GitHub | Pushed to https://github.com/Mehdi-Rh/Fena-Orders-Assessment-1 (public, branch main). |
 | GitHub CI | NOT run: "The job was not started because your account is locked due to a billing issue." Account-wide (other repos too, since Sep 2026). Needs GitHub Support. |

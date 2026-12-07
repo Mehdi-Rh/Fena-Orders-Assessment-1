@@ -50,7 +50,10 @@ async function main(): Promise<void> {
     }
     let didWork = false;
     try {
-      didWork = await runNextJob(db, realClock, handlers, config.RETRY_BASE_MS);
+      didWork = await runNextJob(db, realClock, handlers, {
+        retryBaseMs: config.RETRY_BASE_MS,
+        lockTimeoutSeconds: config.JOB_LOCK_TIMEOUT_SECONDS,
+      });
     } catch (error) {
       console.error("Job loop error:", error instanceof Error ? error.message : "unknown error");
     }

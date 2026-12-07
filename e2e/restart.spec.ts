@@ -30,6 +30,16 @@ async function makeOrder(request: APIRequestContext) {
   return ((await res.json()) as { id: string }).id;
 }
 
+// Confirmation emails for ONE order (subject has its reference). Other specs' emails can still
+// arrive while this test runs, so the total in Mailpit is not a safe count.
+async function emailsFor(request: APIRequestContext, orderId: string): Promise<number> {
+  const order = await request.get(`/api/orders/${orderId}`);
+  const { reference } = (await order.json()) as { reference: string };
+  const res = await request.get(`${MAILPIT}/api/v1/messages`);
+  const { messages } = (await res.json()) as { messages: { Subject: string }[] };
+  return messages.filter((m) => m.Subject === `Your order ${reference} is confirmed`).length;
+}
+
 async function orderStatus(request: APIRequestContext, id: string): Promise<string> {
   const res = await request.get(`/api/orders/${id}`);
   return ((await res.json()) as { paymentStatus: string }).paymentStatus;
@@ -60,21 +70,15 @@ test("E-21 worker restarted mid-flow: order still expires, email still sent [N4]
     const pendingId = await makeOrder(request);
     await new Promise((resolve) => setTimeout(resolve, 22_000)); // PAYMENT_WINDOW_SECONDS is 20
     expect(await orderStatus(request, pendingId)).toBe("pending");
-    const before = await request.get(`${MAILPIT}/api/v1/messages`);
-    expect(((await before.json()) as { total: number }).total).toBe(0);
+    expect(await emailsFor(request, paidId)).toBe(0);
 
     // Restart: the new worker finds both pieces of work in the database.
     worker = startWorker();
     await expect.poll(() => orderStatus(request, pendingId), { timeout: 30_000 }).toBe("expired");
-    await expect
-      .poll(
-        async () => {
-          const res = await request.get(`${MAILPIT}/api/v1/messages`);
-          return ((await res.json()) as { total: number }).total;
-        },
-        { timeout: 30_000 },
-      )
-      .toBe(1);
+    await expect.poll(() => emailsFor(request, paidId), { timeout: 30_000 }).toBe(1);
+    // Still one a few seconds later: the restarted worker did not send it twice.
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    expect(await emailsFor(request, paidId)).toBe(1);
   } finally {
     // Leave a worker running for the other specs; ours is stopped first.
     stopWorkers();

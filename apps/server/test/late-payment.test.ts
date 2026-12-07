@@ -8,6 +8,7 @@ import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { checkSilentBankOrders } from "../src/modules/payments/sweep.js";
+import { raceOnOrder } from "./helpers/race.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -90,6 +91,11 @@ async function status(id: string) {
   return o.rows[0].payment_status as string;
 }
 
+async function productStock() {
+  const p = await db.query("SELECT in_stock FROM products WHERE id = $1", [PRODUCT]);
+  return p.rows[0].in_stock as number;
+}
+
 async function refundsOf(id: string) {
   const r = await db.query("SELECT reason, status FROM refunds WHERE order_id = $1", [id]);
   return r.rows;
@@ -164,6 +170,42 @@ describe("T17 late payment and Timer 2", () => {
     await Promise.all([checkSilentBankOrders(db, config, clock, bank), sendCompleted(order)]);
     expect(await status(order.id)).toBe("paid");
     expect(await refundsOf(order.id)).toHaveLength(0);
+  });
+
+  it("I-07 race on separate DB connections: Timer 2 sweep vs completed webhook, only one outcome commits [N1, F15, D-01]", async () => {
+    // The bank still says "pending" to the sweep, so both outcomes are possible:
+    // webhook first = paid; sweep first = expired, then the webhook makes a late-payment refund.
+    bankStatus = "pending";
+    for (let round = 0; round < 3; round += 1) {
+      const stockBefore = await productStock();
+      const order = await processingOrder();
+      clock.advanceSeconds(config.BANK_WINDOW_SECONDS + 1);
+
+      const results = await raceOnOrder<unknown>(db, order.id, [
+        () => checkSilentBankOrders(db, config, clock, bank),
+        () => sendCompleted(order).then((res) => res.status),
+      ]);
+      expect(results.map((r) => r.status)).toEqual(["fulfilled", "fulfilled"]);
+
+      const events = await db.query<{ type: string }>(
+        "SELECT type FROM order_events WHERE order_id = $1 AND type IN ('paid', 'expired', 'paid_late')",
+        [order.id],
+      );
+      const types = events.rows.map((row) => row.type).sort();
+      const final = await status(order.id);
+      if (final === "paid") {
+        expect(types).toEqual(["paid"]);
+        expect(await refundsOf(order.id)).toHaveLength(0);
+        expect(await productStock()).toBe(stockBefore - 1); // sold: stock stays taken
+      } else {
+        expect(final).toBe("expired");
+        expect(types).toEqual(["expired", "paid_late"]);
+        expect(await refundsOf(order.id)).toEqual([
+          { reason: "late_payment", status: "requested" },
+        ]);
+        expect(await productStock()).toBe(stockBefore); // released once
+      }
+    }
   });
 
   it("I-07 bank unreachable: order stays processing until the bank answers", async () => {

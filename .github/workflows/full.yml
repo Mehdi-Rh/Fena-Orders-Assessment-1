@@ -1,6 +1,11 @@
 name: Full tests
 
-on: workflow_dispatch
+# test:full (all journeys, desktop + phone) is too slow for every push.
+# It runs every night, and by hand with the "Run workflow" button (e.g. before a release).
+on:
+  schedule:
+    - cron: "0 3 * * *" # 03:00 UTC every day
+  workflow_dispatch:
 
 jobs:
   test-full:

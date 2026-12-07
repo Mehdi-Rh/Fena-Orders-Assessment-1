@@ -54,7 +54,7 @@ N7 M Money and stock: refuse rather than guess (consistency first). Emails, hist
 
 ### Money
 N8 M Exact totals in minor units; calculation order and rounding rules written down. (R)
-N9 M Idempotent: Pay, Refund, and notifications processed twice = once.
+N9 M Idempotent: Pay, Refund, and notifications use at-least-once processing + idempotent handlers: doing the same thing twice has the same result as doing it once. A worker can send an email and crash before marking it done, so handlers must be safe to run twice.
 
 ### Security and privacy
 N10 M Server calculates all amounts; never trust client prices or statuses.

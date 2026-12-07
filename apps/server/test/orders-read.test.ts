@@ -58,11 +58,17 @@ const create = (email: string) =>
     .send({ email, items: [{ productId: PRODUCT, quantity: 2 }] });
 
 describe("T10 list and detail", () => {
-  it("list shows only this email's orders, newest first [F20]", async () => {
+  it("I-31 customer isolation: the list shows only this email's orders, newest first [F20]", async () => {
     const first = await create(EMAIL_A);
     clock.advanceSeconds(1);
     const second = await create(EMAIL_A);
-    await create(EMAIL_B);
+    const other = await create(EMAIL_B);
+
+    const listB = await request(app).get("/api/orders").query({ email: EMAIL_B });
+    const idsB = listB.body.orders.map((o: { id: string }) => o.id);
+    expect(idsB).toContain(other.body.id);
+    expect(idsB).not.toContain(first.body.id);
+    expect(idsB).not.toContain(second.body.id);
 
     const res = await request(app).get("/api/orders").query({ email: EMAIL_A });
     expect(res.status).toBe(200);

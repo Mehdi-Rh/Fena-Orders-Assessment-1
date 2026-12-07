@@ -24,4 +24,6 @@ flowchart LR
 | Mailpit | Email provider | Simulated | Real (e.g. SES) |
 | Monitoring | Logs, metrics, alerts | Basic logs | Add |
 
+Jobs (emails, refunds): **at-least-once processing + idempotent handlers**, not "exactly once". A worker can send an email and crash before it marks the job done; another worker then takes the job again after JOB_LOCK_TIMEOUT_SECONDS. So every handler must be safe to run twice: the email handler skips an email already sent, the refund handler sends the same refundId (the bank's idempotency key), and the DB has UNIQUE constraints (one refund per order, one payment attempt per order, webhook event ids). Known limit: a crash right after SMTP accepted the mail can send one extra email.
+
 Scale later: read replicas for lists, real queue (SQS/RabbitMQ), split workers by job type, cache catalogue.

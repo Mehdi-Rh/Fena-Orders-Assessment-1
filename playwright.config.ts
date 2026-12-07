@@ -7,17 +7,31 @@ const run = (file: string) => `node --import tsx ${file}`;
 export default defineConfig({
   testDir: "e2e",
   testMatch: "**/*.spec.ts",
-  // T39k: the screenshot script only runs through `npm run ui:check` (it checks nothing).
-  testIgnore: process.env.UI_CHECK ? [] : ["**/ui-check.spec.ts"],
   globalSetup: "./e2e/global-setup.ts",
   globalTeardown: "./e2e/global-teardown.ts",
   fullyParallel: false,
   workers: 1,
   use: { baseURL: "http://localhost:5173", channel: "chromium" },
+  // 10 browser journeys in all (docs/strategy/test-plan.md). Rules and screens are checked by
+  // unit, component and API tests instead, which are faster and fail more clearly.
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] } },
+    // test:ci, every push: the 2 smoke journeys.
+    { name: "smoke", testMatch: "**/smoke.spec.ts", use: { ...devices["Desktop Chrome"] } },
+    // test:full: the other journeys at desktop size.
+    {
+      name: "desktop",
+      testIgnore: [
+        "**/smoke.spec.ts",
+        "**/mobile.spec.ts",
+        // T39k: the screenshot script only runs through `npm run ui:check` (it checks nothing).
+        ...(process.env.UI_CHECK ? [] : ["**/ui-check.spec.ts"]),
+      ],
+      use: { ...devices["Desktop Chrome"] },
+    },
+    // test:full: one phone-size smoke journey (E-20).
     {
       name: "phone",
+      testMatch: "**/mobile.spec.ts",
       use: { ...devices["Desktop Chrome"], viewport: { width: 375, height: 700 }, hasTouch: true },
     },
   ],

@@ -107,7 +107,10 @@ ${button("pending", "Leave pending (no answer yet)", "background:transparent;col
 export function createBank(options: BankOptions) {
   const doFetch = options.fetchFn ?? fetch;
   const payments = new Map<string, Payment>();
-  const state = { refundsFail: false, refundsReceived: [] as unknown[] };
+  const state = {
+    refundsFail: false,
+    refundsReceived: [] as Array<z.infer<typeof refundSchema>>,
+  };
   // Webhook sends run in the background (the customer must not wait for retries). Tests await these.
   const inflight = new Set<Promise<void>>();
 
@@ -222,7 +225,10 @@ export function createBank(options: BankOptions) {
       res.status(500).json({ error: "refund_failed" });
       return;
     }
-    state.refundsReceived.push(parsed.data);
+    // Like a real bank, refundId is an idempotency key: the same refund sent again is not paid
+    // twice. The shop may resend it after its worker stopped mid-refund (I-28).
+    const seen = state.refundsReceived.some((r) => r.refundId === parsed.data.refundId);
+    if (!seen) state.refundsReceived.push(parsed.data);
     res.json({ ok: true });
   });
 

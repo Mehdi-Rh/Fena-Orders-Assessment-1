@@ -86,7 +86,7 @@ describe("T13 expiry sweep", () => {
     expect(await expireDueOrders(db, clock)).toBe(0);
   });
 
-  it("I-13 two sweeps at once expire each order exactly once [N1, N4]", async () => {
+  it("I-13 two sweeps at once: each order is expired once [N1, N4]", async () => {
     for (let i = 0; i < 3; i++) {
       const res = await request(app).post("/api/orders").send({ email: EMAIL, items });
       expect(res.status).toBe(201);

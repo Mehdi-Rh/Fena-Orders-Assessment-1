@@ -52,6 +52,7 @@
 ## D-08 Architecture (LOCKED 5 Dec)
 - Modular monolith: one codebase, two programs (API, worker). Stateless API behind a load balancer.
 - PostgreSQL = source of truth AND queue (outbox table, workers use FOR UPDATE SKIP LOCKED). Later: SQS/RabbitMQ.
+- Jobs (added 7 Dec, A20): at-least-once processing + idempotent handlers. A job still "running" after JOB_LOCK_TIMEOUT_SECONDS (5 min) belonged to a worker that stopped, so another worker takes it again; that stopped try counts as a failed try. Handlers must be safe to run twice: email skips an email already sent; refund resends the same refundId (the bank's idempotency key). Tests I-28, I-34, I-37, I-38, I-39.
 - Expiry: worker sweeps every 30 s (Timer 1 and Timer 2). Survives restarts.
 - Fake bank service sends signed webhooks; Mailpit simulates email (viewable inbox).
 - Local: docker compose (web, api, worker, postgres, fake-bank, mailpit).

@@ -1,5 +1,7 @@
 name: CI
 
+# Every push: lint, typecheck, unit + component, integration (real Postgres), 2 E2E smoke journeys.
+# test:ci prints its own time at the end ("test:ci:steps: passed in 1m 05s").
 on: push
 
 jobs:

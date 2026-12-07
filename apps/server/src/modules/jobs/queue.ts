@@ -18,6 +18,7 @@ interface JobRow {
   id: number;
   type: JobType;
   payload: Record<string, unknown>;
+  status: "pending" | "running";
   attempts: number;
   max_attempts: number;
 }
@@ -47,19 +48,51 @@ export async function enqueue(
 }
 
 // Takes the oldest due job and marks it running. SKIP LOCKED: two workers never get the same row.
-export async function claimNext(db: Db, clock: Clock): Promise<Job | null> {
+// Jobs are processed AT LEAST ONCE: a job still "running" after lockTimeoutSeconds belongs to a
+// worker that stopped (crash, restart), so it is taken again (I-28). Handlers must be safe to run
+// twice. The stopped try counts as a failed try, so a job that always kills the worker ends as
+// failed instead of looping forever (I-39).
+export async function claimNext(
+  db: Db,
+  clock: Clock,
+  lockTimeoutSeconds: number,
+): Promise<Job | null> {
   const now = clock.now();
+  const stuckBefore = new Date(now.getTime() - lockTimeoutSeconds * 1000);
   return withTransaction(db, async (tx) => {
     const found = await tx.query<JobRow>(
-      `SELECT id, type, payload, attempts, max_attempts FROM jobs
-       WHERE status = 'pending' AND run_after <= $1
+      `SELECT id, type, payload, status, attempts, max_attempts FROM jobs
+       WHERE (status = 'pending' AND run_after <= $1)
+          OR (status = 'running' AND locked_at <= $2)
        ORDER BY run_after, id
        LIMIT 1
        FOR UPDATE SKIP LOCKED`,
-      [now],
+      [now, stuckBefore],
     );
     const row = found.rows[0];
     if (!row) return null;
+
+    if (row.status === "running") {
+      row.attempts += 1;
+      if (row.attempts >= row.max_attempts) {
+        await tx.query(
+          `UPDATE jobs SET status = 'failed', attempts = $2, last_error = 'worker stopped',
+             locked_at = NULL
+           WHERE id = $1`,
+          [row.id, row.attempts],
+        );
+        console.error("ALERT support: job failed, the worker stopped during every try", {
+          jobId: row.id,
+          type: row.type,
+        });
+        return null; // the worker looks again on its next loop
+      }
+      await tx.query("UPDATE jobs SET attempts = $2, last_error = 'worker stopped' WHERE id = $1", [
+        row.id,
+        row.attempts,
+      ]);
+    }
+
     await tx.query("UPDATE jobs SET status = 'running', locked_at = $2 WHERE id = $1", [
       row.id,
       now,

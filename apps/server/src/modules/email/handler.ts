@@ -110,9 +110,20 @@ async function recordAttempt(
   });
 }
 
+// Jobs are processed at least once, so the same job can run again (e.g. the worker sent the email,
+// then stopped before it marked the job done). Already sent = nothing to do (I-34).
+async function alreadySent(db: Db, orderId: string): Promise<boolean> {
+  const result = await db.query<{ status: string }>(
+    "SELECT status FROM emails WHERE order_id = $1",
+    [orderId],
+  );
+  return result.rows[0]?.status === "sent";
+}
+
 export function createEmailHandler(db: Db, clock: Clock, transport: MailTransport): JobHandler {
   return async (job: Job) => {
     const orderId = String(job.payload.orderId);
+    if (await alreadySent(db, orderId)) return;
     const isFinal = job.attempts + 1 >= job.maxAttempts;
     try {
       // Simulator switch: behaves like a temporary mail server outage.

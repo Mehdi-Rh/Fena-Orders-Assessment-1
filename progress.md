@@ -232,3 +232,10 @@
 ## T39j 08 states check + T39 done (2026-12-07)
 - Checked all 13 states of design 08: 12 were built inside the screen tasks; added the "Something changed" card (badge Error, title from labels.ts CREATE_FAILED_TITLE, navy "Review again") on Review. Loading uses spinner + text, no skeleton lines (noted gap in ui-spec section 7).
 - `npm run test:local:full` green: unit 65, integration 71, smoke 1, E2E 29 desktop + 29 phone. Decisions to discuss: ui-spec.md section 7 (A13-A19).
+
+## Test review + bug fixes (2026-12-07, outside the loop)
+- External LLM review of the test plan. New integration tests I-26..I-40 (crash, restart, race, rollback, isolation, errors) with a real-race helper (apps/server/test/helpers/race.ts); I-03, I-04, I-07 made stronger.
+- They found 3 bugs, fixed after Mehdi approved the plan (A20): stuck "running" jobs are taken again after JOB_LOCK_TIMEOUT_SECONDS (new config, default 300); the email handler skips an email already sent; Pay on a closed order is 409 cannot_pay. The fake bank ignores a repeated refundId.
+- New dev dependencies: @testing-library/react, @testing-library/dom, jsdom. Why: the review asked for React component tests (C-01..C-06) to replace slow E2E rule checks; Testing Library is the standard for Vitest + React, jsdom gives a browser-like DOM without a browser. Root package.json, like vitest. package-lock: the npm 11.5 bug dropped lightningcss entries again; restored from the old lockfile and checked with `npm ci`.
+- E2E: 10 journeys (2 smoke in test:ci, 7 desktop + 1 phone in test:full); the moved checks are listed in test-plan.md. test:ci prints its time (scripts/timed.mjs): 35 s. test:full: 2 min 07 s. full.yml also runs every night.
+- Green: unit + component 106, integration 92, smoke 2, E2E 8.

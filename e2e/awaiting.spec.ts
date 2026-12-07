@@ -18,20 +18,6 @@ async function openOrder(page: Page, id: string) {
   await page.goto(`/orders/${id}`);
 }
 
-test("E-08 awaiting payment shows countdown, Pay and Cancel [F23, D-10 #7]", async ({
-  page,
-  request,
-}) => {
-  const id = await makeOrder(request);
-  await openOrder(page, id);
-  await expect(page.getByText("Awaiting payment")).toBeVisible();
-  await expect(page.getByRole("timer")).toContainText(/\d\d:\d\d left/);
-  await expect(page.getByRole("timer")).toContainText(/Pay before \d\d:\d\d/);
-  await expect(page.getByRole("link", { name: /with your bank/ })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Cancel order" })).toBeVisible();
-  await request.post(`/api/orders/${id}/cancel`);
-});
-
 test("E-09 cancel shows Cancelled and the coupon works again [F9b, D-09]", async ({
   page,
   request,

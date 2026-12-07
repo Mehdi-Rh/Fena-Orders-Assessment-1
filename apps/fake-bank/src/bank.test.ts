@@ -91,10 +91,13 @@ describe("fake bank", () => {
     await request(bank.app).get(`/payments/${id}`).expect(200, { status: "completed" });
   });
 
-  it("refunds work, and fail with 500 when the mode is on", async () => {
+  it("refunds work once per refundId, and fail with 500 when the mode is on", async () => {
     const bank = setup((async () => new Response("ok")) as unknown as typeof fetch);
     const refund = { bankPaymentId: "p", amountMinor: 100, currency: "GBP", refundId: "r1" };
     await request(bank.app).post("/refunds").send(refund).expect(200);
+    // Same refundId again (the shop retried): answered OK, paid only once.
+    await request(bank.app).post("/refunds").send(refund).expect(200);
+    expect(bank.state.refundsReceived).toHaveLength(1);
     await request(bank.app)
       .post("/control/refunds-fail")
       .send({ refundsFail: true })

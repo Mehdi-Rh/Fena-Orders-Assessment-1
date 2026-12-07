@@ -38,8 +38,12 @@ async function startAttempt(db: Db, config: Config, clock: Clock, orderId: strin
     const order = await lockOrderForPay(tx, orderId);
     if (!order) throw new HttpError(404, "order_not_found", "We couldn't find that order.");
 
+    // "Already in progress" only while the bank is working on it. A closed order (paid, failed,
+    // expired, cancelled) is refused below, even if it has an attempt (I-27).
     const existing = await findAttemptStatus(tx, orderId);
-    if (existing) return { kind: "existing" as const, existing };
+    if (existing && order.paymentStatus === "processing") {
+      return { kind: "existing" as const, existing };
+    }
 
     const now = clock.now();
     if (order.paymentStatus !== "pending") {
