@@ -1,17 +1,17 @@
 // No login in this demo: the email lives in localStorage (spec 10).
-// Country and currency are kept next to it only to show "email · GB · GBP" in the header.
+// Country, currency and VAT rate are kept next to it only for display ("email · GB · GBP", "20% VAT").
 // The server never reads them from the browser: it looks the customer up by email each time.
 const KEY = "orders-demo-email";
 const CUSTOMER_KEY = "orders-demo-customer";
 
-export type SavedCustomer = { deliveryCountry: string; currency: string };
+export type SavedCustomer = { deliveryCountry: string; currency: string; vatRateBp?: number };
 
 export const getSavedEmail = (): string => localStorage.getItem(KEY) ?? "";
 export const saveEmail = (email: string) => localStorage.setItem(KEY, email);
 
 export function saveCustomer(customer: SavedCustomer) {
-  const { deliveryCountry, currency } = customer;
-  localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ deliveryCountry, currency }));
+  const { deliveryCountry, currency, vatRateBp } = customer;
+  localStorage.setItem(CUSTOMER_KEY, JSON.stringify({ deliveryCountry, currency, vatRateBp }));
 }
 
 export function getSavedCustomer(): SavedCustomer | null {

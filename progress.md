@@ -202,3 +202,7 @@
 ## T39b 01 Email (2026-12-07)
 - Card 440px / padding 40 / title 26px from the mockup, centred on desktop (md:my-auto), no card on mobile (M1). Spinner + "Checking…" while loading. Demo tip only after an unknown email (A13, to review).
 - Checked with e2e/email.spec.ts + smoke (desktop + phone) and lint/typecheck; full test:local:full runs at the end of T39.
+
+## T39c 02 Products (2026-12-07)
+- New components/ProductIcon.tsx (tile colour by category, icon by product id). Cards: tile + name + price + Add/stepper + stock line; mint 2px border when in basket. Navy bar sticks to the bottom on mobile. Decisions in A14.
+- products/mobile/review E2E green on desktop + phone; no selector had to change.
