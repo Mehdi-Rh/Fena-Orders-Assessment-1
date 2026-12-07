@@ -85,6 +85,7 @@ Set 2 + these E2E tests. One test per flow or state on the design (status-labels
 | E-21 | Restart the worker mid-flow -> pending order still expires / email still sent | N4 |
 | E-22 | Seed loads with one command; app starts from a fresh clone | D1, N21 |
 | E-23 | Bank slow: "Cancel order" shows with the refund note; clicking it shows "Cancelled" | A08 |
+| E-24 | Screenshot run (`npm run ui:check`, not in test:ci/test:full): every screen and order state at 1280 and 375 saved to test-results/ui-check/ for a human to compare with docs/design/png | T39k, docs/ui-spec.md section 4 |
 
 ## Rules for the overnight loop
 - A task is "done" only when its own tests pass **and** `npm run test:ci` is green.

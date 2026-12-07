@@ -194,3 +194,7 @@
 - Basket is now one shared React context (basket.tsx), so the header count and pages agree. Country + currency are saved next to the email at login, for the header chip only (server never reads them).
 - Header rules are pure functions in header.ts, unit test U-10 (added to test-plan.md). Root tsconfig now excludes apps/web (checked by its own tsconfig with JSX).
 - apps/web/public/logo.svg removed (no longer used; docs/design/logo.svg stays).
+
+## T39k screenshot script (2026-12-07)
+- `npm run ui:check` (e2e/ui-check.spec.ts, test E-24) starts local services and saves 50 pictures (25 screens/states x 1280 + 375) to test-results/ui-check/ in about 1.5 min. Orders are made via the API + fake bank, never via page clicks, so page text changes do not break it.
+- Skipped by playwright.config.ts unless UI_CHECK=1, so test:e2e / test:full do not run it. Note: Playwright empties test-results/ at the start of every run, so run ui:check again after other E2E runs.

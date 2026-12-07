@@ -27,7 +27,8 @@
     "setup:local": "playwright install chromium",
     "services": "node scripts/local-services.mjs",
     "test:local": "node scripts/local-services.mjs npm run test:ci",
-    "test:local:full": "node scripts/local-services.mjs npm run test:full"
+    "test:local:full": "node scripts/local-services.mjs npm run test:full",
+    "ui:check": "UI_CHECK=1 node scripts/local-services.mjs playwright test e2e/ui-check.spec.ts --project=desktop"
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",

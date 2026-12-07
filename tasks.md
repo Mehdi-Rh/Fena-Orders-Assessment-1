@@ -300,7 +300,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Includes: page frame (no vertical centring), footer with disclaimer + Demo tools, nav "Products" not "Shop", logo per decision 1
   - Done when: header shows email chip + basket count; LabelBadge has a dot; screenshots match on 02 header at 1280/375
 
-- [ ] T39k: Screenshot script
+- [x] T39k: Screenshot script
   - Spec: ui-spec.md section 4. Script makes one order per status through the API + Demo tools
   - Files: e2e/ui-check.spec.ts, package.json (ui:check)
   - Depends on: T39a
