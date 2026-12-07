@@ -198,3 +198,7 @@
 ## T39k screenshot script (2026-12-07)
 - `npm run ui:check` (e2e/ui-check.spec.ts, test E-24) starts local services and saves 50 pictures (25 screens/states x 1280 + 375) to test-results/ui-check/ in about 1.5 min. Orders are made via the API + fake bank, never via page clicks, so page text changes do not break it.
 - Skipped by playwright.config.ts unless UI_CHECK=1, so test:e2e / test:full do not run it. Note: Playwright empties test-results/ at the start of every run, so run ui:check again after other E2E runs.
+
+## T39b 01 Email (2026-12-07)
+- Card 440px / padding 40 / title 26px from the mockup, centred on desktop (md:my-auto), no card on mobile (M1). Spinner + "Checking…" while loading. Demo tip only after an unknown email (A13, to review).
+- Checked with e2e/email.spec.ts + smoke (desktop + phone) and lint/typecheck; full test:local:full runs at the end of T39.

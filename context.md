@@ -7,7 +7,7 @@ Every run reads these entries before coding and follows the open ones.
 
 ## Assumptions (open)
 
-(none)
+A13 | made in T39b | design 01 shows the demo tip only in the "Unknown email" state; the built app showed it always | design wins (ui-spec rule 1) | the blue demo tip with alice.gb@ / brian.ie@ shows only after a server error (unknown email); wrong format = red border + red text under the input; on mobile the form has no card (M1) | follows the PNG; the README also lists the demo emails | E-02 | REVIEW: Mehdi to approve or change
 
 ## Assumptions (checked)
 

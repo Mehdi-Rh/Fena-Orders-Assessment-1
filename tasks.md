@@ -306,7 +306,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
   - Depends on: T39a
   - Done when: `npm run ui:check` saves every screen at 1280 and 375 to test-results/ui-check/ (not in test:ci/test:full, no seed change)
 
-- [ ] T39b: 01 Email. Design: Desktop-01-Email.png, M1. Spec: section 3/01. Depends on: T39a
+- [x] T39b: 01 Email. Design: Desktop-01-Email.png, M1. Spec: section 3/01. Depends on: T39a
 - [ ] T39c: 02 Products. Design: Desktop-02-Products.png, M2. Spec: section 3/02. Depends on: T39a
 - [ ] T39d: 03 Review. Design: Desktop-03-Review.png, M3. Spec: section 3/03. Data gap: add discountMinor per line to the quote. Depends on: T39a
 - [ ] T39e: 04 Countdown. Design: Desktop-04-Countdown.png, M4. Spec: section 3/04. Depends on: T39a
