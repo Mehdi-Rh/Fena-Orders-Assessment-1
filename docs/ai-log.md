@@ -14,9 +14,14 @@ Write one entry when something interesting happens (good or bad). 2-5 lines each
 - Requirements v1 -> v3 with 5 AI reviewer roles (Fena reviewer, Fintech CTO, PM, Security, Open Banking expert). Prompts: docs/strategy (review-prompt*.md in my notes).
 - Rejected feedback: "a failed attempt should not fail the order" (CTO/PM). Kept one attempt per order. Why: D-02.
 - Design review by AI (score 6/10) -> v0.2: Cancel order found, became D-09.
-- Overnight loop: spec.md + tasks.md + PROMPT.md, one fresh Claude process per task in Docker. What worked / what I had to fix in the morning: <fill>
-- Morning review: bugs or bad choices the loop made, and how I found them (tests, reading code, running the app): <fill>
+- Overnight loop: spec.md + tasks.md + PROMPT.md, one fresh Claude process per task in Docker. What worked: 38 runs, 38/38 tasks committed, no blockers, every task kept `npm run test:ci` green. What I had to fix in the morning: see the next line.
+- Morning review (6 Dec): bugs or bad choices the loop made, and how I found them:
+  - "Pay before HH:MM" was in UTC, 1 hour wrong in UK/IE summer time. Found by reviewing assumption A06. Fixed: Europe/London time, test I-22.
+  - No way out when the bank never answers (A08): order stuck in "processing" and holding stock. Found by reviewing A08. My design: Cancel button after the slow notice + automatic late-payment refund (D-09 exception), tests I-21, E-23.
+  - Fake-bank Docker image crashed ("Cannot find package '@orders/shared'"). The loop had no Docker, so nobody ran it. Found by running `docker compose up --build`. Fixed in apps/fake-bank/Dockerfile.
+  - seed.test.ts failed sometimes: it counted ALL customers in a test DB shared with other test files. Found by running the tests on my Mac. Fixed: count only the 3 seed customers.
+  - Tests could not run on my Intel Mac without Docker (Homebrew no longer ships Intel builds). Added `npm run test:local` (embedded Postgres + Mailpit binary in ./.local).
 
 ## Loop facts to fill in the morning
-- Runs: <n> · Tasks done: <n> · Blocked: <n> · Open assumptions: <n>
-- Assumptions the loop made (context.md) that I kept / changed:
+- Runs: 38 · Tasks done: 38 · Blocked: 0 · Open assumptions: 0 (12 reviewed on 6 Dec)
+- Assumptions the loop made (context.md) that I kept / changed: kept A01-A05, A07, A09-A12 as built; changed A06 (London time) and A08 (Cancel while the bank is slow).

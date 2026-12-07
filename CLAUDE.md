@@ -1,6 +1,7 @@
 # CLAUDE.md: project rules
 
 Always read context.md before coding.
+Current status and what happened after the overnight loop: docs/handoff.md (read it first in a new session).
 
 ## What this is
 Orders module take-home (Node/TS API + worker, React web, PostgreSQL, fake bank, Mailpit). Full spec: spec.md. Tasks: tasks.md.

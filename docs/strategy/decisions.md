@@ -60,6 +60,7 @@
 - Customer can cancel an order only while it is "Awaiting payment" (Timer 1 running, no payment started).
 - Cancel = order status "cancelled", stock and coupon released at once (same release code as expiry). No money involved.
 - Not allowed once Pay was clicked (payment processing) or after paid (then use Refund).
+- **Exception, changed 6 Dec (A08):** once the bank has been silent longer than BANK_SLOW_NOTICE_SECONDS (2 min) since Pay, the customer MAY cancel a processing order (state table: processing -> cancelled). The "taking longer" box shows "Cancel order" + "If your bank takes the money after you cancel, we send it back automatically." If the bank later says completed, the late-payment refund (D-01) sends the money back. Why: if the bank never answers, the order would stay "processing" forever and hold stock; the customer decides, and money is never kept for a cancelled order. Tests I-21, E-23.
 - Counters: abandoned +1 (same as expired/failed).
 - Why: orders are immutable (D-07 #7), and an open order holds the coupon (D-04). Without Cancel, a customer who wants to change something is blocked for 10 minutes ("coupon already used in another open order"). Found by the external design review.
 - Standard: Shopify and Amazon let customers cancel unpaid / not yet processed orders.
