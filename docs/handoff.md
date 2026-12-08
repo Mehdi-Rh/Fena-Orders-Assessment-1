@@ -12,7 +12,7 @@ Read this first in a new session. It says where the project is, what was done af
 | Tests on the Mac | All green on 7 Dec (after the test review): lint, typecheck, unit + component 106, integration 92, smoke 2 (test:ci 35 s); test:full adds 7 desktop + 1 phone journeys (2 min 07 s). See docs/strategy/test-plan.md v2 and progress.md "Test review". New assumption A20 to approve. |
 | Docker | `docker compose up --build` works (6 Dec). Full flow checked by hand: pay -> bank approve -> webhook -> Paid -> email in Mailpit. |
 | GitHub | Pushed to https://github.com/Mehdi-Rh/Fena-Orders-Assessment-1 (public, branch main). |
-| GitHub CI | NOT run: "The job was not started because your account is locked due to a billing issue." Account-wide (other repos too, since Sep 2026). Needs GitHub Support. |
+| GitHub CI | NOT run: "The job was not started because your account is locked due to a billing issue." Account-wide (other repos too, since Sep 2026). Needs GitHub Support. The workflows themselves are fixed (commit 3cabd5c, 7 Dec): CI Postgres now creates `orders_test`. Checked with `act` on the Mac: test:ci green in 42 s. |
 
 ## 2. Commits after the loop (newest last)
 
@@ -23,6 +23,7 @@ Read this first in a new session. It says where the project is, what was done af
 | ff8be61 | All remaining assumptions approved as built |
 | ac7a505 | Fake-bank Docker image fixed (missing @orders/shared) |
 | (this one) | This handoff, D-09 exception, ai-log facts |
+| 3cabd5c | CI fix: Postgres service creates `orders_test` (ci.yml + full.yml) |
 
 ## 3. Changes made after the loop (why + where)
 
@@ -65,7 +66,7 @@ Read this first in a new session. It says where the project is, what was done af
 
 ## 6. What is left (for Mehdi)
 
-1. GitHub billing lock: contact https://support.github.com (Billing). Then `gh run rerun 47674373565` and check CI.
+1. GitHub billing lock: contact https://support.github.com (Billing). Then `gh run rerun 47906097295` (the first run with the CI fix; the older run 47674373565 has the old workflow and would fail) and check CI.
 2. docs/ai-log.md: facts are filled; the personal "I asked / I decided" entries (L01...) are still to write.
 3. **T39 UI match (7 Dec): built, T39a-k done.** Review the 7 decisions taken during the build (context.md A13-A19, list in docs/ui-spec.md section 7), and look at the pictures: `npm run ui:check` saves every screen at 1280 and 375 to test-results/ui-check/ (Docker app stopped first). The Docker images show the new UI only after `docker compose up --build`.
 4. Interview prep: be ready to explain each module (see CLAUDE.md folders) and the A06/A08 decisions.

@@ -239,3 +239,8 @@
 - New dev dependencies: @testing-library/react, @testing-library/dom, jsdom. Why: the review asked for React component tests (C-01..C-06) to replace slow E2E rule checks; Testing Library is the standard for Vitest + React, jsdom gives a browser-like DOM without a browser. Root package.json, like vitest. package-lock: the npm 11.5 bug dropped lightningcss entries again; restored from the old lockfile and checked with `npm ci`.
 - E2E: 10 journeys (2 smoke in test:ci, 7 desktop + 1 phone in test:full); the moved checks are listed in test-plan.md. test:ci prints its time (scripts/timed.mjs): 35 s. test:full: 2 min 07 s. full.yml also runs every night.
 - Green: unit + component 106, integration 92, smoke 2, E2E 8.
+
+## CI fix: test database (2026-12-07, outside the loop)
+- Bug: the CI Postgres service only created `orders`, but the integration and E2E tests use `orders_test`, so test:ci could not run on GitHub.
+- ci.yml + full.yml: the Postgres service now creates `orders_test` (DATABASE_URL points there too); the db:migrate step is gone (the test setup resets and migrates `orders_test` itself); Mailpit got a health check. No app or test code changed.
+- Checked with `act` (the CI job in Docker on the Mac, fresh empty Postgres): all steps green, test:ci 42 s. GitHub itself still does not start jobs (billing lock, see docs/handoff.md).
