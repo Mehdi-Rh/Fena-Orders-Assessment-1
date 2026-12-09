@@ -1,7 +1,7 @@
 # CLAUDE.md: project rules
 
 Always read context.md before coding.
-Current status and what happened after the overnight loop: docs/handoff.md (read it first in a new session).
+Current status and what happened after the overnight loop: docs/for-ai/handoff.md (read it first in a new session).
 
 ## What this is
 Orders module take-home (Node/TS API + worker, React web, PostgreSQL, fake bank, Mailpit). Full spec: spec.md. Tasks: tasks.md.
@@ -29,9 +29,9 @@ apps/server (src/api.ts, src/worker.ts, src/modules/<name>/{routes,service,repo}
 5. Server computes all amounts and statuses. Ignore any price/total/status sent by the client.
 6. Validate every input with Zod at the route. Errors: `{error:{code,message}}`, friendly text, no stack traces, no SQL, no secrets, no unneeded personal data in logs.
 7. Config only via src/config.ts (env, Zod-validated). No secrets in code. `.env` never committed.
-8. Customer texts come from packages/shared/src/labels.ts and must match docs/design/status-labels.md word for word.
+8. Customer texts come from packages/shared/src/labels.ts and must match docs/for-ai/design/status-labels.md word for word.
 9. Small functions, clear names, a short comment on WHY for any non-obvious rule (link the requirement ID, e.g. `// D-03: stock back on expiry, not on refund`).
 10. Tests: name starts with the test-plan ID (`I-01 last item [N3]`). Integration tests use the real Postgres test DB, not mocks. Never skip, delete or weaken a test to get green.
-11. Web: follow docs/design/png and docs/design/mockups; tokens from docs/design/tokens.css; no disabled buttons (show a short text); mobile first, 44px touch targets.
+11. Web: follow docs/for-ai/design/png and docs/for-ai/design/mockups; tokens from docs/for-ai/design/tokens.css; no disabled buttons (show a short text); mobile first, 44px touch targets.
 12. Keep `npm run test:ci` fast: heavy E2E goes in test:full, not test:ci.
 13. Commit only through the loop instructions (PROMPT.md). Never git push.

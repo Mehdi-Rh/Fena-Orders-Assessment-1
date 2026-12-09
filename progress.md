@@ -95,7 +95,7 @@
 - Jobs/emails lists show the latest 50 (newest first). dev.test.ts resets both settings to false at the end, so a future test that toggles them in parallel could flake.
 
 ## T22
-- Added apps/web (Vite + React 19 + Router + TanStack Query + Tailwind v4, tokens imported from docs/design/tokens.css), `api.ts` client (throws `ApiError` with the server message), `session.ts` (email in localStorage), Layout (logo, "Orders demo", not-official line, nav) and the Email page (client format check, server 404 text shown, "Checking…" while loading). `/shop` is a placeholder for T23. `typecheck` now also checks apps/web.
+- Added apps/web (Vite + React 19 + Router + TanStack Query + Tailwind v4, tokens imported from docs/for-ai/design/tokens.css), `api.ts` client (throws `ApiError` with the server message), `session.ts` (email in localStorage), Layout (logo, "Orders demo", not-official line, nav) and the Email page (client format check, server 404 text shown, "Checking…" while loading). `/shop` is a placeholder for T23. `typecheck` now also checks apps/web.
 - playwright.config.ts (desktop + 375px phone, short-timer env, starts api, worker, fake-bank, web on the TEST db), e2e/global-setup.ts (db:reset + db:seed). `npm run test:e2e:smoke` runs email.spec.ts for now (E-01 comes in T28). See A10.
 - Next run: Playwright needs `channel: "chromium"` already set; use `getByRole`/`getByLabel` in specs. Web pages live in apps/web/src/pages.
 
@@ -188,12 +188,12 @@
 - Note: ports 1025/8025/5432 must be free (another project's containers used them).
 
 ## T39 plan + T39a shared parts (2026-12-07)
-- UI fix split into T39a-k with a spec per screen: docs/ui-spec.md (screen map, rules, data gaps). Mehdi approved the 4 decisions: plain logo mark (no Fena logo in the app), fake bank page in scope, add outcome titles to status-labels.md, no "refund processing" history line.
+- UI fix split into T39a-k with a spec per screen: docs/for-ai/ui-spec.md (screen map, rules, data gaps). Mehdi approved the 4 decisions: plain logo mark (no Fena logo in the app), fake bank page in scope, add outcome titles to status-labels.md, no "refund processing" history line.
 - Spec rule: approved texts (status-labels.md) and decisions win over the PNGs; PNGs decide layout. Frame = mockup: 1280px wide, 48px side padding.
 - T39a: new components/ui.tsx (buttonClass, inputClass, Eyebrow, PageTitle, Card, InfoBox, Spinner). LabelBadge has a dot. Layout: desktop header (Products, My orders, email chip "email · GB · GBP", basket button with count), mobile header (logo or back arrow, page title, My orders + basket icons), content starts at the top, footer keeps the T22 disclaimer + Demo tools.
 - Basket is now one shared React context (basket.tsx), so the header count and pages agree. Country + currency are saved next to the email at login, for the header chip only (server never reads them).
 - Header rules are pure functions in header.ts, unit test U-10 (added to test-plan.md). Root tsconfig now excludes apps/web (checked by its own tsconfig with JSX).
-- apps/web/public/logo.svg removed (no longer used; docs/design/logo.svg stays).
+- apps/web/public/logo.svg removed (no longer used; docs/for-ai/design/logo.svg stays).
 
 ## T39k screenshot script (2026-12-07)
 - `npm run ui:check` (e2e/ui-check.spec.ts, test E-24) starts local services and saves 50 pictures (25 screens/states x 1280 + 375) to test-results/ui-check/ in about 1.5 min. Orders are made via the API + fake bank, never via page clicks, so page text changes do not break it.
@@ -243,4 +243,4 @@
 ## CI fix: test database (2026-12-07, outside the loop)
 - Bug: the CI Postgres service only created `orders`, but the integration and E2E tests use `orders_test`, so test:ci could not run on GitHub.
 - ci.yml + full.yml: the Postgres service now creates `orders_test` (DATABASE_URL points there too); the db:migrate step is gone (the test setup resets and migrates `orders_test` itself); Mailpit got a health check. No app or test code changed.
-- Checked with `act` (the CI job in Docker on the Mac, fresh empty Postgres): all steps green, test:ci 42 s. GitHub itself still does not start jobs (billing lock, see docs/handoff.md).
+- Checked with `act` (the CI job in Docker on the Mac, fresh empty Postgres): all steps green, test:ci 42 s. GitHub itself still does not start jobs (billing lock, see docs/for-ai/handoff.md).

@@ -1,7 +1,7 @@
 # spec.md: Orders module (Fena take-home)
 
 One file with everything that was decided. If this file and the code disagree, this file wins.
-Source docs (more detail, same decisions): docs/strategy/requirements.md (F*, N*, D* IDs), docs/strategy/decisions.md (D-01..D-10), docs/strategy/test-plan.md (U-*, I-*, E-* IDs), docs/strategy/architecture.md, docs/design/ (screens, tokens, labels).
+Source docs (more detail, same decisions): docs/for-ai/strategy/requirements.md (F*, N*, D* IDs), docs/for-ai/strategy/decisions.md (D-01..D-10), docs/for-ai/strategy/test-plan.md (U-*, I-*, E-* IDs), docs/for-ai/strategy/architecture.md, docs/for-ai/design/ (screens, tokens, labels).
 
 ## 1. Goal
 An e-commerce **Orders module**. Customers and products already exist (seed data). A customer:
@@ -18,7 +18,7 @@ Out of scope: login/sign-up/roles, customer and product management, partial refu
 - Worker: separate Node program (same codebase as API) for timers, emails, refunds.
 - Fake bank: separate small Express app (own port), with simple server-rendered HTML pages.
 - Email: Nodemailer (SMTP) -> Mailpit (local fake inbox, UI on :8025).
-- Web: React 19 + Vite + TypeScript + React Router + TanStack Query + Tailwind CSS v4 (theme from docs/design/tokens.css).
+- Web: React 19 + Vite + TypeScript + React Router + TanStack Query + Tailwind CSS v4 (theme from docs/for-ai/design/tokens.css).
 - Tests: Vitest (unit + integration with Supertest on a REAL Postgres test DB), Playwright (E2E, Chromium, desktop + one phone size).
 - Lint/format: ESLint + Prettier. Typecheck: `tsc --noEmit`.
 
@@ -131,7 +131,7 @@ One coupon per order. Held at order creation (atomic `UPDATE coupons SET held_by
 - `POST /webhooks/bank`
 - `GET /health` (api: DB reachable)
 - Dev only (ENABLE_DEV_ENDPOINTS): `GET /api/dev/jobs`, `GET /api/dev/emails`, `GET/PUT /api/dev/settings`.
-Labels + actions are computed on the server from packages/shared/src/labels.ts (one place, matches docs/design/status-labels.md exactly) and returned to the web.
+Labels + actions are computed on the server from packages/shared/src/labels.ts (one place, matches docs/for-ai/design/status-labels.md exactly) and returned to the web.
 
 ## 9. Fake bank (apps/fake-bank, "Demo Bank")
 - `POST /payments` -> {bankPaymentId, authoriseUrl}. `GET /payments/:id` -> {status}. `POST /refunds` -> 200 ok or 500 when refunds_fail mode is on.
@@ -139,12 +139,12 @@ Labels + actions are computed on the server from packages/shared/src/labels.ts (
 - `GET /` control panel: list payments, buttons "Send completed webhook now" (late payment demo), "Send same webhook again" (duplicate demo), toggle "Refunds fail".
 - Stores state in memory (it is a simulator; documented).
 
-## 10. Web app (apps/web). Follow docs/design/png/*.png and docs/design/mockups/*.html closely.
-Header: docs/design/logo.svg + "Orders demo" + small line "Take-home demo for Fena by Mehdi · not an official Fena product". Nav: Shop, My orders, basket count.
+## 10. Web app (apps/web). Follow docs/for-ai/design/png/*.png and docs/for-ai/design/mockups/*.html closely.
+Header: docs/for-ai/design/logo.svg + "Orders demo" + small line "Take-home demo for Fena by Mehdi · not an official Fena product". Nav: Shop, My orders, basket count.
 Screens: 01 Email · 02 Products (cards, currency, labels, qty, basket) · 03 Review (lines, coupon field + messages, discount, "Includes VAT 20% (GB) £x", total, Create order) · 04 Awaiting payment ("09:42 left, pay before 14:52" from server deadline, Pay with bank, Cancel order) · 05 Choose your bank (Demo Bank + "other banks in a real integration", QR on desktop) -> redirect to fake bank · 05b Back from bank / Payment processing ("taking longer" text after BANK_SLOW_NOTICE_SECONDS) · 06 My orders (list on desktop, cards on mobile, empty state) · 07 Order detail (label, message, actions, lines, totals, refund timeline, email note, event history) · 08 Messages/states · Simulator page `/simulator` (outbox jobs, emails, toggles; link to Mailpit + fake bank) marked "demo tools".
 Rules: status texts from API `label`; amounts formatted from minor units with Intl.NumberFormat; order detail refetches every 2 s while not final (so "Expired" appears without refresh); no disabled buttons, show short text instead; loading state on submit (one click = one request); 44px+ touch targets, 14px+ text; works at 375px, 768px, 1280px. Email is kept in localStorage (no login). Accessible: labels on inputs, focus ring, role="status" for live messages.
 
-## 11. Tests (from docs/strategy/test-plan.md; test names start with the ID, e.g. `I-01 last item [N3]`)
+## 11. Tests (from docs/for-ai/strategy/test-plan.md; test names start with the ID, e.g. `I-01 last item [N3]`)
 - `npm run test:unit` (Vitest, packages/shared + server pure code): U-01..U-09.
 - `npm run test:int` (Vitest + Supertest + real Postgres on DATABASE_URL_TEST, migrated fresh, injected clock): I-01..I-14. Races with `Promise.all`.
 - `npm run test:e2e:smoke` (Playwright): E-01.
@@ -159,4 +159,4 @@ Never skip, delete or weaken a test to get green.
 `seed/customers.json` and `seed/products.json` follow the brief's structures exactly (camelCase, prices in minor units ex-VAT). No real data was provided (Mehdi confirmed 5 Dec): T03 creates sample data that covers: GB+GBP, IE+EUR, IE+GBP customers; expired coupon; category and null-category coupons; a product without EUR price; stock 0 with and without allowSellingWhenOutOfStock; low stock (2-3); at least 8 products in furniture, electronics and null category. `npm run db:seed` upserts (safe to run twice).
 
 ## 14. Docs the loop must NOT write
-Mehdi writes himself: Technical decisions & assumptions, Production readiness, AI-usage write-up (docs/ai-log.md is his log), architecture diagram text. The loop only writes README setup/run section and code comments.
+Mehdi writes himself: Technical decisions & assumptions, Production readiness, AI-usage write-up (docs/for-ai/ai-log.md is his log), architecture diagram text. The loop only writes README setup/run section and code comments.

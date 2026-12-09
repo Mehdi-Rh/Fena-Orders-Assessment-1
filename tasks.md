@@ -3,7 +3,7 @@
 Status: [ ] to do · [x] done · [!] blocked.
 Priority (MoSCoW): **M** = Must (the brief fails without it) · **S** = Should (clear value, cheap) · **C** = Could (bonus, only if time).
 Order = Musts first, then Shoulds, then Coulds, and each task only needs earlier tasks. If the loop stops early, what is missing is the least important part.
-IDs in brackets link to spec.md / docs/strategy (F*, N*, D-*, U-*, I-*, E-*).
+IDs in brackets link to spec.md / docs/for-ai/strategy (F*, N*, D-*, U-*, I-*, E-*).
 Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 1: Foundation (M)
@@ -47,7 +47,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 - [x] T06: State table, labels and actions
   - Priority: M
-  - What: states.ts with assertMove for order payment_status, attempt, refund (spec 6). labels.ts: from (payment_status, attempt, refund, email) -> {text, colour, message, actions}, texts word for word from docs/design/status-labels.md.
+  - What: states.ts with assertMove for order payment_status, attempt, refund (spec 6). labels.ts: from (payment_status, attempt, refund, email) -> {text, colour, message, actions}, texts word for word from docs/for-ai/design/status-labels.md.
   - Files: packages/shared/src/{states,labels}.ts + tests
   - Depends on: T01
   - Done when: `npm run test:unit` passes with U-06, U-07
@@ -165,7 +165,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 - [x] T22: Web setup, layout and Email screen
   - Priority: M
-  - What: Vite + React + Router + TanStack Query + Tailwind v4 with tokens from docs/design/tokens.css, Montserrat. Header with docs/design/logo.svg, "Orders demo", the "not an official Fena product" line, nav. API client. Screen 01 Email. Playwright config: Chromium desktop + phone (375px), webServer starts api, worker, fake-bank, web with short-timer env (PAYMENT_WINDOW_SECONDS=20, BANK_WINDOW_SECONDS=15, BANK_SLOW_NOTICE_SECONDS=3, SWEEP_INTERVAL_MS=1000, RETRY_BASE_MS=200), global setup resets + seeds the test DB. Run `npx playwright install chromium` if browsers are missing.
+  - What: Vite + React + Router + TanStack Query + Tailwind v4 with tokens from docs/for-ai/design/tokens.css, Montserrat. Header with docs/for-ai/design/logo.svg, "Orders demo", the "not an official Fena product" line, nav. API client. Screen 01 Email. Playwright config: Chromium desktop + phone (375px), webServer starts api, worker, fake-bank, web with short-timer env (PAYMENT_WINDOW_SECONDS=20, BANK_WINDOW_SECONDS=15, BANK_SLOW_NOTICE_SECONDS=3, SWEEP_INTERVAL_MS=1000, RETRY_BASE_MS=200), global setup resets + seeds the test DB. Run `npx playwright install chromium` if browsers are missing.
   - Files: apps/web/*, playwright.config.ts, e2e/global-setup.ts, e2e/email.spec.ts
   - Depends on: T10
   - Done when: `npx playwright test e2e/email.spec.ts` passes with E-02
@@ -228,7 +228,7 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 - [x] T31: Mobile and error safety pass
   - Priority: M
-  - What: check all screens at 375px vs docs/design/png/Mobile.png; touch targets 44px; errors never show internals.
+  - What: check all screens at 375px vs docs/for-ai/design/png/Mobile.png; touch targets 44px; errors never show internals.
   - Files: apps/web/src/*, e2e/mobile.spec.ts, e2e/errors.spec.ts
   - Depends on: T29
   - Done when: `npx playwright test e2e/mobile.spec.ts e2e/errors.spec.ts` passes with E-19, E-20 [N22, N15]
@@ -288,10 +288,10 @@ Every "Done when" also means: `npm run test:ci` is green (from T02 on).
 
 ## Phase 8: After the loop (human review)
 
-- [x] T39: Make the web UI match the design (parent; full spec: docs/ui-spec.md)
+- [x] T39: Make the web UI match the design (parent; full spec: docs/for-ai/ui-spec.md)
   - Decisions (7 Dec, ui-spec.md section 5): plain logo mark, fake bank in scope, add outcome titles, no refund-processing history line.
-  - Why: on 7 Dec the running app was compared with docs/design/png. Colours, font, status words and colours match (tokens.css). The page layouts do not: the loop built screens from the task text, not from the pictures.
-  - Rules: docs/ui-spec.md section 0 (PNG wins, 1280px desktop / 375px mobile, texts from labels.ts, keep disclaimer + Demo tools, no logic changes).
+  - Why: on 7 Dec the running app was compared with docs/for-ai/design/png. Colours, font, status words and colours match (tokens.css). The page layouts do not: the loop built screens from the task text, not from the pictures.
+  - Rules: docs/for-ai/ui-spec.md section 0 (PNG wins, 1280px desktop / 375px mobile, texts from labels.ts, keep disclaimer + Demo tools, no logic changes).
   - Done when: T39a to T39j are done, `npm run test:local` and `npm run test:local:full` green.
 
 - [x] T39a: Shared parts (header, eyebrow, card, buttons, badge with dot, info boxes)
