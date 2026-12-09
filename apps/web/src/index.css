@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@import "../../../docs/design/tokens.css";
+@import "../../../docs/for-ai/design/tokens.css";
 
 @theme {
   --font-sans: "Montserrat", system-ui, sans-serif;

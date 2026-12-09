@@ -12,7 +12,7 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   use: { baseURL: "http://localhost:5173", channel: "chromium" },
-  // 10 browser journeys in all (docs/strategy/test-plan.md). Rules and screens are checked by
+  // 10 browser journeys in all (docs/for-ai/strategy/test-plan.md). Rules and screens are checked by
   // unit, component and API tests instead, which are faster and fail more clearly.
   projects: [
     // test:ci, every push: the 2 smoke journeys.

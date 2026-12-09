@@ -1,4 +1,4 @@
-// Page frame: header, page, footer (docs/ui-spec.md section 2, design: header of every Desktop PNG,
+// Page frame: header, page, footer (docs/for-ai/ui-spec.md section 2, design: header of every Desktop PNG,
 // Mobile.png M1-M9). Desktop and mobile headers are two blocks; CSS shows one of them.
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useLocation } from "react-router-dom";
@@ -9,7 +9,7 @@ import { basketCount, headerFor } from "../header.ts";
 import { getSavedCustomer, getSavedEmail } from "../session.ts";
 
 // Plain navy square with a mint dot, as drawn in the PNGs. Not the Fena logo, so the app does not
-// look like an official Fena product (decision 1, docs/ui-spec.md section 5).
+// look like an official Fena product (decision 1, docs/for-ai/ui-spec.md section 5).
 function LogoMark() {
   return (
     <span

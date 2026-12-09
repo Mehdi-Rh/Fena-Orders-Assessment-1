@@ -1,4 +1,4 @@
-// F21, D-10: customer texts. Word for word from docs/design/status-labels.md.
+// F21, D-10: customer texts. Word for word from docs/for-ai/design/status-labels.md.
 // One place, used by the server (API returns the label) and the web.
 
 export type LabelColour = "amber" | "blue" | "green" | "red" | "grey";

@@ -1,4 +1,4 @@
-// Shared building blocks from docs/design/png/Main.png (design system) and docs/ui-spec.md section 2.
+// Shared building blocks from docs/for-ai/design/png/Main.png (design system) and docs/for-ai/ui-spec.md section 2.
 // Plain class strings and tiny components: every page uses these, so a change here changes all pages.
 import type { ReactNode } from "react";
 

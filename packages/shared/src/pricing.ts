@@ -85,7 +85,7 @@ export function displayPriceMinor(unitPriceMinor: number, vatRateBp: number): nu
   return unitPriceMinor + roundHalfUp(unitPriceMinor, vatRateBp, 10000);
 }
 
-// Design 03/04 (docs/ui-spec.md rule 2c): every price on screen includes VAT, so the discount the
+// Design 03/04 (docs/for-ai/ui-spec.md rule 2c): every price on screen includes VAT, so the discount the
 // customer sees is "price incl. VAT x quantity" minus what they pay for the line. This keeps
 // "Items - Discount = Total" true on screen. Display only: nothing here is stored or charged.
 // Lines without a discount show 0 (per-unit rounding can make q x unit differ by 1p from the line).

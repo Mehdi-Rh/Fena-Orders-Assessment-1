@@ -1,5 +1,5 @@
 // T39k: takes a picture of every screen at 1280px (desktop design) and 375px (mobile design).
-// It checks nothing: a human puts the pictures next to docs/design/png.
+// It checks nothing: a human puts the pictures next to docs/for-ai/design/png.
 // Run with `npm run ui:check` (NOT part of test:ci or test:full). Pictures: test-results/ui-check/.
 // Orders are made through the API and the fake bank, never through the page,
 // so this script keeps working when page texts change.

@@ -1,5 +1,5 @@
 // Status pill with a dot (Main.png "Status badges"). Text and colour come from the server label
-// (docs/design/status-labels.md); the text is always there, so colour is never the only signal.
+// (docs/for-ai/design/status-labels.md); the text is always there, so colour is never the only signal.
 const COLOURS: Record<string, string> = {
   amber: "bg-amber-bg text-amber-fg",
   blue: "bg-blue-bg text-blue-fg",
