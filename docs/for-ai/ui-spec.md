@@ -1,11 +1,11 @@
-# UI spec: make the web app match docs/design (T39)
+# UI spec: make the web app match docs/for-ai/design (T39)
 
 Written 7 Dec. One section per screen. Each section says: which design, which route and file, what must be on the screen, and how we check it.
 
 ## 0. Rules for all UI tasks
 
-1. **What wins, in order:** (1) decisions in docs/strategy (A01-A08, D-xx) and status-labels.md, (2) the PNG for layout, (3) the HTML mockup for exact sizes. The PNGs are older than some decisions (example: A08 Cancel while the bank is slow is not drawn). When they disagree, follow the higher one and write one line in progress.md.
-2. **Texts.** Status words and customer messages come from packages/shared/src/labels.ts (= docs/design/status-labels.md). The PNG wording is a draft. Example: PNG 08 says "You didn't start paying within 10 minutes…", labels.ts says "The 10 minutes to pay ran out. No money was taken." → use labels.ts. A new text (a title, a history line) is added to status-labels.md AND labels.ts first, with a unit test.
+1. **What wins, in order:** (1) decisions in docs/for-ai/strategy (A01-A08, D-xx) and status-labels.md, (2) the PNG for layout, (3) the HTML mockup for exact sizes. The PNGs are older than some decisions (example: A08 Cancel while the bank is slow is not drawn). When they disagree, follow the higher one and write one line in progress.md.
+2. **Texts.** Status words and customer messages come from packages/shared/src/labels.ts (= docs/for-ai/design/status-labels.md). The PNG wording is a draft. Example: PNG 08 says "You didn't start paying within 10 minutes…", labels.ts says "The 10 minutes to pay ran out. No money was taken." → use labels.ts. A new text (a title, a history line) is added to status-labels.md AND labels.ts first, with a unit test.
 2b. **Sample data.** The PNGs use placeholder data (amira@example.com, "Oak side table", 6 products). The real seed has alice.gb@example.com, brian.ie@example.com and 9 products. Build from the real data; never hard-code a PNG name or amount.
 2c. **Prices incl. VAT everywhere** (design v0.2). PNG 07 shows lines without VAT + "VAT £23.60" added on top: do NOT copy that. Show lines incl. VAT and "Includes VAT 20% (GB) £23.60" like 03 and 04.
 3. **Width.** Desktop designs are drawn at **1280px** wide (PNG = 2560px at 2x). Mobile designs are **375px** wide.
@@ -150,7 +150,7 @@ Task: **T39j** (build these inside the screen tasks; T39j is the final check of 
 - Before each screen task, run the existing E2E for that screen once and note the selectors that use changed words (today: 136 getByText/getByRole). Change "Shop" → "Products" etc. in the same commit.
 
 ## 5. Decisions (approved by the human, 7 Dec: all four recommendations)
-1. **Logo.** docs/design/README says "use logo.svg (Fena wordmark) in your own app header", and Layout.tsx does that. The PNGs show a plain navy square with a mint dot. Recommended: the plain mark from the PNG, so the app does not look like an official Fena product.
+1. **Logo.** docs/for-ai/design/README says "use logo.svg (Fena wordmark) in your own app header", and Layout.tsx does that. The PNGs show a plain navy square with a mint dot. Recommended: the plain mark from the PNG, so the app does not look like an official Fena product.
 2. **Fake bank page (05 right, M6).** Separate app (apps/fake-bank). Recommended: in scope, it is seen in every demo.
 3. **Outcome titles (08).** Add short titles ("Time to pay ran out", …) to status-labels.md + labels.ts, or show only badge + message. Recommended: add them; they make 07 much clearer. You approve the words.
 4. **Refund processing in history (07).** Add a new event, or leave the line out. Recommended: leave it out (no business code change); the 3-step refund bar already shows "Processing".

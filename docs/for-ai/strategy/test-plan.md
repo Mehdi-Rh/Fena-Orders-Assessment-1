@@ -57,11 +57,11 @@ Note for Mehdi: the brief text itself is not in the repo, so the Required column
 | U-07 | Each state maps to the label words and actions in status-labels.md | Assumed (D-10) | F21 |
 | U-08 | Items: quantity 0, 100, negative, not a number, duplicate product, empty list are refused | Assumed (D-07 #9) | N11 |
 | U-09 | Webhook check: wrong secret, old signature, wrong order, amount, currency or payment id are refused | Extended | N14, D-06 |
-| U-10 | Header: basket count = sum of quantities; mobile title and back link follow the page | Extended | docs/ui-spec.md 2 |
+| U-10 | Header: basket count = sum of quantities; mobile title and back link follow the page | Extended | docs/for-ai/ui-spec.md 2 |
 | U-11 | Discount shown incl. VAT: items - discount = total; no coupon = 0 | Assumed (A15) | D-07 |
-| U-12 | Items summary "first name ×qty, +n more"; count = sum of quantities | Extended | docs/ui-spec.md 06 |
-| U-13 | "Today, HH:MM" (London time), "Yesterday", "2 Dec" from serverNow | Assumed (A06) | docs/ui-spec.md 06 |
-| U-14 | Every event type has a history line (internal ones hidden); closed orders get a title | Extended | docs/ui-spec.md 07/08 |
+| U-12 | Items summary "first name ×qty, +n more"; count = sum of quantities | Extended | docs/for-ai/ui-spec.md 06 |
+| U-13 | "Today, HH:MM" (London time), "Yesterday", "2 Dec" from serverNow | Assumed (A06) | docs/for-ai/ui-spec.md 06 |
+| U-14 | Every event type has a history line (internal ones hidden); closed orders get a title | Extended | docs/for-ai/ui-spec.md 07/08 |
 
 ## Component (React + Testing Library, jsdom) - test:ci
 Fake `fetch`, real labels from `buildLabel()` (packages/shared/src/labels.ts).
@@ -104,7 +104,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | I-22 | "Pay before" uses London time, winter and summer | Assumed (A06) | F23 |
 | I-23 | Quote display amounts incl. VAT and coupon category; items - discount = total | Assumed (A15) | F5 |
 | I-24 | Order detail sends the discount as shown incl. VAT; no coupon = 0 | Assumed (A15) | F20 |
-| I-25 | My orders list sends itemCount and itemsSummary, one query | Extended | docs/ui-spec.md 06 |
+| I-25 | My orders list sends itemCount and itemsSummary, one query | Extended | docs/for-ai/ui-spec.md 06 |
 | I-26 | **Order creation.** Valid customer + several products -> order and lines saved, right quantities, prices, totals, stock. Unknown customer, unknown product, product not sold in the customer's currency -> refused, nothing saved; a currency sent by the client is ignored | Required | F2, N8, N10 |
 | I-27 | **Payment failure.** Bank says failed -> order failed, stock and coupon back; Try again makes a new order that holds them again and can be paid. Pay on a failed order makes no new bank payment and gets 409 | Required | F12, D-02, D-03 |
 | I-28 | **Refund worker dies after calling the bank.** Restart -> the job is taken again after JOB_LOCK_TIMEOUT_SECONDS, refund finishes, still ONE refund row; both bank calls carry the same refundId | Extended | N4, D-05, A20 |
@@ -138,7 +138,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | E-20 | Phone size (project `phone`): full happy path, no sideways scroll, buttons at least 44px | Extended | N22, D-10 #10 |
 | E-21 | Real worker process stopped and started again: the overdue order still expires, the email is still sent, once | Extended | N4 |
 | E-23 | Bank slow: "Cancel order" with the refund note closes the order | Assumed (A08) | D-09 |
-| E-24 | Screenshot run (`npm run ui:check` only): every screen at 1280 and 375 | Extended | docs/ui-spec.md 4 |
+| E-24 | Screenshot run (`npm run ui:check` only): every screen at 1280 and 375 | Extended | docs/for-ai/ui-spec.md 4 |
 
 ### Moved out of E2E (v1 -> v2)
 | Old | What it checked | Now checked by |

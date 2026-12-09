@@ -11,7 +11,7 @@ Write one entry when something interesting happens (good or bad). 2-5 lines each
 - **Why:** <my reason, with requirement or decision ID>
 
 ## Entries already worth writing up (from the planning days)
-- Requirements v1 -> v3 with 5 AI reviewer roles (Fena reviewer, Fintech CTO, PM, Security, Open Banking expert). Prompts: docs/strategy (review-prompt*.md in my notes).
+- Requirements v1 -> v3 with 5 AI reviewer roles (Fena reviewer, Fintech CTO, PM, Security, Open Banking expert). Prompts: docs/for-ai/strategy (review-prompt*.md in my notes).
 - Rejected feedback: "a failed attempt should not fail the order" (CTO/PM). Kept one attempt per order. Why: D-02.
 - Design review by AI (score 6/10) -> v0.2: Cancel order found, became D-09.
 - Overnight loop: spec.md + tasks.md + PROMPT.md, one fresh Claude process per task in Docker. What worked: 38 runs, 38/38 tasks committed, no blockers, every task kept `npm run test:ci` green. What I had to fix in the morning: see the next line.
