@@ -1,55 +1,78 @@
 # Orders demo
 
-Take-home demo for Fena by Mehdi · not an official Fena product.
+A take-home for Fena, by Mehdi. It is **not** an official Fena product.
 
-An orders module: Node/TypeScript API and worker, React web app, PostgreSQL, a fake bank ("Demo Bank") and Mailpit for emails.
+A customer picks products, pays with a fake bank ("Demo Bank"), and can ask for a refund.
+Behind it: a Node/TypeScript API and worker, a React web app, PostgreSQL, and Mailpit to catch emails.
 
-## Requirements
+## Read this first
 
-- Docker with Docker Compose (for the one-command run)
-- Node 24 and npm (for local development and tests)
+| Doc | What it covers |
+|---|---|
+| [Architecture](docs/one-pagers/architecture.md) | Diagrams and what is built, fake, or to add |
+| [Decisions and assumptions](docs/one-pagers/decisions.md) | Gaps in the brief, key choices, limits |
+| [Tests](docs/one-pagers/tests.md) | Which scenarios and why |
+| [Production readiness](docs/one-pagers/production-readiness.md) | What a real launch needs |
+| [AI usage](docs/one-pagers/ai-usage.md) | How I used AI: plan by day, build by night (overnight loop) |
 
-## Run everything with Docker
+Each doc is one page. Every section links to its details.
+
+**How `docs/` is organised:** `one-pagers/` (short, for humans) · `annex/` (the details of each one-pager, plus the [full setup guide](docs/annex/setup-details.md)) · `for-ai/` (spec-level files used to build the app: requirements, decisions, test plan, UI spec, design).
+
+## Run it (one command)
+
+📖 **Read more:** [Details, ports and sample emails](docs/annex/setup-details.md#1-quick-start-with-docker-one-command) · [without Docker](docs/annex/setup-details.md#3-without-docker) · [environment variables](docs/annex/setup-details.md#6-environment-variables)
+
+You need Docker Desktop. Nothing else.
 
 ```bash
 docker compose up --build
 ```
 
-The api container runs the migrations and the seed on start (the seed is safe to run twice).
+The first build takes a few minutes. Then open:
 
-| What                  | URL                                         |
-| --------------------- | ------------------------------------------- |
-| Web app               | http://localhost:5173                       |
-| API                   | http://localhost:3000 (`/health`)           |
-| Demo Bank             | http://localhost:4000 (control panel at `/`) |
-| Mailpit (emails)      | http://localhost:8025                       |
-| Demo tools (simulator) | http://localhost:5173/simulator             |
+| What | URL |
+|---|---|
+| Shop | http://localhost:5173 |
+| Emails (Mailpit) | http://localhost:8025 |
+| Demo Bank | http://localhost:4000 |
+| Demo tools (make things fail) | http://localhost:5173/simulator |
 
-Try the shop with `alice.gb@example.com` (GB, GBP) or `brian.ie@example.com` (IE, EUR).
+There is no login. On the first page type `alice.gb@example.com` (GB, GBP, coupon `SAVE10`).
+Other sample emails: `brian.ie@example.com` (IE, EUR), `ciara.ie-gbp@example.com`.
+Stop with `Ctrl+C`, then `docker compose down`.
 
-## Local development
+## Try it (2 minutes)
 
-1. Copy `.env.example` to `.env`.
-2. Start Postgres and Mailpit (`docker compose up -d postgres mailpit`).
-3. Create the tables and sample data: `npm install && npm run db:migrate && npm run db:seed`.
-4. Start the api, worker, fake bank and web together: `npm run dev`.
+📖 **Read more:** [Full 7-step demo, short timers](docs/annex/setup-details.md#2-demo-walkthrough-about-5-minutes)
 
-`npm run db:reset` drops and recreates the **test** database.
+1. Add 2 products, click **Review order**, apply `SAVE10`, **Create order**, **Pay**, choose **Demo Bank**.
+2. Click **Approve payment**. The order is **Paid** and the email is in Mailpit.
+3. Open the order and click **Request refund**. It becomes **Refunded**.
+4. Make another order and click **Decline payment**. Then try **Try again**.
 
-**Without Docker (easy way):** run `npm ci && npm run setup:local` once (installs the test browser). Then `npm run test:local` starts Postgres and Mailpit inside the project (folder `.local/`, no Docker, no Homebrew), runs `npm run test:ci` and stops them again. `npm run test:local:full` does the same for `test:full`. For `npm run dev`, keep `npm run services` running in a second terminal (Ctrl+C stops it).
+## Test it
 
-## Tests
+📖 **Read more:** [All test commands and setup](docs/annex/setup-details.md#4-tests) · [troubleshooting](docs/annex/setup-details.md#7-troubleshooting)
 
-| Command                  | What it runs                                                        |
-| ------------------------ | ------------------------------------------------------------------- |
-| `npm run test:unit`      | Unit tests (pure rules in `packages/shared`)                        |
-| `npm run test:int`       | Integration tests on the real Postgres test database                |
-| `npm run test:e2e:smoke` | The happy-path browser test                                         |
-| `npm run test:ci`        | Lint, typecheck, unit, integration and the smoke test (under 2 min) |
-| `npm run test:full`      | `test:ci` plus every Playwright test (slower: short timers)         |
+```bash
+npm run test:local     # Mac: starts Postgres and Mailpit for you, runs lint, types, unit, integration and short browser tests
+npm run test:ci        # any machine that has Postgres and Mailpit running
+```
 
-Postgres and Mailpit must be running for the integration and browser tests.
+> CI note (7 Dec 2026): GitHub Actions had an incident ("Disruption with GitHub Actions", [status](https://stspg.io/cnznxb68y8n8)), so CI runs could not complete. All tests pass locally with `npm run test:ci`.
+>
+> (Test times and counts: to be confirmed.)
 
-## Seed data
+## Project map
 
-`seed/customers.json` and `seed/products.json` hold the sample customers, coupons and products. `npm run db:seed` upserts them: static fields are updated, stock and order counters are kept.
+📖 **Read more:** [Full structure](docs/annex/setup-details.md#5-project-structure)
+
+```
+apps/server     API and background worker
+apps/web        React app
+apps/fake-bank  Demo Bank
+packages/shared Pure code used by both: money, VAT, states
+e2e/            Browser tests
+docs/           one-pagers/, annex/, for-ai/ (see above)
+```
