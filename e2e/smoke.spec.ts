@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { openBankTab } from "./bank-tab.js";
 
 const MAILPIT = "http://localhost:8025";
 
@@ -25,9 +26,11 @@ test("E-01 happy path: shop, coupon, pay, paid, email in Mailpit, refund, Refund
   await expect(page.getByText("Awaiting payment")).toBeVisible();
 
   await page.getByRole("link", { name: /with your bank/ }).click();
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await page.getByRole("button", { name: "Approve" }).click();
+  const bank = await openBankTab(page);
+  await bank.getByRole("button", { name: "Approve" }).click();
+  // A21: the shop tab updates by itself, without a reload.
   await expect(page.getByText("Thank you! Your payment is confirmed.").first()).toBeVisible();
+  await bank.close();
 
   // The worker sends the email through Mailpit.
   await expect
@@ -61,8 +64,10 @@ test("E-11 pay fails, Try again makes a new order, then Cancel [F12, D-02, F9b, 
   await expect(page).toHaveURL(/\/shop$/);
   await page.goto(`/orders/${id}`);
   await page.getByRole("link", { name: /with your bank/ }).click();
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await page.getByRole("button", { name: "Decline" }).click();
+  const bank = await openBankTab(page);
+  await bank.getByRole("button", { name: "Decline" }).click();
+  await expect(bank).toHaveURL(/\/return$/); // the bank finished before we close its tab
+  await bank.close();
   await expect(page).toHaveURL(new RegExp(`/orders/${id}/return$`));
   await expect(page.getByRole("heading", { name: "Payment failed" })).toBeVisible();
 

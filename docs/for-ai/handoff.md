@@ -1,4 +1,4 @@
-# Handoff: project status (last updated 7 Dec 2026)
+# Handoff: project status (last updated 10 Dec 2026)
 
 Read this first in a new session. It says where the project is, what was done after the overnight loop, and what is left.
 
@@ -9,7 +9,7 @@ Read this first in a new session. It says where the project is, what was done af
 | Tasks (tasks.md) | 38 / 38 done. M: T01-T33 · S: T34-T35 · C: T36-T38 |
 | Overnight loop | Finished (38 runs, logs/run-01..38.log). Not running. blockers.md is empty. |
 | Assumptions (context.md) | 12 / 12 approved by Mehdi on 6 Dec. None open. A06 and A08 were changed (see 3). |
-| Tests on the Mac | All green on 7 Dec (after the test review): lint, typecheck, unit + component 106, integration 92, smoke 2 (test:ci 35 s); test:full adds 7 desktop + 1 phone journeys (2 min 07 s). See docs/for-ai/strategy/test-plan.md v2 and progress.md "Test review". New assumption A20 to approve. |
+| Tests on the Mac | All green on 10 Dec (after the 6b UI fixes): lint, typecheck, unit + component 112, integration 92, smoke 2; test:full adds 7 desktop + 1 phone journeys. (7 Dec times: test:ci 35 s, test:full 2 min 07 s.) See docs/for-ai/strategy/test-plan.md v2 and progress.md "Test review". New assumption A20 to approve. |
 | Docker | `docker compose up --build` works (6 Dec). Full flow checked by hand: pay -> bank approve -> webhook -> Paid -> email in Mailpit. |
 | GitHub | Pushed to https://github.com/Mehdi-Rh/Fena-Orders-Assessment-1 (public, branch main). |
 | GitHub CI | NOT run: "The job was not started because your account is locked due to a billing issue." Account-wide (other repos too, since Sep 2026). Needs GitHub Support. The workflows themselves are fixed (commit 3cabd5c, 7 Dec): CI Postgres now creates `orders_test`. Checked with `act` on the Mac: test:ci green in 42 s. |
@@ -76,6 +76,11 @@ Read this first in a new session. It says where the project is, what was done af
    - README.md: your rewrite is not committed yet. It already has the new `JOB_LOCK_TIMEOUT_SECONDS` row in the config table.
    - `git push` (main is ahead of GitHub). `docs/screenshots/` is not committed.
    - Interview: be ready to explain at-least-once jobs + idempotent handlers, and the race helper (apps/server/test/helpers/race.ts).
+
+## 6b. Noted UI fixes (noted 9 Dec, DONE 10 Dec)
+
+1. DONE. "Start a new order" in My orders wrapped on two lines. Now: the button stays on one line, and the table columns have fixed minimum widths so every row lines up (they did not at 1024px, and not at 768px even before). The table now starts at 1024px; below that, cards (like the phone). Checked by measuring at 1024-1920px with the longest badge and a £12,345.67 total. apps/web/src/pages/OrdersPage.tsx.
+2. DONE (A21 in context.md, approved). Demo Bank opens in a NEW tab: an empty tab is opened during the click (so browsers do not block it), then sent to the bank link (apps/web/src/bankTab.ts, ChooseBankPage.tsx). This tab goes to the return page: "Waiting for your bank", the note "The bank page opened in a new tab. Approve or decline the payment there, then come back here. This page updates by itself." and "Open the bank page again". It checks the order every 2 s. Fallbacks: tab blocked or closed early -> same-tab redirect like before; Pay refused / in progress -> empty tab closed, message shown. Tests: C-07 (6 component tests), E-01/E-11/E-15/E-17/E-20/E-23 click Approve/Decline in the bank tab and check the shop tab updates by itself; ui:check has 05b-bank-tab. Docker images show it only after `docker compose up --build`.
 
 ## 7. Quick commands
 

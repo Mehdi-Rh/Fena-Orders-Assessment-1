@@ -74,6 +74,7 @@ Fake `fetch`, real labels from `buildLabel()` (packages/shared/src/labels.ts).
 | C-04 | Countdown from the SERVER deadline, each second, even with a wrong browser clock; stops at 00:00; price-change note after Try again | Extended | F23, A09 | E-08 |
 | C-05 | Shop: prices incl. VAT, no Add for "Not available in your currency" and "Sold out", "Only N left" turns + into "Max N", basket survives a reload. Review: every coupon message, discount line, stock changed -> message + basket shrinks, double click = one order | Required | F1, F3, F5, F8, N9, N23, D-10 | E-03, E-04, E-05, E-06, E-07 |
 | C-06 | Demo tools page lists Mailpit and the bank panel; a toggle changes the setting | Required | D4 | simulator.spec |
+| C-07 | Bank in a new tab: the tab is sent to the bank link and this tab shows the new-tab note + reopen link; blocked tab or tab closed early -> same-tab redirect; Pay refused or already in progress -> empty tab closed, message shown; back in the same tab -> usual "Welcome back" text | Assumed (A21) | F12, N23 | - |
 
 ## Integration (API + real PostgreSQL, Supertest) - test:ci
 Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection locks the order row, every operation starts on its own connection and waits, Postgres shows them all waiting, then the lock is released. So the race really overlaps; it is not just `Promise.all`.
@@ -124,7 +125,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 ## E2E smoke (Playwright, project `smoke`) - test:ci
 | ID | Journey | Label | Links |
 |---|---|---|---|
-| E-01 | Create -> pay -> email in Mailpit -> refund: email, shop, coupon, review, Pay, Demo Bank approve, Paid, email, refund, Refunded | Required | F1-F20 |
+| E-01 | Create -> pay -> email in Mailpit -> refund: email, shop, coupon, review, Pay, Demo Bank approve (in the new bank tab; the shop tab turns Paid by itself, A21), Paid, email, refund, Refunded | Required | F1-F20 |
 | E-11 | Create -> pay fails -> Try again -> cancel: bank declines, Payment failed, Try again opens a new order, Cancel order, Cancelled | Required + Assumed (D-02, D-09) | F12, F9b |
 
 ## E2E journeys (Playwright) - test:full only
@@ -135,10 +136,10 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | E-14 | Late payment -> "Paid late, refunding" -> "Refunded" | Assumed (D-01) | F15 |
 | E-15 | Refund: confirm text -> progress -> "Refunded" | Required | F17, F18 |
 | E-17 | Email fails -> "Email not sent" note, order still Paid | Required | F16 |
-| E-20 | Phone size (project `phone`): full happy path, no sideways scroll, buttons at least 44px | Extended | N22, D-10 #10 |
+| E-20 | Phone size (project `phone`): full happy path (bank in a new tab, A21), no sideways scroll, buttons at least 44px | Extended | N22, D-10 #10 |
 | E-21 | Real worker process stopped and started again: the overdue order still expires, the email is still sent, once | Extended | N4 |
 | E-23 | Bank slow: "Cancel order" with the refund note closes the order | Assumed (A08) | D-09 |
-| E-24 | Screenshot run (`npm run ui:check` only): every screen at 1280 and 375 | Extended | docs/for-ai/ui-spec.md 4 |
+| E-24 | Screenshot run (`npm run ui:check` only): every screen at 1280 and 375 (incl. 05b-bank-tab, A21) | Extended | docs/for-ai/ui-spec.md 4 |
 
 ### Moved out of E2E (v1 -> v2)
 | Old | What it checked | Now checked by |

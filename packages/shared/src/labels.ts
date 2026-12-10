@@ -145,6 +145,13 @@ export function emailNote(emailStatus: string | null): string | null {
 export const CANCEL_WHILE_PROCESSING_NOTE =
   "If your bank takes the money after you cancel, we send it back automatically.";
 
+// A21: the bank opened in a new tab; the shop tab waits and updates by itself
+// (status-labels.md, "Bank in a new tab").
+export const BANK_TAB_TITLE = "Waiting for your bank";
+export const BANK_TAB_NOTE =
+  "The bank page opened in a new tab. Approve or decline the payment there, then come back here. This page updates by itself.";
+export const BANK_TAB_REOPEN = "Open the bank page again";
+
 // T39i, design 07 "Order history": one line per order event, newest first.
 // Unknown event types are not shown. Dot colour: blue = refund, mint = money/email OK,
 // red = something failed, grey = a plain step.

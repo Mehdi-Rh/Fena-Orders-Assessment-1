@@ -29,6 +29,7 @@ Colour rule: amber = waiting on customer, blue = waiting on bank/us, green = don
 - Refund confirm: "We will send £X back to the account you paid from. You can only refund an order once."
 - Coupon held by another order: "This coupon is already used in another open order. Cancel that order to use it here."
 - Bank slow (after 2 min): "Your bank is taking longer than usual. You don't need to do anything. If your bank has not answered within 15 minutes, we ask it for the result and update your order. You will never be charged twice." With it: button "Cancel order" and the note "If your bank takes the money after you cancel, we send it back automatically." (A08)
+- Bank in a new tab (A21): title "Waiting for your bank", blue note "The bank page opened in a new tab. Approve or decline the payment there, then come back here. This page updates by itself." and a white button "Open the bank page again". If the browser blocks the new tab, the bank opens in the same tab as before and this text is not shown.
 - Create failed (stock changed): "Sorry, only 2 Wireless speakers are left. We updated your basket. Please check the new total."
 
 ## Outcome titles (decision 3, T39i; shown above the message on the order page)

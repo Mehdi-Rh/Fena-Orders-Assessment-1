@@ -41,7 +41,7 @@ Stop: `Ctrl+C`, then `docker compose down`. Add `-v` to also delete the data.
 ## 2. Demo walkthrough (about 5 minutes)
 
 1. **Order and pay.** Open http://localhost:5173, type `alice.gb@example.com`, click **Continue**. Click **Add** on 2 products, then **Review order**. Type coupon `SAVE10`, click **Apply**, then **Create order**. Click **Pay ... with your bank**, then choose **Demo Bank**.
-2. **Bank says yes.** On the Demo Bank page click **Approve payment**. You come back to the shop and the order is **Paid**.
+2. **Bank says yes.** The Demo Bank page opens in a new tab. Click **Approve payment** there. Go back to the shop tab: the order turns **Paid** by itself, no reload needed.
 3. **See the email.** Open Mailpit (http://localhost:8025). The email "Your order ... is confirmed" is there.
 4. **Refund.** Click **View order**, then **Request refund**, then **Yes, refund**. In a few seconds the order is **Refunded**.
 5. **Bank says no.** Make a new order and pay, but click **Decline payment (fail)**. The order is **Payment failed**. Click **Try again**: you get a new order with the same items.

@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { openBankTab } from "./bank-tab.js";
 
 const EMAIL = "alice.gb@example.com";
 const BANK = "http://localhost:4000";
@@ -23,10 +24,11 @@ async function payAndLeavePending(page: Page, id: string) {
   await signIn(page);
   await page.goto(`/orders/${id}`);
   await page.getByRole("link", { name: /with your bank/ }).click();
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await expect(page.getByRole("heading", { name: "Demo Bank" })).toBeVisible();
-  const bankPaymentId = page.url().split("/").pop() as string;
-  await page.getByRole("button", { name: /^Leave pending/ }).click();
+  const bank = await openBankTab(page);
+  const bankPaymentId = bank.url().split("/").pop() as string;
+  await bank.getByRole("button", { name: /^Leave pending/ }).click();
+  await expect(bank).toHaveURL(new RegExp(`/orders/${id}/return$`));
+  await bank.close();
   await expect(page).toHaveURL(new RegExp(`/orders/${id}/return$`));
   return bankPaymentId;
 }
@@ -68,8 +70,10 @@ test("E-17 email fails, Email not sent note, order still Paid [F16]", async ({ p
     await signIn(page);
     await page.goto(`/orders/${id}`);
     await page.getByRole("link", { name: /with your bank/ }).click();
-    await page.getByRole("button", { name: /Demo Bank/ }).click();
-    await page.getByRole("button", { name: "Approve" }).click();
+    const bank = await openBankTab(page);
+    await bank.getByRole("button", { name: "Approve" }).click();
+    await expect(bank).toHaveURL(/\/return$/); // the bank finished before we close its tab
+    await bank.close();
     await page.goto(`/orders/${id}`);
     await expect(page.getByText(/We could not send the confirmation email/)).toBeVisible({
       timeout: 30_000,

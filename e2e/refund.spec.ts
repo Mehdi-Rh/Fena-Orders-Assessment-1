@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { openBankTab } from "./bank-tab.js";
 
 const EMAIL = "alice.gb@example.com";
 
@@ -13,9 +14,10 @@ async function paidOrderPage(page: Page, request: APIRequestContext) {
   await expect(page).toHaveURL(/\/shop$/);
   await page.goto(`/orders/${id}`);
   await page.getByRole("link", { name: /with your bank/ }).click();
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await page.getByRole("button", { name: "Approve" }).click();
+  const bank = await openBankTab(page);
+  await bank.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Thank you! Your payment is confirmed.").first()).toBeVisible();
+  await bank.close();
   await page.goto(`/orders/${id}`);
 }
 

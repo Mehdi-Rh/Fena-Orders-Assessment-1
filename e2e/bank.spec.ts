@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
+import { openBankTab } from "./bank-tab.js";
 
 const EMAIL = "alice.gb@example.com";
 
@@ -10,7 +11,8 @@ async function makeOrder(request: APIRequestContext) {
   return ((await res.json()) as { id: string }).id;
 }
 
-async function goToBank(page: Page, id: string) {
+// Returns the bank tab (A21: the bank opens in a new tab).
+async function goToBank(page: Page, id: string): Promise<Page> {
   await page.goto("/");
   await page.getByLabel("Email address").fill(EMAIL);
   await page.getByRole("button", { name: "Continue" }).click();
@@ -18,8 +20,7 @@ async function goToBank(page: Page, id: string) {
   await page.goto(`/orders/${id}`);
   await page.getByRole("link", { name: /with your bank/ }).click();
   await expect(page.getByRole("heading", { name: "Choose your bank" })).toBeVisible();
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await expect(page.getByRole("heading", { name: "Demo Bank" })).toBeVisible();
+  return openBankTab(page);
 }
 
 test("E-23 bank slow: Cancel order closes the order, with the refund note [A08]", async ({
@@ -27,8 +28,10 @@ test("E-23 bank slow: Cancel order closes the order, with the refund note [A08]"
   request,
 }) => {
   const id = await makeOrder(request);
-  await goToBank(page, id);
-  await page.getByRole("button", { name: /^Leave pending/ }).click();
+  const bank = await goToBank(page, id);
+  await bank.getByRole("button", { name: /^Leave pending/ }).click();
+  await expect(bank).toHaveURL(/\/return$/); // the bank finished before we close its tab
+  await bank.close();
   await expect(
     page.getByRole("heading", { name: "Your bank is taking longer than usual" }),
   ).toBeVisible();

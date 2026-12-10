@@ -49,7 +49,7 @@ Stop with `Ctrl+C`, then `docker compose down`.
 📖 **Read more:** [Full 7-step demo, short timers](docs/annex/setup-details.md#2-demo-walkthrough-about-5-minutes)
 
 1. Add 2 products, click **Review order**, apply `SAVE10`, **Create order**, **Pay**, choose **Demo Bank**.
-2. Click **Approve payment**. The order is **Paid** and the email is in Mailpit.
+2. The bank opens in a new tab. Click **Approve payment** there. Go back to the shop tab: it shows **Paid** by itself, and the email is in Mailpit.
 3. Open the order and click **Request refund**. It becomes **Refunded**.
 4. Make another order and click **Decline payment**. Then try **Try again**.
 

@@ -88,6 +88,7 @@ Task: **T39a**.
 - App side: special header (logo + order ref + amount). Eyebrow "STEP 3 OF 3 · APPROVE IN YOUR BANK", title "Choose your bank", text about the timer. Card "Demo Bank / Simulated bank for this demo" with mint border and chevron (the whole card is the link). Grey card "Other banks appear here in a real integration." Card with QR + "On a computer? Scan with your phone…" (desktop only; the QR is a picture, it does not need to work).
 - Fake bank side (apps/fake-bank): yellow top strip "SIMULATED BANK · TEST ONLY · NO REAL MONEY", dark page, "Demo Bank" logo, "Payment request from Orders demo", box Amount / Reference / From account, buttons "Approve payment" (white), "Decline payment (fail)" (outline), "Leave pending (no answer yet)" (dashed), small note.
 - **Question for the human:** is the fake bank page in scope? It is a separate app. Recommended: yes, it is the most visible part of the demo.
+- **A21 (10 Dec, handoff 6b):** clicking Demo Bank opens the bank in a NEW tab (an empty tab opened during the click, then sent to the bank link, so browsers do not block it). This tab goes to 05b. If the tab is blocked, or the server refuses Pay, nothing changes from before: same-tab redirect, or the message on this page (the empty tab is closed).
 - Task: **T39f**.
 
 ### 05b Back from the bank (Desktop-05b-Processing, M7)
@@ -96,6 +97,7 @@ Task: **T39a**.
 - **A08 (not in the PNG):** after BANK_SLOW_NOTICE_SECONDS also show white "Cancel order" + the note "If your bank takes the money after you cancel, we send it back automatically." The server already sends the `cancel` action; show it when it is there.
 - "15 minutes" comes from config (bank deadline), not typed in.
 - When the bank answers: green box "Paid. Thank you!…" or red box "Payment failed… Try again" (link).
+- **A21 (not in the PNG):** when the bank opened in a new tab, the title is "Waiting for your bank" (no "Welcome back") and the grey box is replaced by the blue note "The bank page opened in a new tab. Approve or decline the payment there, then come back here. This page updates by itself." + white "Open the bank page again". The page checks the order every 2 s, so it changes by itself when the customer approves in the other tab. The bank tab itself also ends on this page (normal "Welcome back" version).
 - Task: **T39g**.
 
 ### 06 My orders (Desktop-06-Orders, M8)

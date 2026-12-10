@@ -152,6 +152,21 @@ test("E-24 every screen at 1280 and 375", async ({ page, request }) => {
     await page.screenshot({ path: `${OUT}/05b-processing-slow-${size.name}.png`, fullPage: true });
   }
 
+  // 05b The bank opened in a new tab (A21): this tab waits. Needs the real click (it opens the tab),
+  // so one new order per size. The picture is taken before the 3-second slow notice.
+  for (const size of SIZES) {
+    const tabOrder = await makeOrder(request, [{ productId: "notebook-a5", quantity: 1 }]);
+    await page.setViewportSize({ width: size.width, height: size.height });
+    await page.goto(`/orders/${tabOrder}/bank`);
+    const popup = page.waitForEvent("popup");
+    await page.getByRole("button", { name: /Demo Bank/ }).click();
+    const bankTab = await popup;
+    await page.waitForURL(/\/return$/); // close the bank tab only after this tab moved on
+    await bankTab.close();
+    await page.waitForLoadState("networkidle");
+    await page.screenshot({ path: `${OUT}/05b-bank-tab-${size.name}.png`, fullPage: true });
+  }
+
   // 07 states
   const paid = await makeOrder(request, items, "SAVE10"); // FURN20 is held by the awaiting order
   await pay(request, paid, "approve");

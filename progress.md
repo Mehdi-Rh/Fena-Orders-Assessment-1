@@ -244,3 +244,10 @@
 - Bug: the CI Postgres service only created `orders`, but the integration and E2E tests use `orders_test`, so test:ci could not run on GitHub.
 - ci.yml + full.yml: the Postgres service now creates `orders_test` (DATABASE_URL points there too); the db:migrate step is gone (the test setup resets and migrates `orders_test` itself); Mailpit got a health check. No app or test code changed.
 - Checked with `act` (the CI job in Docker on the Mac, fresh empty Postgres): all steps green, test:ci 42 s. GitHub itself still does not start jobs (billing lock, see docs/for-ai/handoff.md).
+
+## Handoff 6b UI fixes (2026-12-10, outside the loop)
+- Fix 1, My orders: "Start a new order" stays on one line. The table grid now has fixed tracks (minmax(0, ...) plus minimums for ref, total, badge and action), so every row lines up; before, columns grew with their content and rows did not line up at 768-1024px. Table from 1024px (was 768px), cards below. Measured at 1024-1920px with worst-case texts: aligned, nothing spills.
+- Fix 2, bank in a new tab (A21): bankTab.ts opens an empty tab during the click, ChooseBankPage sends it to authoriseUrl and moves this tab to /orders/:id/return (router state bankTabUrl). PaymentReturnPage shows BANK_TAB_TITLE / BANK_TAB_NOTE / BANK_TAB_REOPEN (labels.ts + status-labels.md). Same-tab redirect if the tab is blocked or closed early; empty tab closed when Pay is refused or already in progress. No server change.
+- Tests: new C-07 (apps/web/src/bank.test.tsx, 6 tests). E2E helper e2e/bank-tab.ts; E-01, E-11, E-15, E-17, E-20, E-23 use the bank tab and wait for it to finish before closing it. ui:check adds 05b-bank-tab.
+- Green: lint, typecheck, unit + component 112, integration 92, smoke 2, E2E 8; ui:check passes.
+

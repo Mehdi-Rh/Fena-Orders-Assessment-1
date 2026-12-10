@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { openBankTab } from "./bank-tab.js";
 
 test.use({ viewport: { width: 375, height: 700 }, hasTouch: true });
 
@@ -41,9 +42,11 @@ test("E-20 phone size: full happy path, buttons usable [N22, D-10 #10]", async (
 
   await page.getByRole("link", { name: /with your bank/ }).click();
   await checkScreen(page);
-  await page.getByRole("button", { name: /Demo Bank/ }).click();
-  await page.getByRole("button", { name: "Approve" }).click();
+  const bank = await openBankTab(page);
+  await checkScreen(page); // the waiting page with the new-tab note (A21)
+  await bank.getByRole("button", { name: "Approve" }).click();
   await expect(page.getByText("Thank you! Your payment is confirmed.").first()).toBeVisible();
+  await bank.close();
   await checkScreen(page);
 
   await page.getByRole("link", { name: "My orders" }).click();

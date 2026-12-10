@@ -1,19 +1,52 @@
 import { useMutation } from "@tanstack/react-query";
-import { useParams } from "react-router-dom";
+import { useRef } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import { payOrder } from "../api.ts";
+import { goToBankInThisTab, openEmptyTab } from "../bankTab.ts";
 import { Eyebrow, InfoBox, Spinner } from "../components/ui.tsx";
 
 // T39f: design 05 left half (Desktop-05-Bank.png, M5).
 
+// What the payment return page gets when the bank opened in a new tab (A21).
+export type BankTabState = { bankTabUrl: string };
+
 export function ChooseBankPage() {
   const { id = "" } = useParams();
+  const navigate = useNavigate();
+  // The empty tab opened during the click (null if the browser blocked it). See bankTab.ts.
+  const bankTab = useRef<Window | null>(null);
   const pay = useMutation({
     mutationFn: () => payOrder(id),
     onSuccess: (result) => {
-      // The bank page is on another origin, so this is a full page redirect.
-      if (result.authoriseUrl) window.location.assign(result.authoriseUrl);
+      const tab = bankTab.current;
+      bankTab.current = null;
+      // No bank link (payment already in progress): close the empty tab, show the message here.
+      if (!result.authoriseUrl) {
+        tab?.close();
+        return;
+      }
+      // Tab blocked, or closed by the customer before the server answered: use this tab.
+      if (!tab || tab.closed) {
+        goToBankInThisTab(result.authoriseUrl);
+        return;
+      }
+      tab.location.href = result.authoriseUrl;
+      const state: BankTabState = { bankTabUrl: result.authoriseUrl };
+      navigate(`/orders/${id}/return`, { state });
+    },
+    onError: () => {
+      // The error is shown on this page; the empty tab is not needed.
+      bankTab.current?.close();
+      bankTab.current = null;
     },
   });
+
+  function startPayment() {
+    // A second click while waiting would open a second empty tab.
+    if (pay.isPending) return;
+    bankTab.current = openEmptyTab();
+    pay.mutate();
+  }
   const inProgressMessage =
     pay.data && !pay.data.authoriseUrl
       ? (pay.data.message ?? "Your payment is already in progress.")
@@ -30,7 +63,7 @@ export function ChooseBankPage() {
 
       <button
         type="button"
-        onClick={() => pay.mutate()}
+        onClick={startPayment}
         className="flex min-h-14 cursor-pointer items-center gap-3.5 rounded-2xl border-2 border-mint bg-white px-4.5 py-4 text-left text-base font-semibold text-navy"
       >
         <span className="size-10 flex-none rounded-full bg-[#2B2F36]" />

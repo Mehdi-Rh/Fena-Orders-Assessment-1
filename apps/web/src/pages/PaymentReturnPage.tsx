@@ -1,11 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { CANCEL_WHILE_PROCESSING_NOTE } from "@orders/shared/src/labels.ts";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import {
+  BANK_TAB_NOTE,
+  BANK_TAB_REOPEN,
+  BANK_TAB_TITLE,
+  CANCEL_WHILE_PROCESSING_NOTE,
+} from "@orders/shared/src/labels.ts";
 import { formatMoney } from "@orders/shared/src/money.ts";
 import { cancelOrder, fetchOrder, tryAgain } from "../api.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
 import { buttonClass, InfoBox, Spinner, type InfoTone } from "../components/ui.tsx";
+import type { BankTabState } from "./ChooseBankPage.tsx";
 
 // T39g: design 05b (Desktop-05b-Processing.png, M7). The right column of the PNG is a design note:
 // its two states (slow bank, bank answered) are built here, the note box is not.
@@ -29,6 +35,8 @@ export function PaymentReturnPage() {
   const { id = "" } = useParams();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  // A21: set when the bank opened in a new tab and this tab stayed in the shop.
+  const bankTabUrl = (useLocation().state as Partial<BankTabState> | null)?.bankTabUrl;
   const [secondsWaiting, setSecondsWaiting] = useState(0);
   const orderQuery = useQuery({
     queryKey: ["order", id],
@@ -76,6 +84,7 @@ export function PaymentReturnPage() {
   // The server's slow rule counts from Pay; the page counts from when it opened. Either one shows it.
   const showSlow = isProcessing && (secondsWaiting >= SLOW_AFTER_SECONDS || canCancel);
   const total = formatMoney(order.totalMinor, order.currency);
+  const bankInOtherTab = isProcessing && bankTabUrl !== undefined;
 
   return (
     <div className="flex w-full max-w-125 flex-col items-center gap-4.5 rounded-card border border-line bg-white p-5 text-center md:my-auto md:p-10">
@@ -90,7 +99,7 @@ export function PaymentReturnPage() {
       {isProcessing && !showSlow && (
         <>
           <h1 className="m-0 text-[26px] leading-tight font-bold">
-            Welcome back. Waiting for your bank
+            {bankInOtherTab ? BANK_TAB_TITLE : "Welcome back. Waiting for your bank"}
           </h1>
           <p className="m-0 text-[15px] leading-relaxed text-slate">
             Your bank is confirming <b className="text-navy">{total}</b> for order{" "}
@@ -106,7 +115,23 @@ export function PaymentReturnPage() {
           </p>
         </>
       )}
-      {isProcessing && (
+      {bankInOtherTab && (
+        <div className="flex w-full flex-col gap-2 text-left">
+          <InfoBox tone="blue" role="status">
+            {BANK_TAB_NOTE}
+          </InfoBox>
+          {/* For a customer who closed the bank tab by mistake. */}
+          <a
+            href={bankTabUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={buttonClass("ghost") + " w-full"}
+          >
+            {BANK_TAB_REOPEN}
+          </a>
+        </div>
+      )}
+      {isProcessing && !bankInOtherTab && (
         <div className="w-full text-left">
           <InfoBox tone="grey">
             You can close this page. We will update your order and email you when the bank answers.
