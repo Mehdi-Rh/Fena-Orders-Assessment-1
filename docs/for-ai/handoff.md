@@ -73,8 +73,7 @@ Read this first in a new session. It says where the project is, what was done af
 5. **Test review (7 Dec, commit 379d502): done.** Still to do:
    - Approve or change context.md **A20** (5-minute job lock timeout, a stopped try counts as a failed try, one extra email possible after a crash).
    - Check the **Required** column in docs/for-ai/strategy/test-plan.md (the brief text is not in the repo; it is based on requirements.md).
-   - README.md: your rewrite is not committed yet. It already has the new `JOB_LOCK_TIMEOUT_SECONDS` row in the config table.
-   - `git push` (main is ahead of GitHub). `docs/screenshots/` is not committed.
+   - DONE: README rewrite committed (c612e3a, one-pager README + docs/one-pagers + docs/annex); `docs/screenshots/` committed. Doc titles use the brief's exact deliverable names (section 8.1-8.7, commit 8c05aff).
    - Interview: be ready to explain at-least-once jobs + idempotent handlers, and the race helper (apps/server/test/helpers/race.ts).
 
 ## 6b. Noted UI fixes (noted 9 Dec, DONE 10 Dec)

@@ -1,8 +1,9 @@
 // T39k: takes a picture of every screen at 1280px (desktop design) and 375px (mobile design).
 // It checks nothing: a human puts the pictures next to docs/for-ai/design/png.
 // Run with `npm run ui:check` (NOT part of test:ci or test:full). Pictures: test-results/ui-check/.
-// Orders are made through the API and the fake bank, never through the page,
-// so this script keeps working when page texts change.
+// Orders are made through the API and the fake bank, not through the page, so this script
+// keeps working when page texts change. One exception: 05b-bank-tab needs the real click on
+// "Demo Bank", because only a click opens the new bank tab (A21).
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const ALICE = "alice.gb@example.com"; // GB, GBP, has coupons
