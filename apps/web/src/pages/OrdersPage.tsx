@@ -5,7 +5,7 @@ import { fetchOrders, tryAgain, type OrderSummary } from "../api.ts";
 import { LabelBadge } from "../components/LabelBadge.tsx";
 import { buttonClass, Eyebrow, InfoBox, PageTitle, Spinner } from "../components/ui.tsx";
 import { createdText } from "../dates.ts";
-import { getSavedEmail } from "../session.ts";
+import { getFirstName, getSavedEmail } from "../session.ts";
 
 // T39h: design 06 (Desktop-06-Orders.png, M8). One list: a table on desktop, cards on mobile.
 
@@ -30,13 +30,13 @@ function TryAgainButton({ orderId }: { orderId: string }) {
       }),
   });
   return (
-    <div className="flex flex-col items-end gap-1">
+    <div className="flex flex-col items-end gap-1 lg:items-center">
       <button type="button" onClick={() => retry.mutate()} className={buttonClass("dark", "small")}>
         {retry.isPending && <Spinner />}
         Try again
       </button>
       {retry.isError && (
-        <span role="alert" className="max-w-56 text-right text-xs text-red-fg">
+        <span role="alert" className="max-w-56 text-right text-xs lg:text-center text-red-fg">
           {retry.error.message}
         </span>
       )}
@@ -98,7 +98,7 @@ function OrderRow({ order, serverNow }: { order: OrderSummary; serverNow: string
       <b className="text-right [grid-area:total]">
         {formatMoney(order.totalMinor, order.currency)}
       </b>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 self-center [grid-area:status] lg:flex-col lg:items-start lg:self-start">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 self-center [grid-area:status] lg:flex-col lg:items-center lg:self-start">
         <LabelBadge label={order.label} />
         {timeLeft && (
           <span className="text-sm font-semibold text-amber-fg">
@@ -107,7 +107,7 @@ function OrderRow({ order, serverNow }: { order: OrderSummary; serverNow: string
           </span>
         )}
       </span>
-      <span className="flex justify-end [grid-area:action]">
+      <span className="flex justify-end [grid-area:action] lg:justify-center">
         <RowAction order={order} />
       </span>
     </li>
@@ -131,7 +131,7 @@ export function OrdersPage() {
         <Eyebrow>Account</Eyebrow>
         <PageTitle>My orders</PageTitle>
       </div>
-      <span className="text-[13px] text-slate md:text-sm">Orders for {email}</span>
+      <span className="text-[13px] text-slate md:text-sm">Orders for {getFirstName()}</span>
     </div>
   );
 
@@ -182,8 +182,8 @@ export function OrdersPage() {
             <span className="[grid-area:created]">Created</span>
             <span className="[grid-area:items]">Items</span>
             <span className="text-right [grid-area:total]">Total</span>
-            <span className="[grid-area:status]">Status</span>
-            <span className="text-right [grid-area:action]">Action</span>
+            <span className="text-center [grid-area:status]">Status</span>
+            <span className="text-center [grid-area:action]">Action</span>
           </div>
           <ul className="m-0 flex list-none flex-col gap-3 p-0 lg:gap-0">
             {orders.map((order) => (

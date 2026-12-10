@@ -62,6 +62,7 @@ Note for Mehdi: the brief text itself is not in the repo, so the Required column
 | U-12 | Items summary "first name ×qty, +n more"; count = sum of quantities | Extended | docs/for-ai/ui-spec.md 06 |
 | U-13 | "Today, HH:MM" (London time), "Yesterday", "2 Dec" from serverNow | Assumed (A06) | docs/for-ai/ui-spec.md 06 |
 | U-14 | Every event type has a history line (internal ones hidden); closed orders get a title | Extended | docs/for-ai/ui-spec.md 07/08 |
+| U-15 | Navbar avatar initials and first name from the customer name; no name falls back to the email | Extended | docs/for-ai/ui-spec.md 2, 06 |
 
 ## Component (React + Testing Library, jsdom) - test:ci
 Fake `fetch`, real labels from `buildLabel()` (packages/shared/src/labels.ts).

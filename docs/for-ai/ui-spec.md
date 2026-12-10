@@ -38,7 +38,7 @@ Design: Main.png + the header in every Desktop PNG + M1-M9.
 
 | Part | Spec |
 |---|---|
-| **Header, desktop** | White bar, 1px line at the bottom. Left: logo (see DECISION 1) + "Orders demo". Right: links "Products", "My orders"; grey pill chip with person icon "email · GB · GBP"; navy round basket button with a mint count bubble (hidden when 0). On 01 (no session): logo only. On 05: logo + "Order K7Q2-9XFD · £402.36" on the right, no links. |
+| **Header, desktop** | White bar, 1px line at the bottom. Left: logo (see DECISION 1) + "Orders demo". Right: links "Products", "My orders"; grey pill chip with a round navy avatar (initials, e.g. "AC") and "Alice · GB · GBP" (first name; the email shows on hover); navy round basket button with a mint count bubble (hidden when 0). On 01 (no session): logo only. On 05: logo + "Order K7Q2-9XFD · £402.36" on the right, no links. |
 | **Header, mobile** | Back arrow (or logo on top pages) + page title + "My orders" icon button + basket button with count. |
 | **Disclaimer + Demo tools** | Not in the design nav. Move both to a small footer: "Take-home demo for Fena by Mehdi · not an official Fena product · Demo tools". Header nav = "Products", "My orders" only (today it says "Shop"). |
 | **Page frame** | Content max width 1280px, 48px side padding on desktop (mockup: header and main use `padding: 0 48px`), 16px on mobile. Content starts at the top (today Layout.tsx centres it vertically: that is the big empty space on 06). |
@@ -101,7 +101,7 @@ Task: **T39a**.
 - Task: **T39g**.
 
 ### 06 My orders (Desktop-06-Orders, M8)
-- Eyebrow "ACCOUNT", title "My orders", right side "Orders for amira@example.com". No big empty space above.
+- Eyebrow "ACCOUNT", title "My orders", right side "Orders for Amira" (first name). Status and Action columns are centered on desktop. No big empty space above.
 - Desktop (1024px and wider): one card with a table. Columns: ORDER (bold ref), CREATED ("Today, 14:42", "Yesterday", "2 Dec"), ITEMS ("Oak side table ×2, +2 more"), TOTAL (right-aligned), STATUS (badge; under it "09:42 left" amber when awaiting), ACTION (right-aligned).
 - Actions per status: Awaiting = mint "Pay". Processing = grey text "Waiting for bank". Failed = navy "Try again". Expired / Cancelled = white "Start again". Others = white "View". The row ref also opens the order.
 - Phone and tablet (below 1024px): one card per order: ref + total, "Today, 14:42 · 4 items", badge (+ timer), action button.

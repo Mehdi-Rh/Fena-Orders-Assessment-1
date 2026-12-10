@@ -6,7 +6,7 @@ import { formatMoney } from "@orders/shared/src/money.ts";
 import { fetchOrder } from "../api.ts";
 import { useBasket } from "../basket.tsx";
 import { basketCount, headerFor } from "../header.ts";
-import { getSavedCustomer, getSavedEmail } from "../session.ts";
+import { getFirstName, getInitials, getSavedCustomer, getSavedEmail } from "../session.ts";
 
 // Plain navy square with a mint dot, as drawn in the PNGs. Not the Fena logo, so the app does not
 // look like an official Fena product (decision 1, docs/for-ai/ui-spec.md section 5).
@@ -21,20 +21,15 @@ function LogoMark() {
   );
 }
 
-function PersonIcon() {
+// Round avatar with the customer's initials (no photo in this demo).
+function Avatar() {
   return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
+    <span
       aria-hidden="true"
+      className="inline-flex size-7 flex-none items-center justify-center rounded-full bg-navy text-xs font-bold text-white"
     >
-      <circle cx="12" cy="8" r="4" />
-      <path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
-    </svg>
+      {getInitials()}
+    </span>
   );
 }
 
@@ -138,9 +133,14 @@ export function Layout() {
               <Link to="/orders" className={navLinkClass}>
                 My orders
               </Link>
-              <span className="hidden items-center gap-2 rounded-full bg-surface px-3.5 py-2 font-medium lg:inline-flex">
-                <PersonIcon />
-                {customer ? `${email} · ${customer.deliveryCountry} · ${customer.currency}` : email}
+              <span
+                title={email}
+                className="hidden items-center gap-2 rounded-full bg-surface py-1.5 pr-3.5 pl-1.5 font-medium lg:inline-flex"
+              >
+                <Avatar />
+                {customer
+                  ? `${getFirstName()} · ${customer.deliveryCountry} · ${customer.currency}`
+                  : getFirstName()}
               </span>
               <BasketButton count={count} />
             </nav>
