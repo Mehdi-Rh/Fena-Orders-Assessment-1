@@ -250,4 +250,4 @@
 - Fix 2, bank in a new tab (A21): bankTab.ts opens an empty tab during the click, ChooseBankPage sends it to authoriseUrl and moves this tab to /orders/:id/return (router state bankTabUrl). PaymentReturnPage shows BANK_TAB_TITLE / BANK_TAB_NOTE / BANK_TAB_REOPEN (labels.ts + status-labels.md). Same-tab redirect if the tab is blocked or closed early; empty tab closed when Pay is refused or already in progress. No server change.
 - Tests: new C-07 (apps/web/src/bank.test.tsx, 6 tests). E2E helper e2e/bank-tab.ts; E-01, E-11, E-15, E-17, E-20, E-23 use the bank tab and wait for it to finish before closing it. ui:check adds 05b-bank-tab.
 - Green: lint, typecheck, unit + component 112, integration 92, smoke 2, E2E 8; ui:check passes.
-
+- Header and My orders (Mehdi request, A22): avatar with initials + first name replaces the email in the header chip and in "Orders for"; Status and Action columns centered. New test U-15 (session.test.ts), ui-spec and test-plan updated. PNG shows the email here; request wins (A22).
