@@ -1,4 +1,4 @@
-# Architecture
+# High-Level Architecture Diagram (details)
 
 > Draft. This page shows how the Orders module would run **in production**.
 > At the end, a small table shows how it runs **on your laptop** today.

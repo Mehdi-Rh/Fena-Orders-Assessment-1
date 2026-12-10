@@ -1,4 +1,4 @@
-# Production readiness
+# Production Readiness
 
 What a real launch needs. Items match the grey "To add" boxes in the [architecture](architecture.md). Each section links to its detail in the annex.
 

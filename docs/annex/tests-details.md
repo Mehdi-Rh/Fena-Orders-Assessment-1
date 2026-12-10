@@ -1,4 +1,4 @@
-# Automated tests
+# Automated Tests (details)
 
 > Draft. The most important parts come first.
 > The full list, with every test ID, is in [docs/for-ai/strategy/test-plan.md](../for-ai/strategy/test-plan.md).

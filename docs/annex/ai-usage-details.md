@@ -1,4 +1,4 @@
-# AI-assisted development (details)
+# AI-Assisted Development (details)
 
 > Short version: [ai-usage.md](../one-pagers/ai-usage.md). Raw working notes: [ai-log.md](../for-ai/ai-log.md).
 

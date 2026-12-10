@@ -1,4 +1,4 @@
-# Technical decisions and assumptions
+# Technical Decisions and Assumptions (details)
 
 > Draft. This is the short version. The most important parts come first.
 > The full list, with every reason, is in [docs/for-ai/strategy/decisions.md](../for-ai/strategy/decisions.md).

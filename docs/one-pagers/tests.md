@@ -1,4 +1,4 @@
-# Automated tests
+# Automated Tests
 
 I chose the test scenarios by **risk**, not to reach a coverage percentage. The riskiest ones touch money, so they run on a real PostgreSQL. Each section below links to its detail in the annex.
 

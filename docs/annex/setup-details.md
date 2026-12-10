@@ -1,4 +1,4 @@
-# Setup details (full README)
+# Setup Instructions (details)
 
 > Short version: [README.md](../../README.md). This page has every step, the env variables and troubleshooting.
 

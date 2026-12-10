@@ -7,13 +7,15 @@ Behind it: a Node/TypeScript API and worker, a React web app, PostgreSQL, and Ma
 
 ## Read this first
 
-| Doc | What it covers |
+| Deliverable (brief section 8) | What it covers |
 |---|---|
-| [Architecture](docs/one-pagers/architecture.md) | Diagrams and what is built, fake, or to add |
-| [Decisions and assumptions](docs/one-pagers/decisions.md) | Gaps in the brief, key choices, limits |
-| [Tests](docs/one-pagers/tests.md) | Which scenarios and why |
-| [Production readiness](docs/one-pagers/production-readiness.md) | What a real launch needs |
-| [AI usage](docs/one-pagers/ai-usage.md) | How I used AI: plan by day, build by night (overnight loop) |
+| 8.1 Source Code | This repository: https://github.com/Mehdi-Rh/Fena-Orders-Assessment-1 |
+| 8.2 [Setup Instructions](#run-it-one-command) | Run it with one command (below). [Full guide](docs/annex/setup-details.md) |
+| 8.3 [High-Level Architecture Diagram](docs/one-pagers/architecture.md) | Diagrams and what is built, fake, or to add |
+| 8.4 [Technical Decisions and Assumptions](docs/one-pagers/decisions.md) | Gaps in the brief, key choices, limits |
+| 8.5 [Automated Tests](docs/one-pagers/tests.md) | Which scenarios and why |
+| 8.6 [Production Readiness](docs/one-pagers/production-readiness.md) | What a real launch needs |
+| 8.7 [AI-Assisted Development](docs/one-pagers/ai-usage.md) | How I used AI: plan by day, build by night (overnight loop) |
 
 Each doc is one page. Every section links to its details.
 

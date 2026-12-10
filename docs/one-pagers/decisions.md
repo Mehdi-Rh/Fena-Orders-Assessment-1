@@ -1,4 +1,4 @@
-# Decisions and assumptions
+# Technical Decisions and Assumptions
 
 The brief does not define every rule. Below are my choices, most important first. Each row has a "details" link to the full reason in the annex.
 

@@ -1,4 +1,4 @@
-# Architecture
+# High-Level Architecture Diagram
 
 How the Orders module would run **in production**. Green = built. Yellow = fake today. Grey = must be added.
 

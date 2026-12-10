@@ -1,4 +1,4 @@
-# How I used AI
+# AI-Assisted Development
 
 **AI wrote all of the code. I did the thinking, the plan, the review and the checks.**
 My key idea: I split **thinking time** (me at the laptop) from **building time** (AI alone, overnight or while I rest).

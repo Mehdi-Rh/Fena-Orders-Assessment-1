@@ -1,4 +1,4 @@
-# Production readiness
+# Production Readiness (details)
 
 > Draft. What we would need to run this app for real customers.
 > The most important parts come first. The boxes match [docs/one-pagers/architecture.md](../one-pagers/architecture.md).
