@@ -20,7 +20,7 @@ The brief does not define every rule. Below are my choices, most important first
 | **Refunds** | Full only, once per order, paid orders only. 3 tries, then "failed" and support helps. | [details](../annex/decisions-details.md#refunds-and-emails) |
 | **Emails** | 5 tries with growing pauses. A failed email never changes the order. | [details](../annex/decisions-details.md#refunds-and-emails) |
 | **Customers** | Found by email only (no login). A paid order adds 1 to `completedOrdersCount`. An expired, failed or cancelled order adds 1 to `abandonedOrdersCount`. | [details](../annex/decisions-details.md#customers) |
-| **Data** | No real data files were given, so I wrote sample data (3 customers, 9 products). It uses the field name `coupons`; the brief says `discountCoupons`. | [details](../annex/decisions-details.md#customers) |
+| **Data** | No real data files were given, so I wrote sample data (3 customers, 9 products). It uses the same field names as the brief (`discountCoupons`, `priceList`), so real data files can replace it. | [details](../annex/decisions-details.md#customers) |
 
 ## 2. Key technical decisions
 

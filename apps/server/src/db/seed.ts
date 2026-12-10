@@ -17,7 +17,7 @@ const customerSchema = z.object({
   orderCurrency: z.enum(["GBP", "EUR"]),
   completedOrdersCount: z.number().int(),
   abandonedOrdersCount: z.number().int(),
-  coupons: z.array(
+  discountCoupons: z.array(
     z.object({
       code: z.string(),
       expired: z.boolean(),
@@ -34,8 +34,11 @@ const productSchema = z.object({
   inStock: z.number().int(),
   allowSellingWhenOutOfStock: z.boolean(),
   category,
-  gbpMinor: z.number().int().nonnegative().nullable(),
-  eurMinor: z.number().int().nonnegative().nullable(),
+  // Same shape as the brief (6.2): prices sit in priceList, each currency is optional.
+  priceList: z.object({
+    gbpMinor: z.number().int().nonnegative().optional(),
+    eurMinor: z.number().int().nonnegative().optional(),
+  }),
 });
 
 async function readJson<T>(file: string, schema: z.ZodType<T>): Promise<T[]> {
@@ -68,7 +71,7 @@ export async function seed(
           c.abandonedOrdersCount,
         ],
       );
-      for (const coupon of c.coupons) {
+      for (const coupon of c.discountCoupons) {
         await tx.query(
           `INSERT INTO coupons (customer_id, code, expired, discount_percentage, category)
            VALUES ($1, $2, $3, $4, $5)
@@ -91,8 +94,8 @@ export async function seed(
           p.inStock,
           p.allowSellingWhenOutOfStock,
           p.category,
-          p.gbpMinor,
-          p.eurMinor,
+          p.priceList.gbpMinor ?? null,
+          p.priceList.eurMinor ?? null,
         ],
       );
     }

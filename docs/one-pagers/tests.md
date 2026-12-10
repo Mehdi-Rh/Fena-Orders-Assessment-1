@@ -38,11 +38,9 @@ I chose the test scenarios by **risk**, not to reach a coverage percentage. The 
 | `npm run test:ci` | Every push | Lint, types, unit, component, all integration tests, 2 short browser tests of the main journeys |
 | `npm run test:full` | Every night, or with a button | `test:ci` + 8 more browser journeys (desktop and phone) |
 
-Levels: unit (money, VAT, coupons, states) · component (React screens) · integration (API + real Postgres) · end-to-end (Playwright). About 180 test cases. Names start with an ID like `I-03`, so you can find them.
+Levels: unit (money, VAT, coupons, states) · component (React screens) · integration (API + real Postgres) · end-to-end (Playwright). 183 test cases. Names start with an ID like `I-03`, so you can find them.
 
-> CI note (7 Dec 2026): GitHub Actions had an incident ("Disruption with GitHub Actions", [status](https://stspg.io/cnznxb68y8n8)), so CI runs could not complete. All tests pass locally with `npm run test:ci`.
->
-> (Test times and counts: to be confirmed.)
+> **CI note:** the workflow is ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). So I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act) (it runs the GitHub workflow in Docker): all green. **183 test cases. `test:ci` passes in 42 s.**
 
 ## 4. Not tested, and why
 

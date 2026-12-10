@@ -60,7 +60,7 @@ The brief leaves some rules open. These are my choices, most important first.
 - Expired, failed or cancelled order: `abandonedOrdersCount` + 1.
 - A refund changes neither count.
 - No real data files were given. So I wrote **sample data**: 3 customers and 9 products in `seed/`.
-- My sample files say `coupons`. The brief says `discountCoupons`. Same data, different name.
+- The sample files use the same shape and field names as the brief (`discountCoupons`, `priceList.gbpMinor`, `priceList.eurMinor`). So the real customer and product files can replace them with no code change.
 
 ## 2. Key technical decisions
 

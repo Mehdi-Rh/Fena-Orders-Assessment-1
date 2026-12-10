@@ -57,14 +57,16 @@ Stop with `Ctrl+C`, then `docker compose down`.
 
 📖 **Read more:** [All test commands and setup](docs/annex/setup-details.md#4-tests) · [troubleshooting](docs/annex/setup-details.md#7-troubleshooting)
 
+Stop the Docker app first (`docker compose stop`): tests use the same ports.
+
 ```bash
+npm ci                 # install packages (once)
+npm run setup:local    # Mac: installs the test browser (once)
 npm run test:local     # Mac: starts Postgres and Mailpit for you, runs lint, types, unit, integration and short browser tests
 npm run test:ci        # any machine that has Postgres and Mailpit running
 ```
 
-> CI note (7 Dec 2026): GitHub Actions had an incident ("Disruption with GitHub Actions", [status](https://stspg.io/cnznxb68y8n8)), so CI runs could not complete. All tests pass locally with `npm run test:ci`.
->
-> (Test times and counts: to be confirmed.)
+> **CI note:** the workflow is ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). So I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act) (it runs the GitHub workflow in Docker): all green. **183 test cases. `test:ci` passes in 42 s.**
 
 ## Project map
 

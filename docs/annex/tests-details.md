@@ -46,12 +46,12 @@ We stop a job in the middle, then run the worker again. The test checks nothing 
 
 | Set | When it runs | What is in it | Time (on my Mac) |
 |---|---|---|---|
-| `npm run test:ci` | Every push (GitHub Actions) | Lint, typecheck, unit, component, all integration tests on real Postgres, 2 browser smoke tests | about 35 s |
+| `npm run test:ci` | Every push (GitHub Actions) | Lint, typecheck, unit, component, all integration tests on real Postgres, 2 browser smoke tests | about 35 s on my Mac, 42 s in the CI container |
 | `npm run test:full` | Every night + a manual button | `test:ci` + 8 more browser journeys (desktop and phone) | about 2 min |
 
 Why two sets: every push must stay fast (under 2 minutes), but the long browser journeys still run every day.
 
-> **CI status note (7 Dec 2026):** at the time of writing, GitHub Actions had an incident ("Disruption with GitHub Actions", [GitHub status](https://stspg.io/cnznxb68y8n8)), so CI runs could not complete. All tests pass locally with `npm run test:ci`.
+> **CI status note:** the workflows are ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act), which runs the GitHub workflow in Docker on a fresh, empty Postgres: all steps green, `test:ci` in 42 s.
 
 ## 4. The levels
 
@@ -62,7 +62,7 @@ Why two sets: every push must stay fast (under 2 minutes), but the long browser 
 | Integration | Vitest + Supertest + real Postgres | 40 scenarios | All money risks above, cancel, try again, rate limit, safe error messages |
 | End to end | Playwright | 11 journeys | Pay, get the email in Mailpit, refund. Pay fails, try again, cancel. Phone size. |
 
-About 180 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
+183 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
 
 ## 5. What I did not test, and why
 

@@ -1,11 +1,11 @@
 [
-  { "id": "desk-oak", "name": "Oak desk", "shortDescription": "Solid oak desk, 140 cm", "inStock": 25, "allowSellingWhenOutOfStock": false, "category": "furniture", "gbpMinor": 24999, "eurMinor": 29999 },
-  { "id": "chair-ergo", "name": "Ergonomic chair", "shortDescription": "Adjustable office chair", "inStock": 12, "allowSellingWhenOutOfStock": false, "category": "furniture", "gbpMinor": 18950, "eurMinor": 21900 },
-  { "id": "shelf-pine", "name": "Pine bookshelf", "shortDescription": "Five-shelf bookcase", "inStock": 3, "allowSellingWhenOutOfStock": false, "category": "furniture", "gbpMinor": 8999, "eurMinor": 10499 },
-  { "id": "lamp-led", "name": "LED desk lamp", "shortDescription": "Dimmable, warm to cool light", "inStock": 40, "allowSellingWhenOutOfStock": false, "category": "electronics", "gbpMinor": 3499, "eurMinor": 3999 },
-  { "id": "monitor-27", "name": "27 inch monitor", "shortDescription": "4K IPS display", "inStock": 2, "allowSellingWhenOutOfStock": false, "category": "electronics", "gbpMinor": 32900, "eurMinor": 37900 },
-  { "id": "keyboard-mech", "name": "Mechanical keyboard", "shortDescription": "Compact wired keyboard", "inStock": 0, "allowSellingWhenOutOfStock": true, "category": "electronics", "gbpMinor": 9999, "eurMinor": 11499 },
-  { "id": "headset-pro", "name": "Studio headset", "shortDescription": "Over-ear, wired", "inStock": 0, "allowSellingWhenOutOfStock": false, "category": "electronics", "gbpMinor": 14999, "eurMinor": 16999 },
-  { "id": "notebook-a5", "name": "A5 notebook", "shortDescription": "Dotted pages, hardcover", "inStock": 100, "allowSellingWhenOutOfStock": false, "category": null, "gbpMinor": 1299, "eurMinor": 1499 },
-  { "id": "mug-ceramic", "name": "Ceramic mug", "shortDescription": "350 ml, dishwasher safe", "inStock": 60, "allowSellingWhenOutOfStock": false, "category": null, "gbpMinor": 899, "eurMinor": null }
+  {"id": "desk-oak", "name": "Oak desk", "shortDescription": "Solid oak desk, 140 cm", "inStock": 25, "allowSellingWhenOutOfStock": false, "category": "furniture", "priceList": {"gbpMinor": 24999, "eurMinor": 29999}},
+  {"id": "chair-ergo", "name": "Ergonomic chair", "shortDescription": "Adjustable office chair", "inStock": 12, "allowSellingWhenOutOfStock": false, "category": "furniture", "priceList": {"gbpMinor": 18950, "eurMinor": 21900}},
+  {"id": "shelf-pine", "name": "Pine bookshelf", "shortDescription": "Five-shelf bookcase", "inStock": 3, "allowSellingWhenOutOfStock": false, "category": "furniture", "priceList": {"gbpMinor": 8999, "eurMinor": 10499}},
+  {"id": "lamp-led", "name": "LED desk lamp", "shortDescription": "Dimmable, warm to cool light", "inStock": 40, "allowSellingWhenOutOfStock": false, "category": "electronics", "priceList": {"gbpMinor": 3499, "eurMinor": 3999}},
+  {"id": "monitor-27", "name": "27 inch monitor", "shortDescription": "4K IPS display", "inStock": 2, "allowSellingWhenOutOfStock": false, "category": "electronics", "priceList": {"gbpMinor": 32900, "eurMinor": 37900}},
+  {"id": "keyboard-mech", "name": "Mechanical keyboard", "shortDescription": "Compact wired keyboard", "inStock": 0, "allowSellingWhenOutOfStock": true, "category": "electronics", "priceList": {"gbpMinor": 9999, "eurMinor": 11499}},
+  {"id": "headset-pro", "name": "Studio headset", "shortDescription": "Over-ear, wired", "inStock": 0, "allowSellingWhenOutOfStock": false, "category": "electronics", "priceList": {"gbpMinor": 14999, "eurMinor": 16999}},
+  {"id": "notebook-a5", "name": "A5 notebook", "shortDescription": "Dotted pages, hardcover", "inStock": 100, "allowSellingWhenOutOfStock": false, "category": null, "priceList": {"gbpMinor": 1299, "eurMinor": 1499}},
+  {"id": "mug-ceramic", "name": "Ceramic mug", "shortDescription": "350 ml, dishwasher safe", "inStock": 60, "allowSellingWhenOutOfStock": false, "category": null, "priceList": {"gbpMinor": 899}}
 ]
