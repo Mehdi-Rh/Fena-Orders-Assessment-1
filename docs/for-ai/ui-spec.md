@@ -100,11 +100,11 @@ Task: **T39a**.
 
 ### 06 My orders (Desktop-06-Orders, M8)
 - Eyebrow "ACCOUNT", title "My orders", right side "Orders for amira@example.com". No big empty space above.
-- Desktop: one card with a table. Columns: ORDER (bold ref), CREATED ("Today, 14:42", "Yesterday", "2 Dec"), ITEMS ("Oak side table ×2, +2 more"), TOTAL (right-aligned), STATUS (badge; under it "09:42 left" amber when awaiting), ACTION (right-aligned).
+- Desktop (1024px and wider): one card with a table. Columns: ORDER (bold ref), CREATED ("Today, 14:42", "Yesterday", "2 Dec"), ITEMS ("Oak side table ×2, +2 more"), TOTAL (right-aligned), STATUS (badge; under it "09:42 left" amber when awaiting), ACTION (right-aligned).
 - Actions per status: Awaiting = mint "Pay". Processing = grey text "Waiting for bank". Failed = navy "Try again". Expired / Cancelled = white "Start again". Others = white "View". The row ref also opens the order.
-- Mobile: one card per order: ref + total, "Today, 14:42 · 4 items", badge (+ timer), action button.
+- Phone and tablet (below 1024px): one card per order: ref + total, "Today, 14:42 · 4 items", badge (+ timer), action button.
 - Empty: "No orders yet" card (see 08).
-- Button words: PNG 06 says "Start again", PNG 08 and status-labels.md say "Start a new order". Use "Start a new order" (labels win); on small rows it may wrap.
+- Button words: PNG 06 says "Start again", PNG 08 and status-labels.md say "Start a new order". Use "Start a new order" (labels win). It stays on one line: the table columns have fixed minimum widths (10 Dec, handoff 6b fix 1), so every row lines up at every width.
 - Dates: "Today" / "Yesterday" are worked out from `serverNow`, not the browser clock (rule 4 spirit).
 - **Data gap:** the orders list has no items. Add `lines` summary to GET /api/orders: `itemCount` and `itemsSummary` built by a pure function in packages/shared (first line "name ×qty", then ", +n more"), unit test + int test. One query for all orders (no query per order).
 - Task: **T39h**.

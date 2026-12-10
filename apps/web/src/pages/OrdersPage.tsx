@@ -9,9 +9,14 @@ import { getSavedEmail } from "../session.ts";
 
 // T39h: design 06 (Desktop-06-Orders.png, M8). One list: a table on desktop, cards on mobile.
 
-// Mobile: ref + total / date + items / badge + action. Desktop: 6 columns like the PNG table.
+// Phone and tablet: cards (ref + total / date + items / badge + action).
+// From 1024px: 6 columns like the PNG table. Every row is its own grid, so the columns must not
+// grow with their content, or rows stop lining up: minmax(0, ...) lets text wrap instead.
+// Fixed minimums keep these on one line: the order reference, a total like "£12,345.67", the
+// longest badge ("Refund being processed", it never wraps) and "Start a new order" (handoff 6b
+// fix 1). The header row uses the same grid.
 const ROW_GRID =
-  "grid items-start gap-x-4 gap-y-2 [grid-template-areas:'ref_total'_'created_created'_'status_action'] grid-cols-[1fr_auto] md:grid-cols-[1.1fr_1fr_1.9fr_0.9fr_1.7fr_1.2fr] md:[grid-template-areas:'ref_created_items_total_status_action']";
+  "grid items-start gap-x-4 gap-y-2 [grid-template-areas:'ref_total'_'created_created'_'status_action'] grid-cols-[1fr_auto] lg:grid-cols-[minmax(7rem,1.1fr)_minmax(0,1fr)_minmax(0,1.6fr)_minmax(7rem,0.8fr)_minmax(13rem,1.5fr)_minmax(11rem,1.4fr)] lg:[grid-template-areas:'ref_created_items_total_status_action']";
 
 const itemsText = (count: number) => (count === 1 ? "1 item" : `${count} items`);
 
@@ -54,9 +59,10 @@ function RowAction({ order }: { order: OrderSummary }) {
   }
   if (order.actions.includes("try_again")) return <TryAgainButton orderId={order.id} />;
   // Design 06 + status-labels.md: Expired and Cancelled offer a new order (PNG says "Start again").
+  // One line only: the Action column is at least 11rem wide, so it always fits (6b fix 1).
   if (order.label.text === "Expired" || order.label.text === "Cancelled") {
     return (
-      <Link to="/shop" className={buttonClass("ghost", "small")}>
+      <Link to="/shop" className={buttonClass("ghost", "small") + " whitespace-nowrap"}>
         Start a new order
       </Link>
     );
@@ -76,27 +82,27 @@ function OrderRow({ order, serverNow }: { order: OrderSummary; serverNow: string
   return (
     <li
       data-testid="order-row"
-      className={`${ROW_GRID} rounded-card border border-line bg-white p-4 md:rounded-none md:border-0 md:border-b md:px-6 md:py-4 md:last:border-b-0`}
+      className={`${ROW_GRID} rounded-card border border-line bg-white p-4 lg:rounded-none lg:border-0 lg:border-b lg:px-6 lg:py-4 lg:last:border-b-0`}
     >
       <Link
         to={`/orders/${order.id}`}
-        className="flex min-h-11 items-start font-bold text-navy no-underline [grid-area:ref] md:min-h-0"
+        className="flex min-h-11 items-start font-bold text-navy no-underline [grid-area:ref] lg:min-h-0"
       >
         {order.reference}
       </Link>
-      <span className="text-sm text-slate [grid-area:created] md:text-[15px]">
+      <span className="text-sm text-slate [grid-area:created] lg:text-[15px]">
         {createdText(order.createdAt, serverNow)}
-        <span className="md:hidden"> · {itemsText(order.itemCount)}</span>
+        <span className="lg:hidden"> · {itemsText(order.itemCount)}</span>
       </span>
-      <span className="hidden text-[15px] [grid-area:items] md:block">{order.itemsSummary}</span>
+      <span className="hidden text-[15px] [grid-area:items] lg:block">{order.itemsSummary}</span>
       <b className="text-right [grid-area:total]">
         {formatMoney(order.totalMinor, order.currency)}
       </b>
-      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 self-center [grid-area:status] md:flex-col md:items-start md:self-start">
+      <span className="flex flex-wrap items-center gap-x-2 gap-y-1 self-center [grid-area:status] lg:flex-col lg:items-start lg:self-start">
         <LabelBadge label={order.label} />
         {timeLeft && (
           <span className="text-sm font-semibold text-amber-fg">
-            <span className="md:hidden">· </span>
+            <span className="lg:hidden">· </span>
             {timeLeft} left
           </span>
         )}
@@ -167,10 +173,10 @@ export function OrdersPage() {
           </Link>
         </div>
       ) : (
-        <div className="md:rounded-card md:border md:border-line md:bg-white">
+        <div className="lg:rounded-card lg:border lg:border-line lg:bg-white">
           <div
             aria-hidden="true"
-            className={`${ROW_GRID} border-b border-line px-6 py-4 text-xs font-semibold tracking-[1px] text-slate uppercase max-md:hidden`}
+            className={`${ROW_GRID} border-b border-line px-6 py-4 text-xs font-semibold tracking-[1px] text-slate uppercase max-lg:hidden`}
           >
             <span className="[grid-area:ref]">Order</span>
             <span className="[grid-area:created]">Created</span>
@@ -179,7 +185,7 @@ export function OrdersPage() {
             <span className="[grid-area:status]">Status</span>
             <span className="text-right [grid-area:action]">Action</span>
           </div>
-          <ul className="m-0 flex list-none flex-col gap-3 p-0 md:gap-0">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0 lg:gap-0">
             {orders.map((order) => (
               <OrderRow key={order.id} order={order} serverNow={serverNow} />
             ))}
