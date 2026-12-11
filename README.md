@@ -5,7 +5,7 @@ A take-home for Fena, by Mehdi. It is **not** an official Fena product.
 A customer picks products, pays with a fake bank ("Demo Bank"), and can ask for a refund.
 Behind it: a Node/TypeScript API and worker, a React web app, PostgreSQL, and Mailpit to catch emails.
 
-▶️ **[A 30-second look at the app](https://www.loom.com/share/9f5aef0b5a414397b272c7336e98bdbb)** (Loom video)
+▶️ **[First impression in 30 seconds](https://www.loom.com/share/9f5aef0b5a414397b272c7336e98bdbb)** (Loom video)
 
 ## Read this first
 
