@@ -10,8 +10,8 @@ The brief does not define every rule. Below are my choices, most important first
 
 | Topic | My rule | Details |
 |---|---|---|
-| **Payment tries** | One try per order. If it fails, the order closes and **Try again** makes a new order with the same items. | [details](../annex/decisions-details.md#payment) |
-| **Timers** | 10 minutes to start paying. After Pay, the bank gets 15 minutes. If the bank does not answer, we ask it once. If there is still no answer, the order expires. **This differs from the brief.** Brief: 10 min. We add 15 min after Pay, because a bank can answer slowly. | [details](../annex/decisions-details.md#payment) |
+| **Payment tries** | One try per order. If it fails, the order closes and **Try again** makes a new order with the same items. **Why:** each order has one clear story (one payment, one result), and the new order checks stock, prices and the coupon again. | [details](../annex/decisions-details.md#payment) |
+| **Timers** | **Differs from the brief.** Brief: 10 min unpaid. I keep 10 min to *start* paying. Once the customer clicks Pay, the bank gets 15 more minutes, because Open Banking can be slow (the customer approves in their banking app). If the bank is still silent, we ask it once; no answer, the order expires. Longest wait: 10 + 15 = 25 min. Money that arrives later is refunded automatically. | [details](../annex/decisions-details.md#payment) |
 | **Late payment** | Money arriving after expiry, cancel or a failed payment (for example our bank call timed out) is refunded automatically. | [details](../annex/decisions-details.md#payment) |
 | **Cancel** | Allowed before paying, or after Pay if the bank is slow (over 2 minutes). | [details](../annex/decisions-details.md#cancel) |
 | **Stock** | Taken when the order is created. Returned if it expires, fails or is cancelled. A refund does not return stock. Products that allow it can go below 0 ("Ships later"). | [details](../annex/decisions-details.md#stock) |

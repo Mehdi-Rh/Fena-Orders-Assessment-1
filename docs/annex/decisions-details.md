@@ -20,8 +20,11 @@ The brief leaves some rules open. These are my choices, most important first.
 ### Payment
 - One payment try per order.
 - If it fails, the order closes. "Try again" makes a new order with the same items.
-- Bank silent for 15 minutes? We ask the bank once. Still no answer: the order expires.
-- Money arrives after the order expired or was cancelled? We refund it automatically.
+  Why: each order has one clear story (one payment, one result). The new order checks stock, prices and the coupon again, so nothing old is reused by mistake.
+- 10 minutes to start paying (the brief's rule). After Pay, the bank gets 15 more minutes.
+  Why: with Open Banking the customer approves in their banking app, and that can take minutes. Expiring at exactly 10 minutes could cancel an order while the money is on its way.
+- Bank silent for 15 minutes? We ask the bank once. Still no answer: the order expires. Longest wait: 25 minutes.
+- Money arrives after the order expired, was cancelled, or was marked failed? We refund it automatically.
 
 ### Money and tax
 - Line price = price × quantity, minus the discount, plus VAT.
