@@ -44,6 +44,12 @@ I wrote a plan of steps, and asked AI to guide me through each one:
 - A test review led to stronger tests, which found 3 real bugs. [more details](../annex/ai-usage-details.md#example-4-test-review-and-3-bugs-found)
 - **Real prompts:** my two-timer idea, the overnight loop setup prompt, and a [ChatGPT review of Claude's work](https://chatgpt.com/share/6b196051-68c8-83ea-8c26-4e0f21e0259a). [more details](../annex/ai-usage-details.md#7-real-prompts-from-my-chats)
 
-## 4. My rules
+## 4. What went wrong, and how I caught it
 
-Decisions written before code · small tasks with tests · never weaken a test · I run the real app myself · I can explain every module. [more details](../annex/ai-usage-details.md#6-rules-i-used-to-stay-in-control)
+↳ [Details: all problems](../annex/ai-usage-details.md#4-what-went-wrong-and-what-i-learned)
+
+- **AI drifts from the brief.** It often adds things the brief did not ask for, or misses important points. Example: AI wrote my functional and non-functional requirements, and **security was missing**. I asked "what about security?" and it said "nice catch". Now the requirements have a security part (the server calculates all amounts, all input is validated, DB queries are safe from SQL injection).
+- **What I do now.** I check every AI output against the brief myself. I ask "what is missing?" and "what is not in the brief?".
+- **Other things I caught in review:** a time zone bug, an order that could stay "processing" forever, and a Docker crash I found by running the real app.
+
+**My rules:** decisions written before code · small tasks with tests · never weaken a test · I run the real app myself · I can explain every module. [→](../annex/ai-usage-details.md#6-rules-i-used-to-stay-in-control)
