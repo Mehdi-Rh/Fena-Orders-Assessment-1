@@ -8,7 +8,7 @@ What a real launch needs. Items match the grey "To add" boxes in the [architectu
 
 | What | Why | How |
 |---|---|---|
-| Real login | Today anyone with an email sees its orders. | Use the real auth system. Check every order belongs to the user. |
+| Real login | Today anyone with an email sees its orders. | Use the real auth system. Check every order belongs to the user. Remove the demo email page: the saved email and the "Demo tip" with sample emails. |
 | Real payment provider | The fake bank moves no money. | Open Banking provider (e.g. Fena API). Same flow: start payment, signed webhook, status check if silent. Test in their sandbox. |
 | Real email provider | Mailpit is a test inbox. | SES or Postmark, with SPF/DKIM (settings that stop emails going to spam). |
 | Secrets manager | Secrets are in `.env` today. | A secrets manager (e.g. AWS Secrets Manager). Change the webhook secret regularly. |
