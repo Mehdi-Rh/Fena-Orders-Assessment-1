@@ -107,6 +107,8 @@ ${button("pending", "Leave pending (no answer yet)", "background:transparent;col
 export function createBank(options: BankOptions) {
   const doFetch = options.fetchFn ?? fetch;
   const payments = new Map<string, Payment>();
+  // Idempotency-Key -> bank payment id. Same key again = same payment, like a real bank.
+  const paymentKeys = new Map<string, string>();
   const state = {
     refundsFail: false,
     refundsReceived: [] as Array<z.infer<typeof refundSchema>>,
@@ -163,6 +165,13 @@ export function createBank(options: BankOptions) {
       res.status(400).json({ error: "invalid_request" });
       return;
     }
+    const origin = `${req.protocol}://${req.get("host")}`;
+    const key = req.header("Idempotency-Key");
+    const existingId = key ? paymentKeys.get(key) : undefined;
+    if (existingId) {
+      res.json({ bankPaymentId: existingId, authoriseUrl: `${origin}/authorise/${existingId}` });
+      return;
+    }
     const { amount, ...rest } = parsed.data;
     const payment: Payment = {
       id: randomUUID(),
@@ -172,7 +181,7 @@ export function createBank(options: BankOptions) {
       lastEvent: null,
     };
     payments.set(payment.id, payment);
-    const origin = `${req.protocol}://${req.get("host")}`;
+    if (key) paymentKeys.set(key, payment.id);
     res
       .status(201)
       .json({ bankPaymentId: payment.id, authoriseUrl: `${origin}/authorise/${payment.id}` });

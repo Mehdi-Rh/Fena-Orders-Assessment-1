@@ -94,6 +94,7 @@ export async function payOrder(
       orderId,
       callbackUrl: `${config.API_URL}/webhooks/bank`,
       returnUrl: `${config.WEB_URL}/orders/${orderId}/return`,
+      idempotencyKey: attemptId,
     });
     await withTransaction(db, async (tx) => {
       await setAttemptPending(tx, attemptId, created.bankPaymentId, clock.now());

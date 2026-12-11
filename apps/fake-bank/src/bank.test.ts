@@ -55,6 +55,27 @@ describe("fake bank", () => {
       .expect(200, { status: "completed", amountMinor: 12000, currency: "GBP" });
   });
 
+  it("I-43 same Idempotency-Key twice -> the same payment, not a second one (review item 3)", async () => {
+    const bank = setup((async () => new Response("ok")) as unknown as typeof fetch);
+    const first = await request(bank.app)
+      .post("/payments")
+      .set("Idempotency-Key", "attempt-1")
+      .send(payload)
+      .expect(201);
+    const again = await request(bank.app)
+      .post("/payments")
+      .set("Idempotency-Key", "attempt-1")
+      .send(payload)
+      .expect(200);
+    expect(again.body.bankPaymentId).toBe(first.body.bankPaymentId);
+    expect(bank.payments.size).toBe(1);
+    const other = await request(bank.app)
+      .post("/payments")
+      .set("Idempotency-Key", "attempt-2")
+      .send(payload);
+    expect(other.body.bankPaymentId).not.toBe(first.body.bankPaymentId);
+  });
+
   it("decline marks failed; leave pending keeps pending", async () => {
     const bank = setup((async () => new Response("ok")) as unknown as typeof fetch);
     const a = (await request(bank.app).post("/payments").send(payload)).body.bankPaymentId;

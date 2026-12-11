@@ -10,6 +10,9 @@ export interface CreatePaymentInput {
   orderId: string;
   callbackUrl: string;
   returnUrl: string;
+  // Review item 3: our attempt id. If our call times out and we never see the answer, a resend
+  // with the same key gets the same bank payment, never a second one.
+  idempotencyKey: string;
 }
 
 export interface BankClient {
@@ -45,11 +48,11 @@ const statusResponse = z.object({
 // Real client: plain HTTP to BANK_URL. A timeout stops a silent bank from hanging the request.
 export function createHttpBankClient(config: Config): BankClient {
   return {
-    async createPayment(input) {
+    async createPayment({ idempotencyKey, ...body }) {
       const res = await fetch(`${config.BANK_URL}/payments`, {
         method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(input),
+        headers: { "content-type": "application/json", "idempotency-key": idempotencyKey },
+        body: JSON.stringify(body),
         signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) throw new Error(`bank answered ${res.status}`);

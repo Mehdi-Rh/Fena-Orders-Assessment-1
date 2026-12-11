@@ -22,6 +22,7 @@ const bankApp = createBank({
 });
 let bankCalls = 0;
 let bankDown = false;
+let lastKey: string | null = null;
 const bank: BankClient = {
   async getPaymentStatus() {
     return { status: "pending", amountMinor: 0, currency: "GBP" };
@@ -31,8 +32,13 @@ const bank: BankClient = {
   },
   async createPayment(input) {
     bankCalls += 1;
+    lastKey = input.idempotencyKey;
     if (bankDown) throw new Error("down");
-    const res = await request(bankApp.app).post("/payments").send(input);
+    const { idempotencyKey, ...body } = input;
+    const res = await request(bankApp.app)
+      .post("/payments")
+      .set("Idempotency-Key", idempotencyKey)
+      .send(body);
     return { bankPaymentId: res.body.bankPaymentId as string };
   },
 };
@@ -111,6 +117,13 @@ describe("T15 pay", () => {
     expect(again.body.alreadyInProgress).toBe(true);
     expect(again.body.authoriseUrl).toContain("/authorise/");
     expect(bankCalls).toBe(1);
+  });
+
+  it("I-43 Pay sends the attempt id to the bank as the idempotency key (review item 3)", async () => {
+    const id = await newOrder();
+    await request(app).post(`/api/orders/${id}/pay`);
+    const attempt = await db.query("SELECT id FROM payment_attempts WHERE order_id = $1", [id]);
+    expect(lastKey).toBe(attempt.rows[0].id);
   });
 
   it("I-12 Pay on a cancelled order or after the deadline is refused [D-01]", async () => {
