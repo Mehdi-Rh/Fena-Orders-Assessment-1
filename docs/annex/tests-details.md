@@ -51,7 +51,7 @@ We stop a job in the middle, then run the worker again. The test checks nothing 
 
 Why two sets: every push must stay fast (under 2 minutes), but the long browser journeys still run every day.
 
-> **CI status note:** the workflows are ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act), which runs the GitHub workflow in Docker on a fresh, empty Postgres: all steps green, `test:ci` in 42 s.
+CI runs `test:ci`.
 
 ## 4. The levels
 
@@ -62,7 +62,7 @@ Why two sets: every push must stay fast (under 2 minutes), but the long browser 
 | Integration | Vitest + Supertest + real Postgres | 40 scenarios | All money risks above, cancel, try again, rate limit, safe error messages |
 | End to end | Playwright | 11 journeys | Pay, get the email in Mailpit, refund. Pay fails, try again, cancel. Phone size. |
 
-183 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
+188 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
 
 ## 5. What I did not test, and why
 

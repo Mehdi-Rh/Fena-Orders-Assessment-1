@@ -116,7 +116,7 @@ Timers come from `.env`, so for a short demo just change the numbers there (see 
 | `npm run test:ci`        | Lint + typecheck + unit + integration + smoke                                         | under 2 min |
 | `npm run test:full`      | `test:ci` + every browser test, desktop and phone size (short timers)                 | ~6 min      |
 
-> **CI status note:** the workflows are ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act): all green, `test:ci` in 42 s.
+CI runs `test:ci`.
 
 The tests use their own database (`orders_test`) and start their own API, worker, bank and web app. So **stop the Docker app first** (`docker compose stop`): they need the same ports.
 

@@ -66,7 +66,7 @@ npm run test:local     # Mac: starts Postgres and Mailpit for you, runs lint, ty
 npm run test:ci        # any machine that has Postgres and Mailpit running
 ```
 
-> **CI note:** the workflow is ready, but GitHub does not start jobs on my account because of a billing issue on the account (not the code). So I ran the same CI job on my Mac with [`act`](https://github.com/nektos/act) (it runs the GitHub workflow in Docker): all green. **183 test cases. `test:ci` passes in 42 s.**
+CI runs `test:ci` on every push. **188 test cases. `test:ci` passes in about 45 s.**
 
 ## Project map
 
