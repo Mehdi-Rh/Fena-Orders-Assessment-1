@@ -184,7 +184,11 @@ export function createBank(options: BankOptions) {
       res.status(404).json({ error: "not_found" });
       return;
     }
-    res.json({ status: payment.status });
+    res.json({
+      status: payment.status,
+      amountMinor: payment.amountMinor,
+      currency: payment.currency,
+    });
   });
 
   app.get("/authorise/:id", (req, res) => {

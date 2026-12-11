@@ -203,3 +203,12 @@ export async function findOrdersPastBankDeadline(tx: Db | Tx, now: Date): Promis
   );
   return result.rows;
 }
+
+// Used so a repeated check (each sweep) flags an order only once.
+export async function hasOrderEvent(tx: Tx, orderId: string, type: string): Promise<boolean> {
+  const result = await tx.query("SELECT 1 FROM order_events WHERE order_id = $1 AND type = $2", [
+    orderId,
+    type,
+  ]);
+  return (result.rowCount ?? 0) > 0;
+}

@@ -16,7 +16,7 @@ const clock = new FakeClock();
 let paymentCounter = 0;
 const bank: BankClient = {
   async getPaymentStatus() {
-    return "pending";
+    return { status: "pending", amountMinor: 0, currency: "GBP" };
   },
   async refund() {
     return;

@@ -122,6 +122,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | I-38 | Two workers try to take the same stuck job at once -> only one gets it | Extended | N1, N4, A20 |
 | I-39 | A job that stops the worker on every try ends as failed, never an endless loop | Extended | N2, N4, A20 |
 | I-40 | Errors: bad requests -> `{error:{code,message}}` with friendly text; a real server crash -> plain 500; never stack, SQL, DB name or password | Extended | N15, N23 |
+| I-41 | **Sweep amount check.** Timer 2: the bank says "completed" but with another amount -> order not paid, stays processing, flagged once (not on every sweep) | Extended | N14, D-01 |
 
 ## E2E smoke (Playwright, project `smoke`) - test:ci
 | ID | Journey | Label | Links |

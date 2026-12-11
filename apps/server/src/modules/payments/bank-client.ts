@@ -14,10 +14,17 @@ export interface CreatePaymentInput {
 
 export interface BankClient {
   createPayment(input: CreatePaymentInput): Promise<{ bankPaymentId: string }>;
-  // Timer 2 status check: the bank's own status, e.g. "completed".
-  getPaymentStatus(bankPaymentId: string): Promise<string>;
+  // Timer 2 status check: the bank's own status (e.g. "completed") and the amount it holds,
+  // so the sweep can check the amount like the webhook does.
+  getPaymentStatus(bankPaymentId: string): Promise<BankPaymentStatus>;
   // F18: asks the bank to send the money back. Throws when the bank does not answer ok.
   refund(input: RefundInput): Promise<void>;
+}
+
+export interface BankPaymentStatus {
+  status: string;
+  amountMinor: number;
+  currency: string;
 }
 
 export interface RefundInput {
@@ -29,7 +36,11 @@ export interface RefundInput {
 
 const createPaymentResponse = z.object({ bankPaymentId: z.string().min(1) });
 
-const statusResponse = z.object({ status: z.string() });
+const statusResponse = z.object({
+  status: z.string(),
+  amountMinor: z.number().int(),
+  currency: z.string(),
+});
 
 // Real client: plain HTTP to BANK_URL. A timeout stops a silent bank from hanging the request.
 export function createHttpBankClient(config: Config): BankClient {
@@ -49,7 +60,7 @@ export function createHttpBankClient(config: Config): BankClient {
         signal: AbortSignal.timeout(5000),
       });
       if (!res.ok) throw new Error(`bank answered ${res.status}`);
-      return statusResponse.parse(await res.json()).status;
+      return statusResponse.parse(await res.json());
     },
     async refund(input) {
       const res = await fetch(`${config.BANK_URL}/refunds`, {

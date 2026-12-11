@@ -21,7 +21,7 @@ const bank: BankClient = {
     return { bankPaymentId: `tlc-bank-${Date.now()}-${paymentCounter}` };
   },
   async getPaymentStatus() {
-    return "pending";
+    return { status: "pending", amountMinor: 0, currency: "GBP" };
   },
   async refund() {},
 };

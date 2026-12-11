@@ -31,7 +31,9 @@ describe("fake bank", () => {
     const created = await request(bank.app).post("/payments").send(payload).expect(201);
     const id = created.body.bankPaymentId as string;
     expect(created.body.authoriseUrl).toContain(`/authorise/${id}`);
-    await request(bank.app).get(`/payments/${id}`).expect(200, { status: "pending" });
+    await request(bank.app)
+      .get(`/payments/${id}`)
+      .expect(200, { status: "pending", amountMinor: 12000, currency: "GBP" });
 
     const page = await request(bank.app).get(`/authorise/${id}`).expect(200);
     expect(page.text).toContain("Approve");
@@ -48,7 +50,9 @@ describe("fake bank", () => {
       orderId: "order-1",
       amountMinor: 12000,
     });
-    await request(bank.app).get(`/payments/${id}`).expect(200, { status: "completed" });
+    await request(bank.app)
+      .get(`/payments/${id}`)
+      .expect(200, { status: "completed", amountMinor: 12000, currency: "GBP" });
   });
 
   it("decline marks failed; leave pending keeps pending", async () => {
@@ -58,8 +62,12 @@ describe("fake bank", () => {
     await request(bank.app).post(`/authorise/${a}/decline`).expect(303);
     await request(bank.app).post(`/authorise/${b}/pending`).expect(303);
     await bank.waitForWebhooks();
-    await request(bank.app).get(`/payments/${a}`).expect(200, { status: "failed" });
-    await request(bank.app).get(`/payments/${b}`).expect(200, { status: "pending" });
+    await request(bank.app)
+      .get(`/payments/${a}`)
+      .expect(200, { status: "failed", amountMinor: 12000, currency: "GBP" });
+    await request(bank.app)
+      .get(`/payments/${b}`)
+      .expect(200, { status: "pending", amountMinor: 12000, currency: "GBP" });
   });
 
   it("retries a webhook 3 times when the API is down", async () => {
@@ -88,7 +96,9 @@ describe("fake bank", () => {
     expect(bodies).toHaveLength(3);
     expect(bodies[1]!.eventId).toBe(bodies[0]!.eventId);
     expect(bodies[2]!.eventId).not.toBe(bodies[0]!.eventId);
-    await request(bank.app).get(`/payments/${id}`).expect(200, { status: "completed" });
+    await request(bank.app)
+      .get(`/payments/${id}`)
+      .expect(200, { status: "completed", amountMinor: 12000, currency: "GBP" });
   });
 
   it("refunds work once per refundId, and fail with 500 when the mode is on", async () => {

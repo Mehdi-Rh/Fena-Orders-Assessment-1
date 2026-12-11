@@ -1,10 +1,11 @@
+import { checkWebhookMatch } from "@orders/shared";
 import type { Clock } from "../../clock.js";
 import { withTransaction, type Db } from "../../db/pool.js";
 import type { Config } from "../../config.js";
-import { lockOrderStatus } from "../orders/repo.js";
+import { insertOrderEvent, lockOrderStatus } from "../orders/repo.js";
 import { closeOrder } from "../orders/service.js";
-import type { BankClient } from "./bank-client.js";
-import { findAttemptForWebhook, findOrdersPastBankDeadline } from "./repo.js";
+import type { BankClient, BankPaymentStatus } from "./bank-client.js";
+import { findAttemptForWebhook, findOrdersPastBankDeadline, hasOrderEvent } from "./repo.js";
 import { markPaid } from "./webhook.js";
 
 // F13, N1, N2: expire pending orders whose Timer 1 has ended.
@@ -46,10 +47,10 @@ async function settleOrder(
   orderId: string,
   bankPaymentId: string | null,
 ): Promise<void> {
-  let bankStatus = "unknown";
+  let bankPayment: BankPaymentStatus | null = null;
   if (bankPaymentId) {
     try {
-      bankStatus = await bank.getPaymentStatus(bankPaymentId);
+      bankPayment = await bank.getPaymentStatus(bankPaymentId);
     } catch {
       return; // Bank unreachable: leave the order processing, try again next sweep.
     }
@@ -59,7 +60,20 @@ async function settleOrder(
     if (!order || order.paymentStatus !== "processing") return;
     const now = clock.now();
     const attempt = await findAttemptForWebhook(tx, orderId);
-    if (bankStatus === "completed" && attempt) {
+    if (bankPayment?.status === "completed" && attempt) {
+      // N14: same amount and currency check as the webhook. A wrong amount is never marked paid.
+      const match = checkWebhookMatch(
+        { ...attempt, orderId },
+        { orderId, bankPaymentId: bankPaymentId ?? "", ...bankPayment },
+      );
+      if (!match.ok) {
+        // Leave it processing for support, like the webhook does. Flag it only once.
+        if (!(await hasOrderEvent(tx, orderId, "payment_flagged"))) {
+          console.warn("Bank status does not match the payment", match.reason);
+          await insertOrderEvent(tx, orderId, "payment_flagged", { source: "sweep" }, now);
+        }
+        return;
+      }
       await markPaid(tx, config, clock, orderId, order.customerId, attempt);
       return;
     }

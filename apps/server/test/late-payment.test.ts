@@ -17,13 +17,23 @@ const config = loadConfig({ ...process.env, DATABASE_URL: testUrl, WEBHOOK_SECRE
 const clock = new FakeClock(new Date("2020-01-01T10:00:00Z"));
 let counter = 0;
 let bankStatus = "pending";
+// I-41: the bank can be made to report a different amount than the one we asked for.
+let bankAmountShift = 0;
+const bankAmounts = new Map<string, { amount: number; currency: string }>();
 const bank: BankClient = {
-  async createPayment() {
+  async createPayment(input) {
     counter += 1;
-    return { bankPaymentId: `t17-bank-${Date.now()}-${counter}` };
+    const bankPaymentId = `t17-bank-${Date.now()}-${counter}`;
+    bankAmounts.set(bankPaymentId, { amount: input.amount, currency: input.currency });
+    return { bankPaymentId };
   },
-  async getPaymentStatus() {
-    return bankStatus;
+  async getPaymentStatus(bankPaymentId) {
+    const asked = bankAmounts.get(bankPaymentId)!;
+    return {
+      status: bankStatus,
+      amountMinor: asked.amount + bankAmountShift,
+      currency: asked.currency,
+    };
   },
   async refund() {
     return;
@@ -205,6 +215,30 @@ describe("T17 late payment and Timer 2", () => {
         ]);
         expect(await productStock()).toBe(stockBefore); // released once
       }
+    }
+  });
+
+  it("I-41 sweep: bank says completed but with another amount -> not paid, flagged once [N14, D-01]", async () => {
+    bankStatus = "completed";
+    bankAmountShift = -1;
+    try {
+      const order = await processingOrder();
+      await pastBankDeadline();
+      expect(await status(order.id)).toBe("processing");
+      await checkSilentBankOrders(db, config, clock, bank); // next sweep: no second flag
+      const flags = await db.query(
+        "SELECT 1 FROM order_events WHERE order_id = $1 AND type = 'payment_flagged'",
+        [order.id],
+      );
+      expect(flags.rowCount).toBe(1);
+      const paid = await db.query(
+        "SELECT 1 FROM order_events WHERE order_id = $1 AND type = 'paid'",
+        [order.id],
+      );
+      expect(paid.rowCount).toBe(0);
+    } finally {
+      bankAmountShift = 0;
+      bankStatus = "pending"; // the next sweep then simply expires this order
     }
   });
 

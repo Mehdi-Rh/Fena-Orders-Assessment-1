@@ -34,7 +34,7 @@ const bank: BankClient = {
     return { bankPaymentId: `trel-bank-${Date.now()}-${paymentCounter}` };
   },
   async getPaymentStatus() {
-    return "pending";
+    return { status: "pending", amountMinor: 0, currency: "GBP" };
   },
   async refund(input) {
     bankRefunds.push(input);

@@ -24,7 +24,7 @@ let bankCalls = 0;
 let bankDown = false;
 const bank: BankClient = {
   async getPaymentStatus() {
-    return "pending";
+    return { status: "pending", amountMinor: 0, currency: "GBP" };
   },
   async refund() {
     return;
