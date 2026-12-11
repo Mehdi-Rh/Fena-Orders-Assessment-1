@@ -11,8 +11,8 @@ The brief does not define every rule. Below are my choices, most important first
 | Topic | My rule | Details |
 |---|---|---|
 | **Payment tries** | One try per order. If it fails, the order closes and **Try again** makes a new order with the same items. | [details](../annex/decisions-details.md#payment) |
-| **Timers** | 10 minutes to start paying. After Pay, the bank gets 15 minutes. If the bank does not answer, we ask it once. If there is still no answer, the order expires. | [details](../annex/decisions-details.md#payment) |
-| **Late payment** | Money arriving after expiry or cancel is refunded automatically. | [details](../annex/decisions-details.md#payment) |
+| **Timers** | 10 minutes to start paying. After Pay, the bank gets 15 minutes. If the bank does not answer, we ask it once. If there is still no answer, the order expires. **This differs from the brief.** Brief: 10 min. We add 15 min after Pay, because a bank can answer slowly. | [details](../annex/decisions-details.md#payment) |
+| **Late payment** | Money arriving after expiry, cancel or a failed payment (for example our bank call timed out) is refunded automatically. | [details](../annex/decisions-details.md#payment) |
 | **Cancel** | Allowed before paying, or after Pay if the bank is slow (over 2 minutes). | [details](../annex/decisions-details.md#cancel) |
 | **Stock** | Taken when the order is created. Returned if it expires, fails or is cancelled. A refund does not return stock. Products that allow it can go below 0 ("Ships later"). | [details](../annex/decisions-details.md#stock) |
 | **Coupons** | An open order holds the coupon. It is used up when paid and freed if the order closes unpaid. | [details](../annex/decisions-details.md#coupons) |
@@ -22,11 +22,15 @@ The brief does not define every rule. Below are my choices, most important first
 | **Customers** | Found by email only (no login). A paid order adds 1 to `completedOrdersCount`. An expired, failed or cancelled order adds 1 to `abandonedOrdersCount`. | [details](../annex/decisions-details.md#customers) |
 | **Data** | No real data files were given, so I wrote sample data (3 customers, 9 products). It uses the same field names as the brief (`discountCoupons`, `priceList`), so real data files can replace it. | [details](../annex/decisions-details.md#customers) |
 
+**One status field.** The order has one field, `payment_status` (it also holds "cancelled"). Payment tries and refunds are separate tables. There is no shipping status: payment is the only lifecycle in this brief, shipping is out of scope.
+
+**Extras (not asked by the brief, kept because they are small):** Try again, Cancel, the bank simulator page, and a rate limit on Pay.
+
 ## 2. Key technical decisions
 
 📖 **Read more:** [All 9 decisions with examples](../annex/decisions-details.md#2-key-technical-decisions)
 
-1. **PostgreSQL holds everything, with transactions and row locks** (a row lock stops two requests from changing the same order at the same time). Example: two people buy the last chair at the same moment, and only one gets it. [more details](../annex/decisions-details.md#1-postgresql-as-the-single-source-of-truth-with-transactions-and-row-locks)
+1. **PostgreSQL holds everything, with transactions and row locks.** Example: two people buy the last chair at the same moment, and only one gets it. [more details](../annex/decisions-details.md#1-postgresql-as-the-single-source-of-truth-with-transactions-and-row-locks)
 2. **Outbox for emails and refunds.** A crash cannot lose a job, and payment never waits for email. [more details](../annex/decisions-details.md#2-outbox-pattern-for-emails-and-refunds)
 3. **Expiry runs in the worker** every 30 seconds, not in the browser. It survives restarts. [more details](../annex/decisions-details.md#3-expiry-runs-in-the-worker-a-sweep-every-30-seconds-not-in-the-browser)
 4. **Webhooks are signed (HMAC, a code made with a shared secret), and each event id is saved once.** A fake or repeated message changes nothing. [more details](../annex/decisions-details.md#4-webhooks-are-signed-and-deduplicated)
@@ -47,7 +51,17 @@ The brief does not define every rule. Below are my choices, most important first
 | Jobs are a database table, not a queue. | A real queue if traffic grows. | [details](../annex/decisions-details.md#the-outbox-is-a-database-table-polled-every-second) |
 | Logs only, no alerts. | Alerts on failed jobs and refunds. | [details](../annex/decisions-details.md#logs-only-no-alerts) |
 
-## 4. Technology
+## 4. Not built
+
+On purpose, to keep the scope of the brief:
+
+- **Login.** Customers are found by email only. ([how I would add it](../annex/decisions-details.md#no-login))
+- **A real queue** (like SQS). A Postgres job table gives the same safety at this size.
+- **Several webhook endpoints** (one per bank or per event type). One endpoint is enough for one bank.
+- **Multi-currency per customer.** Each customer pays in one currency (GBP or EUR), set by their country.
+- **Shipping and delivery status.**
+
+## 5. Technology
 
 📖 **Read more:** [Why each tool, and what I did not choose](../annex/decisions-details.md#4-technology-choices)
 
