@@ -10,6 +10,7 @@ import { HttpError } from "../../http/errors.js";
 import { enqueue } from "../jobs/queue.js";
 import { insertOrderEvent, lockOrderStatus } from "../orders/repo.js";
 import { closeOrder } from "../orders/service.js";
+import { findRefundByOrder } from "../refunds/repo.js";
 import {
   addCompleted,
   findAttemptForWebhook,
@@ -17,6 +18,7 @@ import {
   insertLateRefund,
   insertEmailRow,
   recordWebhookEvent,
+  saveMissingBankPaymentId,
   setAttemptStatus,
   setOrderPaid,
   useCoupon,
@@ -83,6 +85,37 @@ async function startLateRefund(
   await insertOrderEvent(tx, orderId, "paid_late", {}, now);
 }
 
+// Review item 2: the order is already failed (for example the bank call timed out, so we
+// failed it), but the bank took the money after all. We must send it back. The attempt stays
+// "failed" (a final status in the state table); the order is flagged for support and refunded.
+async function refundAfterFailure(
+  tx: Tx,
+  config: Config,
+  clock: Clock,
+  event: BankEvent,
+  attempt: AttemptForWebhook,
+): Promise<void> {
+  // A second "completed" message for the same order must not make a second refund (D-05).
+  if (await findRefundByOrder(tx, event.orderId)) return;
+  const now = clock.now();
+  // After a timeout we never saved the bank's payment id; the refund needs it.
+  await saveMissingBankPaymentId(tx, attempt.id, event.bankPaymentId);
+  await insertOrderEvent(
+    tx,
+    event.orderId,
+    "payment_flagged",
+    { reason: "paid_after_failed" },
+    now,
+  );
+  await insertLateRefund(tx, event.orderId, attempt, now);
+  await enqueue(tx, clock, {
+    type: "process_refund",
+    payload: { orderId: event.orderId },
+    maxAttempts: config.REFUND_MAX_ATTEMPTS,
+  });
+  await insertOrderEvent(tx, event.orderId, "paid_late", {}, now);
+}
+
 async function applyEvent(
   tx: Tx,
   config: Config,
@@ -105,6 +138,10 @@ async function applyEvent(
     if (canMove("attempt", attempt.status, "completed")) {
       await startLateRefund(tx, config, clock, event.orderId, attempt);
     }
+    return;
+  }
+  if (order.paymentStatus === "failed" && event.type === "payment.completed") {
+    await refundAfterFailure(tx, config, clock, event, attempt);
     return;
   }
   // Only a processing order can be paid or failed here.

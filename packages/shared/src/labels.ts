@@ -70,7 +70,11 @@ function lateRefundLabel(input: LabelInput): OrderLabel | null {
   const inProgress = input.refundStatus === "requested" || input.refundStatus === "processing";
   if (input.refundReason !== "late_payment" || !inProgress) return null;
   const closedBy =
-    input.paymentStatus === "cancelled" ? "you cancelled the order" : "the order expired";
+    input.paymentStatus === "cancelled"
+      ? "you cancelled the order"
+      : input.paymentStatus === "failed"
+        ? "we marked it as failed"
+        : "the order expired";
   return {
     text: "Paid late, refunding",
     colour: "blue",

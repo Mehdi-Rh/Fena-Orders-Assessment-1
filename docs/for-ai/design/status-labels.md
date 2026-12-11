@@ -14,6 +14,7 @@ Colour rule: amber = waiting on customer, blue = waiting on bank/us, green = don
 | payment expired | Expired | grey | The 10 minutes to pay ran out. No money was taken. | Start a new order |
 | expired + late completed, auto refund | Paid late, refunding | blue | Your payment arrived after the order expired. We are sending the money back automatically. | Start a new order |
 | cancelled while bank slow + late completed, auto refund (A08) | Paid late, refunding | blue | Your payment arrived after you cancelled the order. We are sending the money back automatically. | Start a new order |
+| failed + late completed (e.g. bank call timed out), auto refund | Paid late, refunding | blue | Your payment arrived after we marked it as failed. We are sending the money back automatically. | Start a new order |
 | refund requested | Refund requested | blue | We have your refund request for £X. It goes to Current ····4821. | none |
 | refund processing | Refund being processed | blue | Your refund is on its way. Usually within 2 working days. | none |
 | refund refunded | Refunded | green | £X was sent back to your bank account. | none |

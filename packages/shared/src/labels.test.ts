@@ -96,6 +96,20 @@ describe("U-07 labels [F21, D-10]", () => {
     );
   });
 
+  it("U-07 late payment after the order failed (review item 2)", () => {
+    const l = buildLabel({
+      ...base,
+      paymentStatus: "failed",
+      attemptStatus: "failed",
+      refundStatus: "requested",
+      refundReason: "late_payment",
+    });
+    expect(l.text).toBe("Paid late, refunding");
+    expect(l.message).toBe(
+      "Your payment arrived after we marked it as failed. We are sending the money back automatically.",
+    );
+  });
+
   it("U-07 refund steps", () => {
     const paid = { ...base, paymentStatus: "paid", refundReason: "customer_request" };
     expect(buildLabel({ ...paid, refundStatus: "requested" }).message).toBe(

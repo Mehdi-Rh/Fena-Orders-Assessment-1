@@ -123,6 +123,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | I-39 | A job that stops the worker on every try ends as failed, never an endless loop | Extended | N2, N4, A20 |
 | I-40 | Errors: bad requests -> `{error:{code,message}}` with friendly text; a real server crash -> plain 500; never stack, SQL, DB name or password | Extended | N15, N23 |
 | I-41 | **Sweep amount check.** Timer 2: the bank says "completed" but with another amount -> order not paid, stays processing, flagged once (not on every sweep) | Extended | N14, D-01 |
+| I-42 | **Paid after we failed it.** The bank call timed out (order failed), then the bank says "completed" -> order stays failed, flagged, ONE late-payment refund + job, bank id saved for the refund | Extended | F15, D-05 |
 
 ## E2E smoke (Playwright, project `smoke`) - test:ci
 | ID | Journey | Label | Links |

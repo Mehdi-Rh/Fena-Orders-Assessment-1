@@ -133,6 +133,19 @@ export async function setAttemptStatus(
   );
 }
 
+// Only fills an empty bank id; a saved one is never replaced (the webhook check compares them).
+export async function saveMissingBankPaymentId(
+  tx: Tx,
+  attemptId: string,
+  bankPaymentId: string,
+): Promise<void> {
+  await tx.query(
+    `UPDATE payment_attempts SET bank_payment_id = $2
+      WHERE id = $1 AND bank_payment_id IS NULL`,
+    [attemptId, bankPaymentId],
+  );
+}
+
 export async function setOrderPaid(tx: Tx, orderId: string): Promise<void> {
   await tx.query("UPDATE orders SET payment_status = 'paid' WHERE id = $1", [orderId]);
 }

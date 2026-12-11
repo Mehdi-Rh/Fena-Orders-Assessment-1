@@ -259,6 +259,58 @@ describe("T17 late payment and Timer 2", () => {
   });
 });
 
+describe("Review item 2: bank pays an order we already failed", () => {
+  it("I-42 bank call timed out (order failed), then the bank says completed -> flagged and refunded once [F15, D-05]", async () => {
+    const timeoutBank: BankClient = {
+      ...bank,
+      async createPayment() {
+        throw new Error("timeout");
+      },
+    };
+    const timeoutApp = createApp({ db, config, clock, bank: timeoutBank });
+    const create = await request(timeoutApp)
+      .post("/api/orders")
+      .send({ email: EMAIL, items: [{ productId: PRODUCT, quantity: 1 }] });
+    const id = create.body.id as string;
+    expect((await request(timeoutApp).post(`/api/orders/${id}/pay`)).status).toBe(502);
+    expect(await status(id)).toBe("failed");
+    const a = await db.query(
+      "SELECT amount_minor::int AS amount FROM payment_attempts WHERE order_id = $1",
+      [id],
+    );
+    // The bank did create the payment before our timeout; we never saw its id.
+    const order = { id, bankPaymentId: `t17-bank-timeout-${Date.now()}`, amount: a.rows[0].amount };
+
+    await sendCompleted(order);
+    expect(await status(id)).toBe("failed");
+    expect(await refundsOf(id)).toEqual([{ reason: "late_payment", status: "requested" }]);
+    const attempt = await db.query(
+      "SELECT status, bank_payment_id FROM payment_attempts WHERE order_id = $1",
+      [id],
+    );
+    expect(attempt.rows[0]).toEqual({ status: "failed", bank_payment_id: order.bankPaymentId });
+    const flags = await db.query(
+      "SELECT 1 FROM order_events WHERE order_id = $1 AND type = 'payment_flagged'",
+      [id],
+    );
+    expect(flags.rowCount).toBe(1);
+    const jobs = await db.query(
+      "SELECT 1 FROM jobs WHERE type = 'process_refund' AND payload->>'orderId' = $1",
+      [id],
+    );
+    expect(jobs.rowCount).toBe(1);
+
+    // The same message again (new event id) does not make a second refund.
+    expect((await sendCompleted(order)).status).toBe(200);
+    expect(await refundsOf(id)).toHaveLength(1);
+
+    const detail = await request(app).get(`/api/orders/${id}`);
+    expect(detail.body.label.message).toBe(
+      "Your payment arrived after we marked it as failed. We are sending the money back automatically.",
+    );
+  });
+});
+
 describe("A08 cancel while the bank is slow", () => {
   async function stock() {
     const p = await db.query("SELECT in_stock FROM products WHERE id = $1", [PRODUCT]);
