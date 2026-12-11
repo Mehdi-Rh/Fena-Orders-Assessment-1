@@ -9,7 +9,7 @@ These block a real launch.
 
 | # | What | Why | How |
 |---|---|---|---|
-| 1 | **Real login** | Today anyone who knows an email can see its orders. | Use the existing auth system (out of scope in the brief). Check every order belongs to the logged-in user. |
+| 1 | **Real login** | Today anyone who knows an email can see its orders. | Use the existing auth system (out of scope in the brief). Check every order belongs to the logged-in user. Remove the demo email page: the email saved in the browser (localStorage) and the "Demo tip" that shows sample emails after an unknown email. That tip also tells a stranger which emails exist. |
 | 2 | **Real payment provider** | The fake bank moves no money. | Connect to an Open Banking provider (e.g. Fena's API). Keep the same flow: start payment → signed webhook → status check if the bank is silent. Test in their sandbox first. |
 | 3 | **Real email provider** | Mailpit is a test inbox. | AWS SES, Postmark or similar. Set up SPF/DKIM so emails don't land in spam. |
 | 4 | **Secrets manager** | Today the webhook secret and DB password are in `.env`. | AWS Secrets Manager or similar. Rotate the webhook secret. |
