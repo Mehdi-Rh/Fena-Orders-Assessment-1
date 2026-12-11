@@ -4,20 +4,28 @@ The brief does not define every rule. Below are my choices, most important first
 
 **Terms:** *webhook* = the bank calls our API with a result. *Outbox* = a "job to do later" saved in the same database transaction as the change. *Idempotent* = safe to run twice. *Minor units* = money as whole pence or cents (£12.50 = `1250`).
 
+## Where I differ from the brief (short)
+
+| Brief | What I built | Why |
+|---|---|---|
+| Unpaid orders expire after 10 min | 10 min to start paying, then 15 more min for the bank after Pay (max 25 min) | Open Banking approval in the banking app can be slow. Expiring at 10 min could cancel an order while the money is on its way. Late money is refunded automatically. |
+| Payment can succeed or fail | One payment try per order; Try again makes a new order | One order = one clear story. Stricter than Stripe, which allows several tries on one payment; simpler and easier to audit. |
+| Payment status values | Added "cancelled" (customer cancels before paying, or while the bank is slow) | A customer must be able to stop an order and free the stock and coupon at once. |
+
 ## 1. Gaps in the brief, and how I filled them
 
 📖 **Read more:** [All rules with details](../annex/decisions-details.md#1-gaps-in-the-brief-and-how-i-filled-them)
 
 | Topic | My rule | Details |
 |---|---|---|
-| **Payment tries** | One try per order. If it fails, the order closes and **Try again** makes a new order with the same items. **Why:** each order has one clear story (one payment, one result), and the new order checks stock, prices and the coupon again. | [details](../annex/decisions-details.md#payment) |
+| **Payment tries** | One try per order. If it fails, the order closes and **Try again** makes a new order with the same items. **Why:** one order = one clear story, and the new order checks stock, prices and the coupon again. "Unknown" is not "failed": while the bank is silent the payment stays pending. | [details](../annex/decisions-details.md#payment) |
 | **Timers** | **Differs from the brief.** Brief: 10 min unpaid. I keep 10 min to *start* paying. Once the customer clicks Pay, the bank gets 15 more minutes, because Open Banking can be slow (the customer approves in their banking app). If the bank is still silent, we ask it once; no answer, the order expires. Longest wait: 10 + 15 = 25 min. Money that arrives later is refunded automatically. | [details](../annex/decisions-details.md#payment) |
-| **Late payment** | Money arriving after expiry, cancel or a failed payment (for example our bank call timed out) is refunded automatically. | [details](../annex/decisions-details.md#payment) |
+| **Late payment** | Money arriving after expiry, cancel or a failed payment (for example our bank call timed out) is refunded automatically. **Why:** we never keep money for an order we closed (usual practice for unmatched payments). | [details](../annex/decisions-details.md#payment) |
 | **Cancel** | Allowed before paying, or after Pay if the bank is slow (over 2 minutes). | [details](../annex/decisions-details.md#cancel) |
 | **Stock** | Taken when the order is created. Returned if it expires, fails or is cancelled. A refund does not return stock. Products that allow it can go below 0 ("Ships later"). | [details](../annex/decisions-details.md#stock) |
 | **Coupons** | An open order holds the coupon. It is used up when paid and freed if the order closes unpaid. | [details](../annex/decisions-details.md#coupons) |
-| **Tax and money** | Price × quantity, minus discount, then VAT (GB 20%, IE 23%). Each line is rounded to the nearest penny (half a penny goes up). Stored in minor units. | [details](../annex/decisions-details.md#money-and-tax) |
-| **Refunds** | Full only, once per order, paid orders only. 3 tries, then "failed" and support helps. | [details](../annex/decisions-details.md#refunds-and-emails) |
+| **Tax and money** | Price × quantity, minus discount, then VAT (GB 20%, IE 23%). Each line is rounded to the nearest penny (half a penny goes up). Stored in minor units (whole pence), never floats: the payments industry standard, so no rounding errors. | [details](../annex/decisions-details.md#money-and-tax) |
+| **Refunds** | Full only, once per order, paid orders only. A refund is a **new outgoing payment**, not a reversal, because Open Banking payments cannot be pulled back like card payments. It has its own status and id. 3 tries, then "failed" and support helps. | [details](../annex/decisions-details.md#refunds-and-emails) |
 | **Emails** | 5 tries with growing pauses. A failed email never changes the order. | [details](../annex/decisions-details.md#refunds-and-emails) |
 | **Customers** | Found by email only (no login). A paid order adds 1 to `completedOrdersCount`. An expired, failed or cancelled order adds 1 to `abandonedOrdersCount`. | [details](../annex/decisions-details.md#customers) |
 | **Data** | No real data files were given, so I wrote sample data (3 customers, 9 products). It uses the same field names as the brief (`discountCoupons`, `priceList`), so real data files can replace it. | [details](../annex/decisions-details.md#customers) |
