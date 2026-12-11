@@ -222,7 +222,7 @@ The Demo Bank reads `BANK_PORT` (default `4000`) and `WEBHOOK_SECRET`.
 | [docs/for-ai/strategy/architecture.md](../for-ai/strategy/architecture.md)   | How the parts talk to each other                   |
 | [docs/for-ai/strategy/requirements.md](../for-ai/strategy/requirements.md)   | Requirement IDs (F.., N..)                         |
 | [docs/for-ai/strategy/test-plan.md](../for-ai/strategy/test-plan.md)         | Every test ID and what it proves                   |
-| [context.md](../../context.md)                                         | Assumptions and how each one was decided           |
+| [context.md](../for-ai/loop/context.md)                                         | Assumptions and how each one was decided           |
 | [docs/for-ai/design/status-labels.md](../for-ai/design/status-labels.md)     | Every text the customer can see                    |
 | [docs/for-ai/ai-log.md](../for-ai/ai-log.md)                                 | How AI was used to build this                      |
 

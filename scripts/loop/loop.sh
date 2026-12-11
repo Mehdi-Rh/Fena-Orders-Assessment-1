@@ -6,21 +6,24 @@ MAX_RUNS=40              # change me
 RUN_TIMEOUT=90m          # one run can never hang all night
 MAX_LIMIT_WAITS=12       # usage limit hit: wait 30 min, up to 12 times (6 h)
 
-cd "$(dirname "$0")"
+# This script lives in scripts/loop; its notes (tasks, prompt, context) in docs/for-ai/loop.
+# The AI works from the repo root.
+cd "$(dirname "$0")/../.."
+L=docs/for-ai/loop
 mkdir -p logs
 
-first_open_task() { grep -m1 -E '^- \[ \] T[0-9]+' tasks.md | sed -E 's/^- \[ \] (T[0-9]+).*/\1/'; }
-task_mark() { grep -m1 -E "^- \[.\] $1:" tasks.md | sed -E 's/^- \[(.)\].*/\1/'; }
+first_open_task() { grep -m1 -E '^- \[ \] T[0-9]+' "$L/tasks.md" | sed -E 's/^- \[ \] (T[0-9]+).*/\1/'; }
+task_mark() { grep -m1 -E "^- \[.\] $1:" "$L/tasks.md" | sed -E 's/^- \[(.)\].*/\1/'; }
 
 summary() {
   echo
   echo "===== SUMMARY ====="
-  echo "Done    [x]: $(grep -cE '^- \[x\] T' tasks.md)"
-  echo "Blocked [!]: $(grep -cE '^- \[!\] T' tasks.md)"
-  echo "Left    [ ]: $(grep -cE '^- \[ \] T' tasks.md)"
-  open=$(sed -n '/^## Assumptions (open)/,/^## Assumptions (checked)/p' context.md | grep -cE '^A[0-9]+' || true)
-  echo "Open assumptions in context.md: $open"
-  echo "Blocked tasks:"; grep -E '^- \[!\] T' tasks.md || echo "  none"
+  echo "Done    [x]: $(grep -cE '^- \[x\] T' "$L/tasks.md")"
+  echo "Blocked [!]: $(grep -cE '^- \[!\] T' "$L/tasks.md")"
+  echo "Left    [ ]: $(grep -cE '^- \[ \] T' "$L/tasks.md")"
+  open=$(sed -n '/^## Assumptions (open)/,/^## Assumptions (checked)/p' "$L/context.md" | grep -cE '^A[0-9]+' || true)
+  echo "Open assumptions in $L/context.md: $open"
+  echo "Blocked tasks:"; grep -E '^- \[!\] T' "$L/tasks.md" || echo "  none"
   echo "Logs: logs/run-*.log"
 }
 
@@ -37,7 +40,7 @@ while [ "$run" -lt "$MAX_RUNS" ]; do
   log=$(printf 'logs/run-%02d.log' "$run")
   echo "[$(date '+%H:%M')] Run $run/$MAX_RUNS -> $task"
 
-  timeout "$RUN_TIMEOUT" claude -p "$(cat PROMPT.md)" \
+  timeout "$RUN_TIMEOUT" claude -p "$(cat "$L/PROMPT.md")" \
     --dangerously-skip-permissions \
     --output-format stream-json --verbose \
     ${MODEL:+--model "$MODEL"} > "$log" 2>&1
@@ -57,7 +60,7 @@ while [ "$run" -lt "$MAX_RUNS" ]; do
 
   case "$mark" in
     x) echo "   $task done."; fail_streak=0 ;;
-    !) echo "   $task blocked (see blockers.md)."; fail_streak=0 ;;
+    !) echo "   $task blocked (see $L/blockers.md)."; fail_streak=0 ;;
     *)
       echo "   $task NOT finished. Saving diff and resetting to the last commit."
       git diff > "${log%.log}.diff"

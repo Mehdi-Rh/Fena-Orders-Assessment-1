@@ -23,10 +23,10 @@ RUN npm install -g @anthropic-ai/claude-code
 ENV DISABLE_AUTOUPDATER=1
 
 # Non-root user (bypass mode does not work as root). The node image already has user "node" (uid 1000).
-COPY loop-entrypoint.sh /usr/local/bin/loop-entrypoint.sh
+COPY scripts/loop/loop-entrypoint.sh /usr/local/bin/loop-entrypoint.sh
 RUN chmod +x /usr/local/bin/loop-entrypoint.sh
 USER node
 WORKDIR /workspace
 
 ENTRYPOINT ["bash", "/usr/local/bin/loop-entrypoint.sh"]
-CMD ["bash", "./loop.sh"]
+CMD ["bash", "scripts/loop/loop.sh"]

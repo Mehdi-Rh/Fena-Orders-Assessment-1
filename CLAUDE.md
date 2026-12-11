@@ -1,13 +1,13 @@
 # CLAUDE.md: project rules
 
-Always read context.md before coding.
+Always read docs/for-ai/loop/context.md before coding.
 Current status and what happened after the overnight loop: docs/for-ai/handoff.md (read it first in a new session).
 
 ## What this is
-Orders module take-home (Node/TS API + worker, React web, PostgreSQL, fake bank, Mailpit). Full spec: spec.md. Tasks: tasks.md.
+Orders module take-home (Node/TS API + worker, React web, PostgreSQL, fake bank, Mailpit). Full spec: spec.md. Tasks: docs/for-ai/loop/tasks.md (overnight loop: notes in docs/for-ai/loop/, scripts in scripts/loop/).
 The human owner must explain every module in an interview: keep code simple, readable and boring. No clever tricks.
 
-## Stack (do not change, do not add big libraries without a reason in progress.md)
+## Stack (do not change, do not add big libraries without a reason in docs/for-ai/loop/progress.md)
 Node 24, TypeScript strict, npm workspaces. Express 5 + Zod. `pg` with parameterised SQL (never string-concatenate values into SQL). Plain SQL migrations. React 19 + Vite + React Router + TanStack Query + Tailwind v4. Vitest, Supertest, Playwright.
 
 ## Folders
@@ -34,4 +34,4 @@ apps/server (src/api.ts, src/worker.ts, src/modules/<name>/{routes,service,repo}
 10. Tests: name starts with the test-plan ID (`I-01 last item [N3]`). Integration tests use the real Postgres test DB, not mocks. Never skip, delete or weaken a test to get green.
 11. Web: follow docs/for-ai/design/png and docs/for-ai/design/mockups; tokens from docs/for-ai/design/tokens.css; no disabled buttons (show a short text); mobile first, 44px touch targets.
 12. Keep `npm run test:ci` fast: heavy E2E goes in test:full, not test:ci.
-13. Commit only through the loop instructions (PROMPT.md). Never git push.
+13. Commit only through the loop instructions (docs/for-ai/loop/PROMPT.md). Never git push.

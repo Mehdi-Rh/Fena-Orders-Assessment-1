@@ -44,7 +44,7 @@ All plan files are in [docs/for-ai/](../for-ai/).
 | A run hangs | Each run stops after 90 minutes. |
 | Quality drops | `npm run test:ci` must stay green after every task, and each task is its own commit. |
 
-Files: `loop.sh`, `PROMPT.md`, `Dockerfile.loop` (Postgres and Mailpit inside, so the AI can run the real tests).
+Files: `scripts/loop/loop.sh`, `docs/for-ai/loop/PROMPT.md`, `scripts/loop/Dockerfile.loop` (Postgres and Mailpit inside, so the AI can run the real tests).
 
 ### Result
 
@@ -167,7 +167,7 @@ Split the spec into small tasks. Rules:
 - Status marks: [ ] = to do, [x] = done, [!] = blocked.
 
 ## Step 3: Create PROMPT.md (used for EVERY loop run)
-(the run prompt: see PROMPT.md in the repo root)
+(the run prompt: see docs/for-ai/loop/PROMPT.md)
 
 ## Step 4: Create helper files
 - progress.md: title only.
@@ -208,7 +208,7 @@ Create a Dockerfile and run-docker.sh:
 
 </details>
 
-The prompt each loop run receives is [PROMPT.md](../../PROMPT.md).
+The prompt each loop run receives is [PROMPT.md](../for-ai/loop/PROMPT.md).
 
 ### Review by another AI
 
