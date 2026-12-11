@@ -7,6 +7,7 @@ import { loadConfig } from "../src/config.js";
 import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -42,9 +43,9 @@ const bank: BankClient = {
     return { bankPaymentId: res.body.bankPaymentId as string };
   },
 };
-const app = createApp({ db, config, clock, bank });
 
 const EMAIL = "t15-a@example.com";
+const app = asCustomer(createApp({ db, config, clock, bank }), EMAIL);
 const PRODUCT = "t15-product";
 
 async function cleanUp() {

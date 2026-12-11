@@ -7,6 +7,8 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const ALICE = "alice.gb@example.com"; // GB, GBP, has coupons
+// Review item 4: order routes need the customer email in this header (demo identity).
+const AS_CUSTOMER = { "X-Customer-Email": ALICE };
 const CIARA = "ciara.ie-gbp@example.com"; // never orders here: used for the empty list
 const BANK = "http://localhost:4000";
 const OUT = "test-results/ui-check";
@@ -61,7 +63,7 @@ async function pay(
   id: string,
   action: "approve" | "decline" | "pending",
 ) {
-  const res = await request.post(`/api/orders/${id}/pay`, { data: {} });
+  const res = await request.post(`/api/orders/${id}/pay`, { data: {}, headers: AS_CUSTOMER });
   expect(res.ok()).toBe(true);
   const { authoriseUrl } = (await res.json()) as { authoriseUrl: string };
   const bankPaymentId = authoriseUrl.split("/").pop() as string;
@@ -76,8 +78,11 @@ async function waitForLabel(request: APIRequestContext, id: string, text: string
   await expect
     .poll(
       async () =>
-        ((await (await request.get(`/api/orders/${id}`)).json()) as { label: { text: string } })
-          .label.text,
+        (
+          (await (await request.get(`/api/orders/${id}`, { headers: AS_CUSTOMER })).json()) as {
+            label: { text: string };
+          }
+        ).label.text,
       {
         timeout: 60_000,
       },
@@ -137,7 +142,10 @@ test("E-24 every screen at 1280 and 375", async ({ page, request }) => {
   await shot(page, "05-choose-bank", `/orders/${awaiting}/bank`);
   const bankOrder = await makeOrder(request, [{ productId: "lamp-led", quantity: 1 }]);
   const { authoriseUrl } = await (async () => {
-    const res = await request.post(`/api/orders/${bankOrder}/pay`, { data: {} });
+    const res = await request.post(`/api/orders/${bankOrder}/pay`, {
+      data: {},
+      headers: AS_CUSTOMER,
+    });
     return (await res.json()) as { authoriseUrl: string };
   })();
   await shot(page, "05-fake-bank", authoriseUrl);
@@ -182,13 +190,13 @@ test("E-24 every screen at 1280 and 375", async ({ page, request }) => {
   await shot(page, "05b-failed", `/orders/${failed}/return`);
 
   const cancelled = await makeOrder(request, [{ productId: "notebook-a5", quantity: 1 }]);
-  await request.post(`/api/orders/${cancelled}/cancel`, { data: {} });
+  await request.post(`/api/orders/${cancelled}/cancel`, { data: {}, headers: AS_CUSTOMER });
   await shot(page, "07-cancelled", `/orders/${cancelled}`);
 
   const refunded = await makeOrder(request, [{ productId: "desk-oak", quantity: 1 }]);
   await pay(request, refunded, "approve");
   await waitForLabel(request, refunded, "Paid");
-  await request.post(`/api/orders/${refunded}/refund`, { data: {} });
+  await request.post(`/api/orders/${refunded}/refund`, { data: {}, headers: AS_CUSTOMER });
   await waitForLabel(request, refunded, "Refunded");
   await shot(page, "07-refunded", `/orders/${refunded}`);
 
@@ -197,7 +205,7 @@ test("E-24 every screen at 1280 and 375", async ({ page, request }) => {
   await waitForLabel(request, refundFailed, "Paid");
   await request.post(`${BANK}/control/refunds-fail`, { data: { refundsFail: true } });
   try {
-    await request.post(`/api/orders/${refundFailed}/refund`, { data: {} });
+    await request.post(`/api/orders/${refundFailed}/refund`, { data: {}, headers: AS_CUSTOMER });
     await shot(page, "07-refunding", `/orders/${refundFailed}`);
     await waitForLabel(request, refundFailed, "Refund failed");
     await shot(page, "07-refund-failed", `/orders/${refundFailed}`);
@@ -214,7 +222,9 @@ test("E-24 every screen at 1280 and 375", async ({ page, request }) => {
       .poll(
         async () =>
           (
-            (await (await request.get(`/api/orders/${noEmail}`)).json()) as {
+            (await (
+              await request.get(`/api/orders/${noEmail}`, { headers: AS_CUSTOMER })
+            ).json()) as {
               emailNote: string | null;
             }
           ).emailNote,

@@ -125,6 +125,7 @@ Races use `raceOnOrder()` (apps/server/test/helpers/race.ts): one connection loc
 | I-41 | **Sweep amount check.** Timer 2: the bank says "completed" but with another amount -> order not paid, stays processing, flagged once (not on every sweep) | Extended | N14, D-01 |
 | I-42 | **Paid after we failed it.** The bank call timed out (order failed), then the bank says "completed" -> order stays failed, flagged, ONE late-payment refund + job, bank id saved for the refund | Extended | F15, D-05 |
 | I-43 | **Idempotency key on Pay.** The bank call carries the attempt id as Idempotency-Key; the fake bank returns the same payment for the same key | Extended | N9, D-02 |
+| I-44 | **Access check.** Someone else's order, or no X-Customer-Email header -> 404 on detail, cancel, pay, refund, try again, and nothing changes; email case and spaces do not matter; the list no longer reads the email from the URL | Required | F20 |
 
 ## E2E smoke (Playwright, project `smoke`) - test:ci
 | ID | Journey | Label | Links |

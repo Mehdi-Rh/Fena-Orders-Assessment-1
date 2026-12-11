@@ -5,6 +5,8 @@ import { e2eEnv } from "./env.js";
 const MAILPIT = "http://localhost:8025";
 const BANK = "http://localhost:4000";
 const EMAIL = "alice.gb@example.com";
+// Review item 4: order routes need the customer email in this header (demo identity).
+const AS_CUSTOMER = { "X-Customer-Email": EMAIL };
 
 // Stops every running worker (the one Playwright started). Safe if none is running.
 function stopWorkers(): void {
@@ -33,7 +35,7 @@ async function makeOrder(request: APIRequestContext) {
 // Confirmation emails for ONE order (subject has its reference). Other specs' emails can still
 // arrive while this test runs, so the total in Mailpit is not a safe count.
 async function emailsFor(request: APIRequestContext, orderId: string): Promise<number> {
-  const order = await request.get(`/api/orders/${orderId}`);
+  const order = await request.get(`/api/orders/${orderId}`, { headers: AS_CUSTOMER });
   const { reference } = (await order.json()) as { reference: string };
   const res = await request.get(`${MAILPIT}/api/v1/messages`);
   const { messages } = (await res.json()) as { messages: { Subject: string }[] };
@@ -41,7 +43,7 @@ async function emailsFor(request: APIRequestContext, orderId: string): Promise<n
 }
 
 async function orderStatus(request: APIRequestContext, id: string): Promise<string> {
-  const res = await request.get(`/api/orders/${id}`);
+  const res = await request.get(`/api/orders/${id}`, { headers: AS_CUSTOMER });
   return ((await res.json()) as { paymentStatus: string }).paymentStatus;
 }
 
@@ -56,7 +58,7 @@ test("E-21 worker restarted mid-flow: order still expires, email still sent [N4]
 
     // Order 1 is paid while the worker is down: the email job waits in the outbox.
     const paidId = await makeOrder(request);
-    const pay = await request.post(`/api/orders/${paidId}/pay`);
+    const pay = await request.post(`/api/orders/${paidId}/pay`, { headers: AS_CUSTOMER });
     expect(pay.ok()).toBe(true);
     const { authoriseUrl } = (await pay.json()) as { authoriseUrl: string };
     const bankPaymentId = authoriseUrl.split("/").pop();

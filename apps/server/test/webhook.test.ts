@@ -8,6 +8,7 @@ import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { raceOnOrder } from "./helpers/race.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -26,9 +27,9 @@ const bank: BankClient = {
     return { bankPaymentId: `t16-bank-${Date.now()}-${paymentCounter}` };
   },
 };
-const app = createApp({ db, config, clock, bank });
 
 const EMAIL = "t16-a@example.com";
+const app = asCustomer(createApp({ db, config, clock, bank }), EMAIL);
 const PRODUCT = "t16-product";
 const COUPON = "T16TEN";
 const COUPON_2 = "T16DUP"; // I-04 race test: its own coupon, so the first I-04 test stays untouched

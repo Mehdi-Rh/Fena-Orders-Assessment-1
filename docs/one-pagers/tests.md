@@ -38,9 +38,9 @@ I chose the test scenarios by **risk**, not to reach a coverage percentage. The 
 | `npm run test:ci` | Every push | Lint, types, unit, component, all integration tests, 2 short browser tests of the main journeys |
 | `npm run test:full` | Every night, or with a button | `test:ci` + 8 more browser journeys (desktop and phone) |
 
-Levels: unit (money, VAT, coupons, states) · component (React screens) · integration (API + real Postgres) · end-to-end (Playwright). 188 test cases. Names start with an ID like `I-03`, so you can find them.
+Levels: unit (money, VAT, coupons, states) · component (React screens) · integration (API + real Postgres) · end-to-end (Playwright). 189 test cases. Names start with an ID like `I-03`, so you can find them.
 
-CI runs `test:ci` on every push. **188 test cases. `test:ci` passes in about 45 s.**
+CI runs `test:ci` on every push. **189 test cases. `test:ci` passes in about 45 s.**
 
 ## 4. Not tested, and why
 

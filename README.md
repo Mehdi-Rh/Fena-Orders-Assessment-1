@@ -66,7 +66,7 @@ npm run test:local     # Mac: starts Postgres and Mailpit for you, runs lint, ty
 npm run test:ci        # any machine that has Postgres and Mailpit running
 ```
 
-CI runs `test:ci` on every push. **188 test cases. `test:ci` passes in about 45 s.**
+CI runs `test:ci` on every push. **189 test cases. `test:ci` passes in about 45 s.**
 
 ## Project map
 

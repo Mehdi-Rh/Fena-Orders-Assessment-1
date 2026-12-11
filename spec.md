@@ -124,7 +124,8 @@ One coupon per order. Held at order creation (atomic `UPDATE coupons SET held_by
 - `GET /api/products?email=` -> products with display price incl. VAT, availability label, maxQuantity
 - `POST /api/quote` {email, items, couponCode?} -> full price breakdown + coupon message (no DB change)
 - `POST /api/orders` {email, items, couponCode?} -> order (201). Header `Idempotency-Key` optional.
-- `GET /api/orders?email=` -> list (this email only, newest first)
+- `GET /api/orders` with header `X-Customer-Email` -> list (this email only, newest first)
+- Every `/api/orders/:id...` route needs the header `X-Customer-Email` (demo identity, not real login). Someone else's order, or no header, gets 404 `order_not_found` (review item 4).
 - `GET /api/orders/:id` -> order detail: lines, totals, payment_status, attempt, refund, email status, events, `label` {text, colour, message}, `actions` [pay|cancel|refund|try_again|new_order], deadlines, serverNow
 - `POST /api/orders/:id/cancel`, `POST /api/orders/:id/pay`, `POST /api/orders/:id/refund`
 - `POST /api/orders/:id/try-again` -> new order with same items + coupon (after failed/expired/cancelled); response includes `changes` (price/stock) for the message (D-02)

@@ -118,7 +118,7 @@ export function OrdersPage() {
   const email = getSavedEmail();
   const query = useQuery({
     queryKey: ["orders", email],
-    queryFn: () => fetchOrders(email),
+    queryFn: () => fetchOrders(),
     enabled: email !== "",
     refetchInterval: 2000, // statuses change without the customer doing anything
   });

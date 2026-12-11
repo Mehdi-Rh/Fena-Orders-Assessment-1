@@ -5,14 +5,15 @@ import { FakeClock } from "../src/clock.js";
 import { loadConfig } from "../src/config.js";
 import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
 const config = loadConfig({ ...process.env, DATABASE_URL: testUrl, WEBHOOK_SECRET: "test-secret" });
-const app = createApp({ db, config, clock: new FakeClock() });
 
 // Own customer, product and coupon (test files share one DB and run in parallel).
 const EMAIL = "t20-a@example.com";
+const app = asCustomer(createApp({ db, config, clock: new FakeClock() }), EMAIL);
 const PRODUCT = "t20-product";
 const items = [{ productId: PRODUCT, quantity: 2 }];
 

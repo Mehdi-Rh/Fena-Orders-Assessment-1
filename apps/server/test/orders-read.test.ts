@@ -64,13 +64,13 @@ describe("T10 list and detail", () => {
     const second = await create(EMAIL_A);
     const other = await create(EMAIL_B);
 
-    const listB = await request(app).get("/api/orders").query({ email: EMAIL_B });
+    const listB = await request(app).get("/api/orders").set("X-Customer-Email", EMAIL_B);
     const idsB = listB.body.orders.map((o: { id: string }) => o.id);
     expect(idsB).toContain(other.body.id);
     expect(idsB).not.toContain(first.body.id);
     expect(idsB).not.toContain(second.body.id);
 
-    const res = await request(app).get("/api/orders").query({ email: EMAIL_A });
+    const res = await request(app).get("/api/orders").set("X-Customer-Email", EMAIL_A);
     expect(res.status).toBe(200);
     expect(res.body.orders.map((o: { id: string }) => o.id)).toEqual([
       second.body.id,
@@ -80,14 +80,18 @@ describe("T10 list and detail", () => {
   });
 
   it("list for an unknown email is a friendly 404 [D-07 #1]", async () => {
-    const res = await request(app).get("/api/orders").query({ email: "nobody-t10@example.com" });
+    const res = await request(app)
+      .get("/api/orders")
+      .set("X-Customer-Email", "nobody-t10@example.com");
     expect(res.status).toBe(404);
   });
 
   it("detail label = Awaiting payment, with lines, totals, events and serverNow [F21, D-07 #13]", async () => {
     const created = await create(EMAIL_A);
     clock.advanceSeconds(60);
-    const res = await request(app).get(`/api/orders/${created.body.id}`);
+    const res = await request(app)
+      .get(`/api/orders/${created.body.id}`)
+      .set("X-Customer-Email", EMAIL_A);
     expect(res.status).toBe(200);
     expect(res.body.label.text).toBe("Awaiting payment");
     expect(res.body.label.message).toMatch(/^\d\d:\d\d left\. Pay before \d\d:\d\d to keep/);
@@ -110,7 +114,9 @@ describe("T10 list and detail", () => {
       const created = await request(seasonApp)
         .post("/api/orders")
         .send({ email: EMAIL_A, items: [{ productId: PRODUCT, quantity: 1 }] });
-      const res = await request(seasonApp).get(`/api/orders/${created.body.id}`);
+      const res = await request(seasonApp)
+        .get(`/api/orders/${created.body.id}`)
+        .set("X-Customer-Email", EMAIL_A);
       expect(res.body.label.message).toContain(`Pay before ${payBefore} `);
     }
   });
@@ -119,7 +125,7 @@ describe("T10 list and detail", () => {
     await request(app)
       .post("/api/orders")
       .send({ email: EMAIL_B, items: [{ productId: PRODUCT, quantity: 3 }] });
-    const res = await request(app).get(`/api/orders?email=${EMAIL_B}`);
+    const res = await request(app).get("/api/orders").set("X-Customer-Email", EMAIL_B);
     expect(res.status).toBe(200);
     for (const order of res.body.orders) {
       expect(order.itemsSummary).toMatch(/^T10 Lamp ×\d+$/);
@@ -138,20 +144,52 @@ describe("T10 list and detail", () => {
       .post("/api/orders")
       .send({ email: EMAIL_A, items: [{ productId: PRODUCT, quantity: 2 }], couponCode: "T10OFF" });
     expect(withCoupon.status).toBe(201);
-    const detail = await request(app).get(`/api/orders/${withCoupon.body.id}`);
+    const detail = await request(app)
+      .get(`/api/orders/${withCoupon.body.id}`)
+      .set("X-Customer-Email", EMAIL_A);
     // 2 x £12.00 shown = £24.00; 10% off £20.00 net = £18.00 + 20% VAT = £21.60 -> saved £2.40
     expect(detail.body.totalMinor).toBe(2160);
     expect(detail.body.discountDisplayMinor).toBe(240);
     const plain = await create(EMAIL_B);
-    const plainDetail = await request(app).get(`/api/orders/${plain.body.id}`);
+    const plainDetail = await request(app)
+      .get(`/api/orders/${plain.body.id}`)
+      .set("X-Customer-Email", EMAIL_B);
     expect(plainDetail.body.discountDisplayMinor).toBe(0);
   });
 
   it("unknown or malformed order id -> 404 [F20]", async () => {
-    const unknown = await request(app).get("/api/orders/00000000-0000-4000-8000-000000000000");
+    const unknown = await request(app)
+      .get("/api/orders/00000000-0000-4000-8000-000000000000")
+      .set("X-Customer-Email", EMAIL_A);
     expect(unknown.status).toBe(404);
-    const bad = await request(app).get("/api/orders/not-an-id");
+    const bad = await request(app).get("/api/orders/not-an-id").set("X-Customer-Email", EMAIL_A);
     expect(bad.status).toBe(404);
     expect(bad.body.error.code).toBe("order_not_found");
+  });
+
+  it("I-44 access: someone else's order, or no email, is a 404 on every order route; email case does not matter [F20, review item 4]", async () => {
+    const ordersOfA = await create(EMAIL_A);
+    const id = ordersOfA.body.id as string;
+    const routes = [
+      () => request(app).get(`/api/orders/${id}`),
+      () => request(app).post(`/api/orders/${id}/cancel`),
+      () => request(app).post(`/api/orders/${id}/pay`),
+      () => request(app).post(`/api/orders/${id}/refund`),
+      () => request(app).post(`/api/orders/${id}/try-again`),
+    ];
+    for (const route of routes) {
+      const asB = await route().set("X-Customer-Email", EMAIL_B);
+      expect(asB.status).toBe(404);
+      expect(asB.body.error.code).toBe("order_not_found");
+      expect((await route()).status).toBe(404); // no email at all
+    }
+    // Nothing changed: B could not cancel or pay A's order.
+    const own = await request(app)
+      .get(`/api/orders/${id}`)
+      .set("X-Customer-Email", " T10-A@Example.com ");
+    expect(own.status).toBe(200);
+    expect(own.body.paymentStatus).toBe("pending");
+    // The list needs the header; the email is never read from the URL any more.
+    expect((await request(app).get("/api/orders").query({ email: EMAIL_A })).status).toBe(400);
   });
 });

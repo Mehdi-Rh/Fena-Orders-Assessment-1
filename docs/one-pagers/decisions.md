@@ -44,7 +44,7 @@ The brief does not define every rule. Below are my choices, most important first
 
 | Limit | Production fix | Details |
 |---|---|---|
-| No login. Anyone with an email can see its orders. | Add real login. | [details](../annex/decisions-details.md#no-login) |
+| No login. The email in a header is a demo identity: every order route checks the order is yours, but anyone who knows an email can use it. | Add real login, check the user id from the token. | [details](../annex/decisions-details.md#no-login) |
 | The rate limit (max 10 Pay clicks per minute) is kept in memory, so it only works with one API copy. | Keep the count in a shared store, such as Redis. | [details](../annex/decisions-details.md#the-rate-limit-lives-in-the-servers-memory) |
 | Fake bank and email are simple. | Real providers. | [details](../annex/decisions-details.md#the-fake-bank-is-simple) |
 | A crash right after sending can send one email twice. | Use an email provider that ignores duplicates. | [details](../annex/decisions-details.md#one-email-could-be-sent-twice) |

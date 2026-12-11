@@ -2,7 +2,7 @@ import { itemsSchema } from "@orders/shared";
 import { Router } from "express";
 import { z } from "zod";
 import type { AppDeps } from "../../app.js";
-import { HttpError } from "../../http/errors.js";
+import { customerEmail, ownOrderId } from "../../http/customer.js";
 import { parseInput } from "../../http/validate.js";
 import {
   cancelOrder,
@@ -39,32 +39,21 @@ export function orderRoutes({ db, config, clock }: AppDeps): Router {
   });
 
   router.get("/orders", async (req, res) => {
-    const { email } = parseInput(z.object({ email: z.string().min(1).max(254) }), req.query);
-    res.json(await listOrders(db, config, clock, email));
+    res.json(await listOrders(db, config, clock, customerEmail(req)));
   });
 
   router.get("/orders/:id", async (req, res) => {
-    const { id } = parseInput(z.object({ id: z.string() }), req.params);
-    // A malformed id can never exist, so it is a plain 404 (not a DB error).
-    if (!z.string().uuid().safeParse(id).success) {
-      throw new HttpError(404, "order_not_found", "We couldn't find that order.");
-    }
+    const id = await ownOrderId(db, req);
     res.json(await getOrderDetail(db, config, clock, id));
   });
 
   router.post("/orders/:id/cancel", async (req, res) => {
-    const { id } = parseInput(z.object({ id: z.string() }), req.params);
-    if (!z.string().uuid().safeParse(id).success) {
-      throw new HttpError(404, "order_not_found", "We couldn't find that order.");
-    }
+    const id = await ownOrderId(db, req);
     res.json(await cancelOrder(db, config, clock, id));
   });
 
   router.post("/orders/:id/try-again", async (req, res) => {
-    const { id } = parseInput(z.object({ id: z.string() }), req.params);
-    if (!z.string().uuid().safeParse(id).success) {
-      throw new HttpError(404, "order_not_found", "We couldn't find that order.");
-    }
+    const id = await ownOrderId(db, req);
     res.status(201).json(await tryAgain(db, config, clock, id));
   });
 

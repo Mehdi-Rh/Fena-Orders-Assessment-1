@@ -51,7 +51,7 @@ describe("errors", () => {
   it("I-40 an unexpected server error is a plain 500: no SQL, no database name, no password [N15]", async () => {
     const res = await request(brokenApp)
       .get("/api/orders")
-      .query({ email: "alice.gb@example.com" });
+      .set("X-Customer-Email", "alice.gb@example.com");
     expect(res.status).toBe(500);
     expect(res.body.error.code).toBe("server_error");
     expectFriendlyError(res);

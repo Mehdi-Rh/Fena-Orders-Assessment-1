@@ -8,6 +8,7 @@ import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { expireDueOrders } from "../src/modules/payments/sweep.js";
+import { asCustomer } from "./helpers/customer.js";
 
 // Order creation, payment failure + Try again, price snapshot and refund rules.
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
@@ -25,10 +26,11 @@ const bank: BankClient = {
   },
   async refund() {},
 };
-const app = createApp({ db, config, clock, bank });
 
 const GB = "tlc-gb@example.com";
 const IE = "tlc-ie@example.com";
+// Most requests here act as the GB customer; IE requests set their own header.
+const app = asCustomer(createApp({ db, config, clock, bank }), GB);
 const LAMP = "tlc-lamp"; // GBP + EUR prices
 const DESK = "tlc-desk"; // GBP + EUR prices, furniture
 const GBP_ONLY = "tlc-gbp-only"; // no EUR price
@@ -199,7 +201,10 @@ describe("order creation", () => {
     const clientCurrency = await create({ email: IE, items: [lamp], currency: "USD" });
     expect(clientCurrency.status).toBe(201);
     expect(clientCurrency.body.currency).toBe("EUR");
-    await request(app).post(`/api/orders/${clientCurrency.body.id}/cancel`).expect(200);
+    await request(app)
+      .post(`/api/orders/${clientCurrency.body.id}/cancel`)
+      .set("X-Customer-Email", IE)
+      .expect(200);
 
     expect(await ordersOf(GB)).toBe(gbOrders);
     expect(await ordersOf(IE)).toBe(ieOrders + 1); // only the valid EUR order
@@ -303,7 +308,7 @@ describe("after the order is made", () => {
       expect(detail.body.lines[0].unitPriceMinor).toBe(1000);
       expect(detail.body.subtotalMinor).toBe(2000);
       expect(detail.body.totalMinor).toBe(created.body.totalMinor);
-      const list = await request(app).get("/api/orders").query({ email: GB });
+      const list = await request(app).get("/api/orders");
       const row = list.body.orders.find((o: { id: string }) => o.id === id);
       expect(row.totalMinor).toBe(created.body.totalMinor);
 

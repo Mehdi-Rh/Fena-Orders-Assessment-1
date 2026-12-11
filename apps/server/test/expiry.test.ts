@@ -6,6 +6,7 @@ import { loadConfig } from "../src/config.js";
 import { createPool } from "../src/db/pool.js";
 import { seed } from "../src/db/seed.js";
 import { expireDueOrders } from "../src/modules/payments/sweep.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -13,9 +14,9 @@ const config = loadConfig({ ...process.env, DATABASE_URL: testUrl, WEBHOOK_SECRE
 // Clock far in the past: the sweep only touches orders due at this time, so it never
 // expires pending orders that other test files created at the normal fake time.
 const clock = new FakeClock(new Date("2020-01-01T12:00:00Z"));
-const app = createApp({ db, config, clock });
 
 const EMAIL = "t13-a@example.com";
+const app = asCustomer(createApp({ db, config, clock }), EMAIL);
 const PRODUCT = "t13-product";
 const items = [{ productId: PRODUCT, quantity: 2 }];
 

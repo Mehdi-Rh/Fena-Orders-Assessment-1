@@ -1,3 +1,5 @@
+import { getSavedEmail } from "./session.ts";
+
 // Small API client. Every error from the server is {error:{code,message}}; we throw it as ApiError.
 export class ApiError extends Error {
   constructor(
@@ -15,9 +17,15 @@ export async function api<T>(
 ): Promise<T> {
   let response: Response;
   try {
+    // Review item 4: demo identity (no login). The server checks every order belongs to this
+    // email. It goes in a header, never in the URL, so it does not end up in logs.
+    const headers: Record<string, string> = {};
+    if (options.body) headers["Content-Type"] = "application/json";
+    const email = getSavedEmail();
+    if (email) headers["X-Customer-Email"] = email;
     response = await fetch(path, {
       method: options.method ?? "GET",
-      headers: options.body ? { "Content-Type": "application/json" } : undefined,
+      headers,
       body: options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch {
@@ -150,10 +158,8 @@ export type OrderSummary = {
   actions: string[];
 };
 
-export const fetchOrders = (email: string) =>
-  api<{ serverNow: string; orders: OrderSummary[] }>(
-    `/api/orders?email=${encodeURIComponent(email)}`,
-  );
+// The email goes in the X-Customer-Email header (see api() above), not in the URL.
+export const fetchOrders = () => api<{ serverNow: string; orders: OrderSummary[] }>("/api/orders");
 
 export const fetchOrder = (id: string) => api<OrderDetail>(`/api/orders/${id}`);
 

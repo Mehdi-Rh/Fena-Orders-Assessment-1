@@ -10,6 +10,7 @@ import { runNextJob } from "../src/modules/jobs/runner.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { createRefundHandler } from "../src/modules/refunds/handler.js";
 import { raceOnOrder } from "./helpers/race.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -36,11 +37,11 @@ const bank: BankClient = {
     if (res.status !== 200) throw new Error(`bank answered ${res.status}`);
   },
 };
-const app = createApp({ db, config, clock, bank });
 const handlers = { process_refund: createRefundHandler(db, clock, bank) };
 const timings = { retryBaseMs: 1, lockTimeoutSeconds: config.JOB_LOCK_TIMEOUT_SECONDS };
 
 const EMAIL = "t19-a@example.com";
+const app = asCustomer(createApp({ db, config, clock, bank }), EMAIL);
 const PRODUCT = "t19-product";
 const OWN =
   "(SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't19-%'))";

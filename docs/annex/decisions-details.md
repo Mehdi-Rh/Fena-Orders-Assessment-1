@@ -113,9 +113,9 @@ So the real code path (HTTP client + webhook handler) is tested, not a mock.
 Most important first.
 
 ### No login.
-Anyone who knows an email can see its orders. Anyone with an order link can open it.
-- Now: login is out of scope. Order ids are random and hard to guess.
-- Production: add login. Check that the order belongs to the user.
+Anyone who knows an email can act as that customer. It is a demo identity, not real security.
+- Now: login is out of scope. The web app sends the email in the `X-Customer-Email` header (never in the URL, so it is not in logs). Every order route checks that the order belongs to that email. If not, it answers 404, the same as an unknown order, so nobody can find out which order ids exist. Test I-44.
+- Production: add login (JWT or session). Take the user id from the token, add `user_id` on orders, and check it on each route (the same check, with the user id instead of the email).
 
 ### Logs only, no alerts.
 Logs already hide emails and secrets.

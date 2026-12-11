@@ -11,6 +11,7 @@ import { runNextJob } from "../src/modules/jobs/runner.js";
 import type { BankClient, RefundInput } from "../src/modules/payments/bank-client.js";
 import { expireDueOrders } from "../src/modules/payments/sweep.js";
 import { createRefundHandler } from "../src/modules/refunds/handler.js";
+import { asCustomer } from "./helpers/customer.js";
 
 // Worker crashes, restarts and jobs that run twice. The queue promises AT-LEAST-ONCE processing,
 // so every handler must be safe to run twice (idempotent).
@@ -40,10 +41,10 @@ const bank: BankClient = {
     bankRefunds.push(input);
   },
 };
-const app = createApp({ db, config, clock, bank });
 const timings = { retryBaseMs: 1, lockTimeoutSeconds: config.JOB_LOCK_TIMEOUT_SECONDS };
 
 const EMAIL = "trel-a@example.com";
+const app = asCustomer(createApp({ db, config, clock, bank }), EMAIL);
 const PRODUCT = "trel-product";
 const COUPON = "TRELOFF";
 const CUSTOMERS = "(SELECT id FROM customers WHERE email LIKE 'trel-%')";

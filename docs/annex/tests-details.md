@@ -62,7 +62,7 @@ CI runs `test:ci`.
 | Integration | Vitest + Supertest + real Postgres | 40 scenarios | All money risks above, cancel, try again, rate limit, safe error messages |
 | End to end | Playwright | 11 journeys | Pay, get the email in Mailpit, refund. Pay fails, try again, cancel. Phone size. |
 
-188 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
+189 test cases in total. Every test name starts with its plan ID (for example `I-03 double refund`), so you can find it fast.
 
 ## 5. What I did not test, and why
 

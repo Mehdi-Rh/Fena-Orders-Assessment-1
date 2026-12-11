@@ -9,6 +9,7 @@ import { seed } from "../src/db/seed.js";
 import type { BankClient } from "../src/modules/payments/bank-client.js";
 import { checkSilentBankOrders } from "../src/modules/payments/sweep.js";
 import { raceOnOrder } from "./helpers/race.js";
+import { asCustomer } from "./helpers/customer.js";
 
 const testUrl = process.env.DATABASE_URL_TEST ?? "";
 const db = createPool(testUrl);
@@ -39,9 +40,9 @@ const bank: BankClient = {
     return;
   },
 };
-const app = createApp({ db, config, clock, bank });
 
 const EMAIL = "t17-a@example.com";
+const app = asCustomer(createApp({ db, config, clock, bank }), EMAIL);
 const PRODUCT = "t17-product";
 const OWN =
   "(SELECT id FROM orders WHERE customer_id IN (SELECT id FROM customers WHERE email LIKE 't17-%'))";
@@ -267,7 +268,7 @@ describe("Review item 2: bank pays an order we already failed", () => {
         throw new Error("timeout");
       },
     };
-    const timeoutApp = createApp({ db, config, clock, bank: timeoutBank });
+    const timeoutApp = asCustomer(createApp({ db, config, clock, bank: timeoutBank }), EMAIL);
     const create = await request(timeoutApp)
       .post("/api/orders")
       .send({ email: EMAIL, items: [{ productId: PRODUCT, quantity: 1 }] });

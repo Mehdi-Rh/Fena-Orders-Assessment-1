@@ -1,6 +1,8 @@
 import { expect, test, type APIRequestContext, type Page } from "@playwright/test";
 
 const EMAIL = "alice.gb@example.com";
+// Review item 4: order routes need the customer email in this header (demo identity).
+const AS_CUSTOMER = { "X-Customer-Email": EMAIL };
 
 async function makeOrder(request: APIRequestContext, couponCode?: string) {
   const res = await request.post("/api/orders", {
@@ -36,5 +38,5 @@ test("E-09 cancel shows Cancelled and the coupon works again [F9b, D-09]", async
   });
   expect(again.ok()).toBe(true);
   const { id: newId } = (await again.json()) as { id: string };
-  await request.post(`/api/orders/${newId}/cancel`);
+  await request.post(`/api/orders/${newId}/cancel`, { headers: AS_CUSTOMER });
 });
